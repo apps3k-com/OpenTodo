@@ -11,14 +11,21 @@ order: 16
 
 <picture><source srcset="images/task-keys-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-keys-light.webp" alt="The Task key dialog of the project App: the key OT, and the reference prefix and target URL of its GitHub autolink."></picture>
 
-A project can have a key, such as `OT`. Its tasks are then `OT-1`, `OT-2`, `OT-3` in the order they were made: a short name to say, to write in a commit, or to give to a coding agent.
+A project can have a key, such as `OT`. Its tasks are then `OT-1`, `OT-2`, `OT-3` in the order they were made: a short name for commits and coding agents.
 
 1. Open the project's menu and choose **Task key**.
 2. Type a key of 2 to 10 letters and digits that starts with a letter, and choose **Save**.
 
 The project's owner and admins can set it. Tasks the project already has are numbered at once, oldest first, completed ones and subtasks included. A key belongs to one project on the server. `GH` is not possible, because GitHub links `GH-12` to its own issue 12.
 
-The key stands under a task's title, where a click copies it, and in lists. To open a task by its key, type it in the search or go to `/task/OT-12` on your server; upper and lower case are the same.
+The key stands under a task's title and beside its facts, where a click copies it, and in lists and the timeline. To open a task by its key, type it in the search or go to `/task/OT-12` on your server; upper and lower case are the same.
+
+## Bring numbers from another tool
+
+If the tasks were in Jira or Linear before:
+
+- **Go on counting.** Type a **Start number** beside the key: with 1235, the next task is `OT-1235`. It must be above every number the project gave.
+- **Keep the old keys.** [Import](import.md#task-keys) a file that names each task's key, also after setting a start number. `OT-7` stays `OT-7`, and new tasks go on after the highest. A script can send `key` to [`POST /api/v1/tasks`](api.md#task-keys).
 
 ## What a key promises
 
@@ -40,7 +47,7 @@ GitHub can turn `OT-12` in commit messages, pull requests, issues and release de
 3. **Reference prefix**: `OT-`
 4. **Target URL**: `https://todo.example.com/task/OT-<num>`
 
-You need admin rights on the repository, and GitHub offers autolinks on its Pro, Team and Enterprise plans ([GitHub's guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/configuring-autolinks-to-reference-external-resources)). Add one autolink for each project. After changing a project's key, add one for the new key and keep the old one: its links still work.
+You need admin rights on the repository and GitHub's Pro, Team or Enterprise plan ([GitHub's guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/configuring-autolinks-to-reference-external-resources)). Add one autolink for each project. After changing a project's key, add one for the new key and keep the old one: its links still work.
 
 The link names the task only by its key. Whoever opens it must sign in, and sees the task only if they already could.
 

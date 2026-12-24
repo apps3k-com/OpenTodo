@@ -25,8 +25,12 @@ const ReasonKeyTaken = "key_taken"
 // Bounds on what devices can claim (design D6), so one bad client cannot use up
 // a project's numbers, the server's keys or everyone's sync traffic.
 const (
-	// maxNumberClaim is how far above the count of a project's numbers a claim
-	// may reach. The count, not the highest: claims cannot climb in steps.
+	// MaxKeyStart is the highest number a project can start at, and the highest
+	// its owner and admins can claim: nine tenths of the numbers stay free above.
+	MaxKeyStart = 100_000_000
+	// maxNumberClaim is how far an editor's claim may reach above the count of a
+	// project's numbers, or above its start number. The count, not the highest:
+	// claims cannot climb in steps.
 	maxNumberClaim = 10_000
 	// maxHeldNumbers is how many numbers a task can claim or inherit: one per
 	// project it was in.
@@ -168,22 +172,41 @@ func (b *applyBatch) claimCeiling(projectID string) (int64, error) {
 	if c, ok := b.ceilings[projectID]; ok {
 		return c, nil
 	}
-	ok, err := b.writesTasksOf(projectID)
+	role, err := b.projectRole(projectID)
 	if err != nil {
 		return 0, err
 	}
-	var ceiling int64
-	if ok {
-		if err := b.tx.QueryRowContext(b.ctx, `SELECT COUNT(DISTINCT number) FROM task_numbers WHERE project_id = ?`, projectID).Scan(&ceiling); err != nil {
-			return 0, err
-		}
-		ceiling += maxNumberClaim
+	ceiling, err := numberCeiling(b.ctx, b.tx, role, projectID)
+	if err != nil {
+		return 0, err
 	}
 	if b.ceilings == nil {
 		b.ceilings = map[string]int64{}
 	}
 	b.ceilings[projectID] = ceiling
 	return ceiling, nil
+}
+
+// numberCeiling is the highest number someone of that role can claim in a project.
+func numberCeiling(ctx context.Context, q querier, role, projectID string) (int64, error) {
+	if !CanWrite(role, "task", "project_id") {
+		return 0, nil
+	}
+	if CanWrite(role, "project", "key_start") {
+		return MaxKeyStart, nil
+	}
+	var count int64
+	if err := q.QueryRowContext(ctx, `SELECT COUNT(DISTINCT number) FROM task_numbers WHERE project_id = ?`, projectID).Scan(&count); err != nil {
+		return 0, err
+	}
+	first, err := firstNumber(ctx, q, ProjectScope(projectID), projectID)
+	return max(count, first-1) + maxNumberClaim, err
+}
+
+// firstNumber is the number a project starts at: its key_start, or 1.
+func firstNumber(ctx context.Context, q querier, scope, projectID string) (int64, error) {
+	return scanOr(q.QueryRowContext(ctx, `SELECT CAST(value AS INTEGER) FROM scope_fields
+		WHERE scope_id = ? AND entity = 'project' AND entity_id = ? AND field = 'key_start' AND value != 'null'`, scope, projectID), int64(1))
 }
 
 func (b *applyBatch) claimPrefix(projectID, prefix string) error {
@@ -194,21 +217,31 @@ func (b *applyBatch) claimPrefix(projectID, prefix string) error {
 	return err
 }
 
-func (b *applyBatch) highestNumber(projectID string) (int64, error) {
-	return scanOr(b.tx.QueryRowContext(b.ctx, `SELECT COALESCE(MAX(number), 0) FROM task_numbers WHERE project_id = ?`, projectID), int64(0))
+// lastNumber is the number before the project's next one: the highest given, or
+// the one before its start number when that is higher (design D3).
+func (b *applyBatch) lastNumber(scope, projectID string) (int64, error) {
+	highest, err := scanOr(b.tx.QueryRowContext(b.ctx, `SELECT COALESCE(MAX(number), 0) FROM task_numbers WHERE project_id = ?`, projectID), int64(0))
+	if err != nil {
+		return 0, err
+	}
+	first, err := firstNumber(b.ctx, b.tx, scope, projectID)
+	return max(highest, first-1), err
 }
 
-// writesTasksOf reports whether the author may write a project's tasks. A
-// project the server does not know (yet) counts as theirs.
-func (b *applyBatch) writesTasksOf(projectID string) (bool, error) {
+// projectRole is the author's role in a project, "" for none. A project the
+// server does not know (yet) counts as theirs.
+func (b *applyBatch) projectRole(projectID string) (string, error) {
 	shared, err := b.rs.projectShared(projectID)
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	if shared {
-		return CanWrite(b.acc.roleIn(ProjectScope(projectID)), "task", "project_id"), nil
+		return b.acc.roleIn(ProjectScope(projectID)), nil
 	}
-	return b.rs.claimable("project", projectID)
+	if ok, err := b.rs.claimable("project", projectID); err != nil || !ok {
+		return "", err
+	}
+	return RoleOwner, nil
 }
 
 // registerPrefix makes project_prefixes follow the key a project has after a
@@ -311,7 +344,7 @@ func (b *applyBatch) keyProject(c *Change) error {
 // oldest first (design D3): one statement for all of them, since a project may
 // hold thousands, then one op each.
 func (b *applyBatch) numberProject(scope, projectID string) error {
-	last, err := b.highestNumber(projectID)
+	last, err := b.lastNumber(scope, projectID)
 	if err != nil {
 		return err
 	}
@@ -370,7 +403,7 @@ func (b *applyBatch) numberTask(scope, id string) error {
 		}
 	}
 	if project != "" && IsNull(fields["deleted_at"]) && StringOf(fields["series_id"]) == "" {
-		if err := b.nextNumber(project, id); err != nil {
+		if err := b.nextNumber(scope, project, id); err != nil {
 			return err
 		}
 	}
@@ -383,7 +416,7 @@ func (b *applyBatch) numberTask(scope, id string) error {
 
 // nextNumber gives the task the project's next number, unless the project has
 // no key or the task holds a number there that no live task had before it.
-func (b *applyBatch) nextNumber(project, id string) error {
+func (b *applyBatch) nextNumber(scope, project, id string) error {
 	prefix, err := currentPrefix(b.ctx, b.tx, project)
 	if err != nil || prefix == "" {
 		return err
@@ -399,8 +432,11 @@ func (b *applyBatch) nextNumber(project, id string) error {
 			return err
 		}
 	}
-	_, err = b.tx.ExecContext(b.ctx, `INSERT INTO task_numbers(project_id, number, task_id)
-		SELECT ?1, COALESCE(MAX(number), 0) + 1, ?2 FROM task_numbers WHERE project_id = ?1`, project, id)
+	last, err := b.lastNumber(scope, project)
+	if err != nil {
+		return err
+	}
+	_, err = b.tx.ExecContext(b.ctx, `INSERT INTO task_numbers(project_id, number, task_id) VALUES(?, ?, ?)`, project, last+1, id)
 	return err
 }
 
@@ -602,6 +638,61 @@ func (s *Service) ProjectKeys(ctx context.Context) (map[string]string, error) {
 			return nil, err
 		}
 		out[prefix] = project
+	}
+	return out, rows.Err()
+}
+
+// KeySpace is what a project's key and numbers leave open to a user, for an
+// import that brings tasks with their keys (design D11).
+type KeySpace struct {
+	// Held maps the numbers given to the task that holds each.
+	Held map[int64]KeyHolder
+	// Ceiling is the highest number the user can claim, 0 for none.
+	Ceiling int64
+	// SetsKey: the user may set the project's key.
+	SetsKey bool
+}
+
+// KeyHolder is the task behind a number. It can be replaced when it is in the
+// Trash and has no other number, which the new task would get as well.
+type KeyHolder struct {
+	Task        string
+	Replaceable bool
+}
+
+// KeySpace reads it for a project the user sees.
+func (s *Service) KeySpace(ctx context.Context, userID, projectID string) (KeySpace, error) {
+	acc, err := loadAccess(ctx, s.reader(), userID)
+	if err != nil {
+		return KeySpace{}, err
+	}
+	role := RoleOwner
+	if err := s.reader().QueryRowContext(ctx, `SELECT 1 FROM project_scopes WHERE project_id = ?`, projectID).Scan(new(int)); err == nil {
+		role = acc.roleIn(ProjectScope(projectID))
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return KeySpace{}, err
+	}
+	out := KeySpace{Held: map[int64]KeyHolder{}, SetsKey: CanWrite(role, "project", "key_prefix")}
+	if out.Ceiling, err = numberCeiling(ctx, s.reader(), role, projectID); err != nil {
+		return KeySpace{}, err
+	}
+	rows, err := s.reader().QueryContext(ctx, `SELECT n.number, n.task_id,
+		EXISTS (SELECT 1 FROM scope_fields d WHERE d.entity = 'task' AND d.entity_id = n.task_id AND d.field = 'deleted_at' AND d.value != 'null')
+			AND (SELECT COUNT(*) FROM task_numbers o WHERE o.task_id = n.task_id) = 1
+		FROM task_numbers n WHERE n.project_id = ? ORDER BY n.id`, projectID)
+	if err != nil {
+		return KeySpace{}, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var n int64
+		var h KeyHolder
+		if err := rows.Scan(&n, &h.Task, &h.Replaceable); err != nil {
+			return KeySpace{}, err
+		}
+		if first, ok := out.Held[n]; !ok || first.Replaceable && !h.Replaceable {
+			out.Held[n] = h
+		}
 	}
 	return out, rows.Err()
 }

@@ -33,6 +33,7 @@ Additive op fields, none of them content:
 | Entity | Field | Kind | Written by |
 | --- | --- | --- | --- |
 | project | `key_prefix` | nullable string, default null | owner and admins |
+| project | `key_start` | nullable whole number from 1 to 100,000,000, default null | owner and admins |
 | project | `past_prefixes` | string list, default `[]` | server |
 | task | `numbers` | string list of `"<project id>:<n>"`, default `[]` | server |
 | task | `copied_from` | nullable string (task id), default null | the client, in the batch of a cross-scope move |
@@ -41,13 +42,15 @@ A task's key is derived, never stored: the last `numbers` entry of its current p
 
 - **Alternative: a stored string `key: "OT-12"`.** Rejected: an offline move would show the old project's key, and a changed prefix would rewrite every task.
 
-Table `task_numbers(id, project_id, number, task_id)` (migration 0086) is the ledger: the next number is `MAX(number) + 1` for the project. Rows survive the purge of a task, which is what stops reuse. `project_prefixes(prefix PRIMARY KEY, project_id, current)` holds current and past prefixes. Both are cleared only with the account, or when the project itself is purged from the Trash: its key is then free again, as in Jira, and an old link could then open another project's task. The guide says so.
+Table `task_numbers(id, project_id, number, task_id)` (migration 0086) is the ledger: the next number is one above the highest given, or the project's `key_start` when that is higher. Rows survive the purge of a task, which is what stops reuse. `project_prefixes(prefix PRIMARY KEY, project_id, current)` holds current and past prefixes. Both are cleared only with the account, or when the project itself is purged from the Trash: its key is then free again, as in Jira, and an old link could then open another project's task. The guide says so.
 
 ### D3. Who gets a number
 
 Every live task of the project: open, completed, subtasks. Not an occurrence record (`series_id` set): it is one date of its series and shows no key. Tasks in the Trash get one when they are restored.
 
 Setting a key on a project with tasks numbers them in the same transaction by `created_at`, then id. One op per task. 10,000 tasks take 1.2 s (`BenchmarkKeyBackfill`), once in a project's life, so there is no chunking.
+
+`key_start` is for a project that was numbered elsewhere before: with 501, new tasks and the ones already there without a number are `OT-501` onward, and 1 to 500 stay free for tasks that are brought over with their key. It is a lower bound, not a counter: below the highest number given it changes nothing, so it can never make a number come back, and the dialog says so instead of saving silently.
 
 ### D4. Moves and changed prefixes keep old keys working
 
@@ -69,7 +72,7 @@ Unique on the server, because `/task/OT-12` names no owner and two people may la
 
 ### D6. Devices may repeat numbers, not invent them
 
-After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers` or `past_prefixes` is a claim, entry by entry: what is free, or its own already, becomes the entity's; the rest is dropped and the device gets the server's list back, as for any value the server corrects. Refusing the whole op would lose the good entries with the bad one. Only numbers of projects whose tasks the author may write can be claimed, so nobody can take numbers of a project they only read. A claimed number may be at most 10,000 above the count of the project's numbers (the count, so that claims cannot climb in steps), a task claims or inherits at most 100 numbers, and a project holds at most 20 keys, earlier ones included. So one bad client cannot burn a project's range, take every short key of the server in one request, or make every member download huge lists.
+After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers` or `past_prefixes` is a claim, entry by entry: what is free, or its own already, becomes the entity's; the rest is dropped and the device gets the server's list back, as for any value the server corrects. Refusing the whole op would lose the good entries with the bad one. Only numbers of projects whose tasks the author may write can be claimed, so nobody can take numbers of a project they only read. A number an editor claims may be at most 10,000 above the count of the project's numbers (the count, so that claims cannot climb in steps) or above its `key_start`, whichever is further. The owner and admins may claim up to 100,000,000, as they can start the project there anyway: a tracker that ran for years has high numbers and gaps. That leaves 899,999,999 numbers above. Further, a task claims or inherits at most 100 numbers, and a project holds at most 20 keys, earlier ones included. So one bad client cannot burn a project's range, take every short key of the server in one request, or make every member download huge lists.
 
 Known limit: a task created after the backup may meet its number already given to a newer task, and then gets a new one. `docs/backups.md` says so.
 
@@ -93,9 +96,10 @@ A screen's new layout is the maintainer's choice first. `Proposals/task-keys` in
 
 - **A**: the key on the task page only, faint under the title, so the title stays level with its checkbox; click copies it.
 - **B** (recommended, and what this branch builds): A, plus the key in rows of keyed projects. An agent's user reads keys off a list. In a list it stands beside the title, because a meta line of its own would make every row of such a project taller; on cards, detailed rows and phone rows it is the first, faint item of the meta line, and in the columns layout too, whose title column is narrow. Known cost: a phone row with no other fact gets that line for its key (60 px instead of 48 px).
-- The project's **Key** setting, with the two GitHub values under it once a key is set.
+- In both, the task page's facts column lists the key with the project and the section, and the timeline shows it after the title, faint, where rows without dates have nothing else to be named by (asked for by the person who tested B). The phone's task page keeps the one place under the title.
+- The project's **Key** setting, with the start number beside the key, with the two GitHub values under it once a key is set.
 
-Budget: no new chrome row, destination, scroll region or shortcut. The task page adds no property; in B a row's meta stays within `MAX_ROW_META_ITEMS` (5), the key counting as one. Command palette: **Copy task key**.
+Budget: no new chrome row, destination, scroll region or shortcut. The task page's facts column adds one row; in B a row's meta stays within `MAX_ROW_META_ITEMS` (5), the key counting as one. Command palette: **Copy task key**.
 
 ### D10. Encrypted accounts
 
@@ -105,6 +109,21 @@ Keys and numbers are plaintext like `position`: the server must check and count 
 
 The export carries the fields. An import keeps a key and its numbers when they are free on the target server; otherwise the project arrives without a key and the preview says so.
 
+Files of other tools name a task by its whole key (`OT-1234`), so an import never has to guess which project a number belongs to. Per prefix in the file:
+
+- It is a live project's of the person: the tasks take their numbers there.
+- It is free: the project that gets most of the tasks takes it, if it has no key and the person may set one, and starts after the highest number of the file, so tasks it already has do not get a number the file is about to bring. One project cannot have two keys, and one key cannot belong to two projects; tasks that the file puts in another project keep their old key as a link to them (as after a move) and show their own project's. The preview says which project got the key.
+- It is another project's: the tasks arrive without it and the preview says so. A deleted project holds its key until it is permanently deleted.
+
+A number that a task already has is not given twice; the row says so. When that task is in the Trash and has no other number, the imported one replaces it (`copied_from`, D4): importing a file again after **Undo import** gives the same keys. Tasks with a key are written before those without, so a new number never takes one the file still brings.
+
+- **Alternative: a plain number column plus the project's key.** Rejected: a file with two projects could not say which, and `1234` in a column named `id` already means something else.
+- **Alternative: a hint on the import screen asking which project gets the key.** Rejected for now: the majority is right for the exports we know, and the key can be set first to decide it.
+
+### D12. Creating a task with its old key
+
+`POST /api/v1/tasks` takes `key: "OT-1234"` when the task's project has the key `OT`. The same rules apply as to a claim (D6), but nothing is dropped silently: a number that is taken or out of reach is `409 key_taken` and no task is created. `PATCH` cannot change a key. MCP tools do not take one: an assistant adds new work, and each argument costs every conversation tokens.
+
 ## Size
 
 No dependency. Expected: about 2 KB gzipped in the web app (measured by `make bundle-budget`), a few tens of KB in the binary, and one ledger row (about 60 bytes) and one op per keyed task. No memory held at runtime.
@@ -113,7 +132,7 @@ No dependency. Expected: about 2 KB gzipped in the web app (measured by `make bu
 
 - **No key while offline.** The person sees the task without one until the next sync. A temporary key would be worse (D1).
 - **An older server** refuses the new fields as `unknown_field`; current clients hold and retry them. **An older client** ignores them, and its cross-scope moves lack `copied_from`, so the old key then opens nothing once the original is in the Trash.
-- **GitHub's matching** of `OT-12` inside longer words (`BOT-12`) and of lower case is not documented. Task 6.2 tests it on a real repository before the guide says anything about it.
+- **GitHub's matching** of `OT-12` inside longer words (`BOT-12`) and of lower case is not documented. Task 7.2 tests it on a real repository before the guide says anything about it.
 - **Autolinks need** GitHub Pro, Team or Enterprise according to GitHub's guide; the guide links there.
 
 ## Migration Plan

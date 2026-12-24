@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "De 2 a 10 letras e algarismos, começando por uma letra.",
   "Your server can read the key.": "O seu servidor pode ler a chave.",
   "key": "chave",
-  "the key": "a chave"
+  "the key": "a chave",
+  "Key|project": "Chave",
+  "Start number": "Número inicial",
+  "start number": "número inicial",
+  "the start number": "o número inicial",
+  "Start after {key}.": "Comece depois de {key}."
 }

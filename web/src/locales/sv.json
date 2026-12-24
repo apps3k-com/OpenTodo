@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "2 till 10 bokstäver och siffror, först en bokstav.",
   "Your server can read the key.": "Din server kan läsa nyckeln.",
   "key": "nyckel",
-  "the key": "nyckeln"
+  "the key": "nyckeln",
+  "Key|project": "Nyckel",
+  "Start number": "Startnummer",
+  "start number": "startnummer",
+  "the start number": "startnumret",
+  "Start after {key}.": "Börja efter {key}."
 }

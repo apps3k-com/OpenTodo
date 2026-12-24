@@ -46,6 +46,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | project | `description` | string: the project's note as Markdown, the projection of `notes_doc` (OpenSpec `project-notes`) |
 | project | `notes_doc` | document: the project's note as a mergeable document, like the task field below |
 | project | `key_prefix` | string or null: the project's key, `^[A-Z][A-Z0-9]{1,9}$` and not `GH`, unique on the server; owner and admins, see [Task keys](#task-keys) |
+| project | `key_start` | whole number from 1 to 100,000,000 or null: the number its tasks start at; owner and admins |
 | project | `past_prefixes` | array of strings: keys the project had, still its own; kept by the server |
 | task | `title`, `description` | string |
 | task | `project_id`, `parent_id` | string or null |
@@ -324,9 +325,9 @@ The path to per-element semantics is recorded in `openspec/changes/archive/2026-
 
 A project's `key_prefix` and a task's number in that project make its key, `OT-12` (OpenSpec `task-keys`). The key itself is never stored: a client takes the last entry of `numbers` that starts with the task's current `project_id` and the project's `key_prefix`, and shows no key when either is missing. So a task moved offline shows none until the server has numbered it, and never the wrong one.
 
-- **The server gives the numbers.** After applying a batch, in the same transaction, it numbers every live task the batch touched that is in a project with a key and has no number there, as an op of its own device, so the device that created the task receives it too. The next number is one above the highest the project ever gave; a purge does not free a number. Setting a key on a project numbers its tasks by `created_at`, then id. Occurrence records (`series_id` set) get none.
+- **The server gives the numbers.** After applying a batch, in the same transaction, it numbers every live task the batch touched that is in a project with a key and has no number there, as an op of its own device, so the device that created the task receives it too. The next number is one above the highest the project ever gave, and at least the project's `key_start`; a purge does not free a number. Setting a key on a project numbers its tasks by `created_at`, then id. Occurrence records (`series_id` set) get none.
 - **Old keys keep naming their task.** Earlier entries stay in `numbers`, and earlier prefixes in `past_prefixes`. To resolve a key, find the project that has or had the prefix, then the live task with that project's number. A new task whose id reads as a key of a project on the server (`OT-12` while a project is `OT`) is refused as `invalid`; UUIDs never do.
-- **`numbers` and `past_prefixes` from a device are claims**, for the re-send after a [log generation](#log-generation) change. The server keeps the entries that are free or already the entity's, at most 10,000 above the count of the project's numbers, 100 numbers for a task and 20 keys for a project, and only in projects whose tasks the author may write, drops the rest, and answers with its own list.
+- **`numbers` and `past_prefixes` from a device are claims**, for the re-send after a [log generation](#log-generation) change and for tasks that bring a number from another tool. The server keeps the entries that are free or already the entity's, up to 100,000,000 from the project's owner and admins and 10,000 above the count of the project's numbers or its `key_start` from editors, 100 numbers for a task and 20 keys for a project, and only in projects whose tasks the author may write, drops the rest, and answers with its own list.
 - **A taken `key_prefix`** is refused in `rejected` with `key_taken`, and the answer carries the server's value.
 
 ### Sections

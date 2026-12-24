@@ -793,9 +793,17 @@
             "type": "string"
           },
           "key_prefix": {
-            "description": "The project's key (OpenSpec change task-keys, design D2): \"OT\" makes its tasks OT-1, OT-2, ...; null: none. One project of the server per key (taskkeys.go). Written by the owner and admins. past_prefixes are its earlier keys, kept by the server. The server reads both, so not content.",
+            "description": "The project's key (OpenSpec change task-keys, design D2): \"OT\" makes its tasks OT-1, OT-2, ...; null: none. One project of the server per key (taskkeys.go). key_start is the lowest number for a task that has none yet, for projects numbered elsewhere before; null: 1. Written by the owner and admins. past_prefixes are its earlier keys, kept by the server. The server reads all three, so not content.",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "key_start": {
+            "maximum": 100000000,
+            "minimum": 1,
+            "type": [
+              "integer",
               "null"
             ]
           },
@@ -31423,6 +31431,7 @@
                       "flow_mode": "",
                       "id": "00000000-0000-4000-8000-000000000002",
                       "key_prefix": null,
+                      "key_start": null,
                       "name": "Home and garden",
                       "no_next_action": false,
                       "position": 1794906000006,
@@ -31531,6 +31540,14 @@
                       "null"
                     ]
                   },
+                  "key_start": {
+                    "maximum": 100000000,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -31587,6 +31604,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "key_prefix": null,
+                  "key_start": null,
                   "name": "Home",
                   "no_next_action": false,
                   "position": 1794906000006,
@@ -31688,6 +31706,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "key_prefix": null,
+                  "key_start": null,
                   "name": "Home",
                   "no_next_action": false,
                   "position": 1794906000006,
@@ -31792,6 +31811,14 @@
                       "null"
                     ]
                   },
+                  "key_start": {
+                    "maximum": 100000000,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -31848,6 +31875,7 @@
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
                   "key_prefix": null,
+                  "key_start": null,
                   "name": "Home and garden",
                   "no_next_action": false,
                   "position": 1794906000006,

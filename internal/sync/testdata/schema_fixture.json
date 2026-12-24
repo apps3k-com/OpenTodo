@@ -187,6 +187,7 @@
       "flow_mode",
       "icon",
       "key_prefix",
+      "key_start",
       "name",
       "no_next_action",
       "notes_doc",

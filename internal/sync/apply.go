@@ -303,8 +303,13 @@ func (b *applyBatch) store(op Op, scope string) error {
 	}
 	if op.Field == "numbers" || op.Field == "past_prefixes" {
 		var err error
+		sent := op
 		if op.Value, filtered, err = b.claimKeys(op); err != nil {
 			return err
+		}
+		if filtered && b.strict {
+			// A caller that names a task's number gets that one or none (task-keys D12).
+			return b.reject(sent, ReasonKeyTaken, "", Rejection{})
 		}
 	}
 	if err := b.noteDueWrite(op, scope); err != nil {

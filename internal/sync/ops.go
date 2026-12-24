@@ -78,9 +78,12 @@ var Schema = map[string]map[string]Field{
 		"desk": {Kind: kBool, Default: `false`},
 		// The project's key (OpenSpec change task-keys, design D2): "OT" makes its
 		// tasks OT-1, OT-2, ...; null: none. One project of the server per key
-		// (taskkeys.go). Written by the owner and admins. past_prefixes are its
-		// earlier keys, kept by the server. The server reads both, so not content.
+		// (taskkeys.go). key_start is the lowest number for a task that has none
+		// yet, for projects numbered elsewhere before; null: 1. Written by the owner
+		// and admins. past_prefixes are its earlier keys, kept by the server. The
+		// server reads all three, so not content.
 		"key_prefix":    {Kind: kNullableString, Default: `null`},
+		"key_start":     {Kind: kKeyNumber, Default: `null`},
 		"past_prefixes": {Kind: kStringList, Default: `[]`},
 	},
 	"task": {

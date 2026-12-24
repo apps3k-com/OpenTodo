@@ -2,6 +2,7 @@ package sync
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
@@ -282,7 +283,7 @@ func TestNumberClaims(t *testing.T) {
 	b.apply("ana", b.taskOps("t2", "p")...)
 	b.wantKey("ana", "t2", "OT-8")
 	// Taken, far away and malformed entries are dropped and the device adopts the server's list.
-	res := b.apply("ana", b.set("task", "t2", "numbers", `["p:1","p:10009","p:x","p:8"]`))
+	res := b.apply("ana", b.set("task", "t2", "numbers", `["p:1","p:100000001","p:x","p:8"]`))
 	if len(res.Restore) != 1 || string(res.Restore[0].Value) != `["p:8"]` {
 		t.Fatalf("restore = %+v", res.Restore)
 	}
@@ -301,6 +302,63 @@ func TestNumberClaims(t *testing.T) {
 		t.Fatalf("restore = %+v", res.Restore)
 	}
 	b.wantOpens("ana", "OLD-7", "t9")
+}
+
+// A project numbered elsewhere starts at another number, and its owner brings
+// the old ones over (design D3, D6, D12).
+func TestKeyStart(t *testing.T) {
+	b := newKeyBench(t)
+	b.project("ana", "p", "")
+	b.apply("ana", append(b.taskOps("t1", "p"), b.taskOps("t2", "p")...)...)
+	b.apply("ana", b.set("project", "p", "key_prefix", `"OT"`), b.set("project", "p", "key_start", `1235`))
+	b.wantKey("ana", "t1", "OT-1235")
+	b.wantKey("ana", "t2", "OT-1236")
+	// Raised, it is the next number; lowered or cleared, numbering goes on.
+	b.apply("ana", b.set("project", "p", "key_start", `2000`))
+	b.apply("ana", b.taskOps("t3", "p")...)
+	b.wantKey("ana", "t3", "OT-2000")
+	b.apply("ana", b.set("project", "p", "key_start", `5`))
+	b.apply("ana", b.taskOps("t4", "p")...)
+	b.wantKey("ana", "t4", "OT-2001")
+	b.apply("ana", b.set("project", "p", "key_start", `null`))
+	b.apply("ana", b.taskOps("t5", "p")...)
+	b.wantKey("ana", "t5", "OT-2002")
+
+	// A strict write gets the number it names, or nothing is written.
+	name := func(id, entry string) error {
+		_, err := b.ApplyStrict(context.Background(), "ana", append(b.taskOps(id, "p"), b.set("task", id, "numbers", entry)))
+		return err
+	}
+	if err := name("t6", `["p:7"]`); err != nil {
+		t.Fatal(err)
+	}
+	b.wantKey("ana", "t6", "OT-7")
+	var rej *RejectedError
+	for _, entry := range []string{`["p:7"]`, `["p:100000001"]`} {
+		if err := name("t7", entry); !errors.As(err, &rej) || rej.Reason != ReasonKeyTaken {
+			t.Fatalf("%s: %v", entry, err)
+		}
+	}
+	if e, _ := b.Get(context.Background(), "ana", "task", "t7"); e != nil {
+		t.Fatalf("a refused task exists: %v", e)
+	}
+
+	// Editors reach 10,000 above the count or the start, and do not set it.
+	b.project("ana", "s", "WEB")
+	b.apply("ana", b.set("project", "s", "key_start", `500`))
+	b.share("ana", "s", "ben", RoleEditor)
+	if got := rejected(b.apply("ben", b.set("project", "s", "key_start", `900`))); !slices.Equal(got, []string{ReasonForbidden}) {
+		t.Fatalf("an editor's start number: %v", got)
+	}
+	b.apply("ben", append(b.taskOps("w1", "s"), b.set("task", "w1", "numbers", `["s:10499"]`))...)
+	b.wantKey("ben", "w1", "WEB-10499")
+	b.apply("ben", append(b.taskOps("w2", "s"), b.set("task", "w2", "numbers", `["s:10600"]`))...)
+	b.wantKey("ben", "w2", "WEB-10500")
+
+	space, err := b.KeySpace(context.Background(), "ben", "s")
+	if err != nil || space.SetsKey || space.Ceiling != 10499 || space.Held[10499].Task != "w1" {
+		t.Fatalf("key space = %+v, %v", space, err)
+	}
 }
 
 func TestCopiedFrom(t *testing.T) {
@@ -342,6 +400,7 @@ func TestKeyAbuse(t *testing.T) {
 	b := newKeyBench(t)
 	b.project("ana", "p", "OT")
 	b.apply("ana", b.taskOps("t1", "p")...)
+	b.share("ana", "p", "ben", RoleEditor)
 
 	// A task named like a key is refused, so what is meant for OT-1 reaches OT-1.
 	if got := rejected(b.apply("ana", b.taskOps("ot-1", "p")...)); !slices.Contains(got, ReasonInvalid) || len(got) != 3 {
@@ -350,9 +409,9 @@ func TestKeyAbuse(t *testing.T) {
 	b.wantOpens("ana", "OT-1", "t1")
 
 	// Claims do not climb in steps, in one list or over many batches.
-	b.apply("ana", b.set("task", "t1", "numbers", `["p:10000","p:20000","p:30000"]`))
+	b.apply("ben", b.set("task", "t1", "numbers", `["p:10000","p:20000","p:30000"]`))
 	for n := 20_000; n <= 60_000; n += 10_000 {
-		b.apply("ana", b.set("task", "t1", "numbers", fmt.Sprintf(`["p:%d"]`, n)))
+		b.apply("ben", b.set("task", "t1", "numbers", fmt.Sprintf(`["p:%d"]`, n)))
 	}
 	b.apply("ana", b.taskOps("t2", "p")...)
 	b.wantKey("ana", "t2", "OT-10001")

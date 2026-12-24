@@ -9813,6 +9813,9 @@
   "Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.": [
     "web/src/app/SettingsView.tsx"
   ],
+  "Key|project": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Kind": [
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
@@ -18727,6 +18730,9 @@
   "Start a timer": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Start after {key}.": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Start again: choose a passphrase.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -18767,6 +18773,9 @@
   ],
   "Start guide · {n} of 3 done": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "Start number": [
+    "web/src/app/ProjectKeyDialog.tsx"
   ],
   "Start on": [
     "web/src/app/TemplateDialogs.tsx",
@@ -19367,7 +19376,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Task key": [
-    "web/src/app/ProjectKeyDialog.tsx"
+    "web/src/app/ProjectKeyDialog.tsx",
+    "web/src/app/task-detail/TaskKey.tsx"
   ],
   "Task key…": [
     "web/src/app/menus/projectMenu.tsx"
@@ -26333,6 +26343,9 @@
   "start date": [
     "web/src/lib/rules/summary.ts"
   ],
+  "start number": [
+    "web/src/lib/history.ts"
+  ],
   "stopped waiting for other tasks": [
     "web/src/lib/activity.ts"
   ],
@@ -26586,6 +26599,9 @@
   ],
   "the start": [
     "web/src/app/routines/words.tsx"
+  ],
+  "the start number": [
+    "web/src/lib/activity.ts"
   ],
   "the summary": [
     "web/src/lib/rules/sentence.ts"

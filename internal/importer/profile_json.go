@@ -372,6 +372,7 @@ func (genericProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 				continue
 			}
 			row.SourceID = prefixed("task:", sourceID(o, "id", "uuid"))
+			row.setKey(o.str("key"))
 			row.Title = o.str("title", "name", "content", "summary", "text")
 			if row.Title == "" {
 				row.fail("title is required")

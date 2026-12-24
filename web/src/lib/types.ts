@@ -63,6 +63,8 @@ export interface Project extends ProjectFields {
   status?: string
   /** The project's key (task-keys), the OT of OT-12, or null. */
   key_prefix?: string | null
+  /** The number its tasks start at, or null for 1. */
+  key_start?: number | null
   /** Its earlier keys, which keep opening its tasks; the server keeps the list. */
   past_prefixes?: string[]
   _clock: Clock

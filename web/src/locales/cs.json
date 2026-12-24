@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "2 až 10 písmen a číslic, první je písmeno.",
   "Your server can read the key.": "Tvůj server může klíč přečíst.",
   "key": "klíč",
-  "the key": "klíč"
+  "the key": "klíč",
+  "Key|project": "Klíč",
+  "Start number": "Počáteční číslo",
+  "start number": "počáteční číslo",
+  "the start number": "počáteční číslo",
+  "Start after {key}.": "Začněte za {key}."
 }

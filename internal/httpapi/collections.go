@@ -159,7 +159,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || !createdByOK(w, entity, uid, body, nil) || !taskKeysOK(w, entity, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, uid, body, nil) || !taskKeysOK(w, entity, body, nil) || (entity == "task" && !s.takeCreateKey(r.Context(), w, body)) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -648,7 +648,13 @@ var collectionRefusals = refusals{
 	opsync.ReasonNotAMember: notAMember,
 	opsync.ReasonInvalid: refuse(http.StatusBadRequest, "invalid_input",
 		"project.key_prefix: a project can have at most 20 keys over time; take back an earlier one"),
-	opsync.ReasonKeyTaken: refuse(http.StatusConflict, "key_taken", "project.key_prefix: another project has or had this key; choose a different one"),
+	opsync.ReasonKeyTaken: func(w http.ResponseWriter, rej *opsync.RejectedError) {
+		msg := "project.key_prefix: another project has or had this key; choose a different one"
+		if rej.Op.Field == "numbers" {
+			msg = "task.key: a task has or had this number, or it is higher than you may give; leave key out for the next one"
+		}
+		writeError(w, http.StatusConflict, "key_taken", msg)
+	},
 	otherRefusal: func(w http.ResponseWriter, rej *opsync.RejectedError) {
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow changing "+rej.Op.Entity+"."+rej.Op.Field)
 	},

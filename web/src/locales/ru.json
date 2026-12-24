@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "От 2 до 10 букв A–Z и цифр, первой идёт буква.",
   "Your server can read the key.": "Ваш сервер может прочитать ключ.",
   "key": "ключ",
-  "the key": "ключ"
+  "the key": "ключ",
+  "Key|project": "Ключ",
+  "Start number": "Начальный номер",
+  "start number": "начальный номер",
+  "the start number": "начальный номер",
+  "Start after {key}.": "Начните после {key}."
 }

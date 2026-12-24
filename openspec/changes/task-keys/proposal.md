@@ -12,6 +12,8 @@ Asked for in [#2631](https://github.com/OpenTodoApp/OpenTodo/issues/2631) and it
 - **Every task of a keyed project gets the next number**: `OT-1`, `OT-2`, subtasks and completed tasks included. The server gives the number when it first receives the task. Until then (offline) the task has no key; it never shows a provisional one.
 - **A key never changes meaning.** A number is never given to another task of the project, even after the task is purged. A task moved to another keyed project gets a key there and its old key keeps opening it; moved back, it has its first key again. A project whose key changes keeps the old one working. This is how Jira and Linear behave.
 - **A key works wherever a task id does**: `/task/OT-12`, search, `GET /api/v1/tasks/OT-12`, the MCP tools' task ids and every `ot` task reference. Task JSON, MCP results and `ot` output carry it.
+- **A project can start at another number**, so new tasks follow the ones another tool already numbered.
+- **Tasks can come with the key they had**: `POST /api/v1/tasks` takes a `key`, and imports read it from a `key` column (CSV), a `key` attribute (JSON), Linear's `ID` and Vikunja's `identifier` and `index`.
 - **GitHub autolinks**: the project's key setting shows the two values GitHub asks for, reference prefix `OT-` and target URL `https://<server>/task/OT-<num>`, each with Copy. OpenTodo never contacts GitHub.
 
 Out of scope:
@@ -19,7 +21,7 @@ Out of scope:
 - Creating the autolink through GitHub's API, and reading commits or pull requests ("Fixes OT-12" completing a task). Both need a connection to GitHub and are changes of their own.
 - Turning `OT-12` inside notes and comments into links.
 - Keys in CalDAV, the Markdown vault and the Obsidian plugin.
-- Typing a number by hand, or starting a project at another number.
+- Changing the number of an existing task: a key never changes.
 
 ROADMAP: adds a row under Next. It builds on `task-origin`, `issue-connections` and `agent-ready-cli`.
 
@@ -39,7 +41,7 @@ Nothing here is **BREAKING**: additive op fields, one new table, no environment 
 
 ## Impact
 
-- `internal/sync`: four schema fields, a numbering step at the end of `Apply`, claim checks in the resolver. `internal/store/migrations`: the ledger table.
+- `internal/sync`: five schema fields, a numbering step at the end of `Apply`, claim checks in the resolver. `internal/store/migrations`: the ledger table.
 - `internal/httpapi`, `internal/agenttools`, `internal/cli`, `internal/importer`.
 - `web/src/lib` (resolver, cross-scope move), `web/src/app` (router, task page, palette, project settings).
 - Docs: a new `docs/task-keys.md`, `docs/sync.md`, `docs/api.md`, `docs/mcp.md`, `docs/cli.md`, `docs/e2ee.md`, `docs/backups.md`.

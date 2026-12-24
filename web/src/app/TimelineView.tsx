@@ -8,7 +8,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, DESKTOP_HEADER_QUERY, Icon, IconButton, ReadAs, useMediaQuery } from '../ui'
 import { addDaysISO, daysBetweenISO, formatDate, viewedTask, formatDateRange, monthName } from '../lib/dates'
 import { isBlocked } from '../lib/dependencies'
-import { getTask } from '../lib/localData'
+import { getTask, useTaskKeys } from '../lib/localData'
 import { beginDrag, dropTargetAt, edgeStep } from '../lib/dnd'
 import { calendarEditUndoable } from '../lib/undoActions'
 import { calendarEditWithUndo } from './undoable'
@@ -141,6 +141,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
   const zoom = useTimelineZoom()
   const [anchor, setAnchor] = useState(today)
   const [dragging, setDragging] = useState(false)
+  const keyOf = useTaskKeys()
   // The section whose quick add is open under its heading, by group key (timeline-add-task).
   const [addingTo, setAddingTo] = useState<string | null>(null)
   // Below 768 px a name sits above its bar; on touch a tap on a name opens the task.
@@ -272,15 +273,17 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
     const blockers = arrows.filter((a) => a.to === l.task.id).map((a) => a.a.task.title || t('Untitled'))
     const selected = selectedId === l.task.id
     const title = l.task.title || t('Untitled')
+    const key = keyOf(l.task)
+    const spoken = key ? `${title} ${key}` : title
     const name = {
       type: 'button' as const, tabIndex: -1,
-      'aria-label': blockers.length ? t('{title}, waits for {blockers}', { title, blockers: blockers.join(', ') }) : title,
+      'aria-label': blockers.length ? t('{title}, waits for {blockers}', { title: spoken, blockers: blockers.join(', ') }) : spoken,
       // A tap opens the task, as a row of the list does; with a mouse a click selects and a double click opens.
       onClick: () => (coarse ? onOpen : onSelect)(l.task.id), onDoubleClick: () => onOpen(l.task.id),
     }
     const place = !l.span ? (e: React.PointerEvent) => startDrag(e, l.task, 'place') : undefined
     const row = { role: 'row', 'aria-selected': selected, 'data-timeline-row': l.task.id, 'data-blocked': blocked || undefined }
-    const text = <>{blocked && <Icon name="lock" size="xs" className="me-1 inline" />}{title}</>
+    const text = <><span className="min-w-0 truncate">{blocked && <Icon name="lock" size="xs" className="me-1 inline" />}{title}</span>{key && <span data-row-key className="shrink-0 text-meta text-faint">{key}</span>}</>
     if (stacked) {
       // The whole row is the name's button, under the bar; the name's text stays at the
       // grid's left edge while the days scroll, and covers the today line where they meet.
@@ -290,7 +293,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
         <div key={l.task.id} {...row} className={`relative border-b border-default ${selected ? 'bg-selected-row' : ''}`} style={{ height, width }}>
           <div role="rowheader" className="absolute inset-0">
             <button data-drag-id="timeline-unscheduled" {...name} className="absolute inset-0" onPointerDown={place} />
-            <span aria-hidden data-timeline-name className={`pointer-events-none sticky inset-s-0 z-sticky block w-fit truncate px-2 text-body leading-5 ${blocked ? 'text-muted' : 'text-default'} ${selected ? 'bg-selected-row' : 'bg-canvas'}`}
+            <span aria-hidden data-timeline-name className={`pointer-events-none sticky inset-s-0 z-sticky flex w-fit items-center gap-1.5 px-2 text-body leading-5 ${blocked ? 'text-muted' : 'text-default'} ${selected ? 'bg-selected-row' : 'bg-canvas'}`}
               style={{ marginLeft: indent, marginTop: l.span ? 4 : (height - 20) / 2, maxWidth: `calc(100cqw - ${indent}px)` }}>{text}</span>
           </div>
           <div role="gridcell" className="pointer-events-none absolute bottom-0 inset-s-0" style={{ width, height: ROW_PX }}>
@@ -303,7 +306,7 @@ export function TimelineView({ groups, today, zone, editable, selectedId, onSele
       <div key={l.task.id} {...row} className={`flex border-b border-default ${selected ? 'bg-selected-row' : ''}`} style={{ height: rowPx }}>
         <div role="rowheader" className={`sticky inset-s-0 z-raised flex w-[40vw] max-w-64 shrink-0 items-center gap-1 border-e border-default px-2 sm:w-64 ${selected ? 'bg-selected-row' : 'bg-surface'}`}
           style={{ paddingLeft: 8 + l.depth * 14 }}>
-          <button data-drag-id="timeline-unscheduled" {...name} className={`min-w-0 flex-1 truncate text-start text-body ${blocked ? 'text-muted' : 'text-default'}`} onPointerDown={place}>{text}</button>
+          <button data-drag-id="timeline-unscheduled" {...name} className={`flex min-w-0 flex-1 items-center gap-1.5 text-start text-body ${blocked ? 'text-muted' : 'text-default'}`} onPointerDown={place}>{text}</button>
         </div>
         <div role="gridcell" className="relative shrink-0" style={{ width, marginTop: (rowPx - ROW_PX) / 2 }}>
           {l.span && <TimelineBar task={l.task} s={l.span} selected={selected} {...barProps} />}

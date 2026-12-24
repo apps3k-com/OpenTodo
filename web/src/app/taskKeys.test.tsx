@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Task keys in the app (OpenSpec change task-keys): a link by key opens the task and gives
-// way to its address, the page and rows show the key, the palette lists the named task
+// way to its address, the page, its facts, rows and the timeline show the key, the palette lists the named task
 // first, and the project's setting refuses what the server would.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,6 +17,9 @@ import { ProjectKeyDialog } from './ProjectKeyDialog'
 import { navigate } from './router'
 import { TaskPageHost } from './taskPage.testkit'
 import { resetTaskTrail } from './taskTrail'
+import { TaskFacts } from './task-detail/TaskFacts'
+import { TaskListView } from './TaskListView'
+import { saveViewMode } from '../lib/sections'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const copied: string[] = []
@@ -126,6 +129,40 @@ describe('the key on screen', () => {
   })
 })
 
+describe('beside a task', () => {
+  it('the facts column has it after the project and section, and a click copies it', async () => {
+    const { project, task: id } = await keyed()
+    const row = (await db.tasks.get(id))!
+    const props = { task: row, projects: [(await db.projects.get(project))!], labelMap: new Map(), userId: 'u1', childCount: 0 }
+    const r = await render(<TaskFacts {...props} readOnly={false} />)
+    await waitFor(() => !!document.querySelector('[data-fact="key"]'), 'the key')
+    const facts = [...document.querySelectorAll('[data-fact-group="where"] [data-fact]')].map((e) => e.getAttribute('data-fact'))
+    expect(facts.at(-1)).toBe('key')
+    await click(document.querySelector('[data-fact="key"] button')!)
+    expect(copied).toEqual(['OT-12'])
+    await r.unmount()
+    const viewer = await render(<TaskFacts {...props} readOnly />)
+    await waitFor(() => !!document.querySelector('[data-fact="key"]'), 'the key for a viewer')
+    expect(document.querySelector('[data-fact="key"]')!.textContent).toContain('OT-12')
+    await viewer.unmount()
+  })
+
+  it('the timeline has it after the title, with and without a date', async () => {
+    const { project, task } = await keyed()
+    await createTask({ title: 'Not numbered yet', project_id: project })
+    await saveViewMode(project, 'timeline')
+    const r = await render(<TaskListView route={{ view: 'project', id: project }} />)
+    const name = () => document.querySelector(`[data-timeline-row="${task}"] [role="rowheader"] button`)
+    await waitFor(() => !!name(), 'the row')
+    expect(name()!.getAttribute('aria-label')).toBe('Fix sync OT-12')
+    expect(document.querySelectorAll('[data-timeline] [data-row-key]')).toHaveLength(1)
+    await updateTask(task, { due: { date: new Date().toISOString().slice(0, 10) } })
+    await waitFor(() => !!document.querySelector(`[data-bar="${task}"]`), 'the bar')
+    expect(document.querySelector(`[data-timeline-row="${task}"] [data-row-key]`)!.textContent).toBe('OT-12')
+    await r.unmount()
+  })
+})
+
 describe('the project setting', () => {
   const input = () => document.querySelector('[data-testid="project-key"] input') as HTMLInputElement
   const save = () => document.querySelector('[data-testid="project-key"] button[type="submit"]')!
@@ -140,6 +177,25 @@ describe('the project setting', () => {
     await waitFor(() => !!document.querySelector('[data-autolink]'), 'the values')
     expect((await db.projects.get(id))!.key_prefix).toBe('OT')
     expect(text()).toContain(`${location.origin}/task/OT-<num>`)
+    await r.unmount()
+  })
+
+  it('takes a start number above every number the project gave', async () => {
+    const { project } = await keyed()
+    const r = await render(<ProjectKeyDialog project={(await db.projects.get(project))!} onClose={() => {}} />)
+    const start = () => document.querySelectorAll<HTMLInputElement>('[data-testid="project-key"] input')[1]
+    await waitFor(() => start().placeholder === '13', 'the next number')
+    await type(start(), '12')
+    await click(save())
+    await waitFor(() => text().includes('Start after OT-12.'), 'the reason')
+    await type(start(), '01235x')
+    expect(start().value).toBe('1235')
+    await click(save())
+    await waitFor(async () => (await db.projects.get(project))!.key_start === 1235, 'saved')
+    await type(start(), '')
+    await click(save())
+    await waitFor(async () => (await db.projects.get(project))!.key_start === null, 'cleared')
+    expect((await db.projects.get(project))!.key_prefix).toBe('OT')
     await r.unmount()
   })
 

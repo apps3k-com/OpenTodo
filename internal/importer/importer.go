@@ -105,6 +105,8 @@ type Row struct {
 	SourceID string
 	Kind     string
 	Title    string
+	// Key is the task's key in the other tool, "OT-12", or "" (task-keys D11).
+	Key string
 	// deviceSkip is the reason a device-content import skips the row
 	// (encrypted-reimport D2); empty otherwise.
 	deviceSkip string

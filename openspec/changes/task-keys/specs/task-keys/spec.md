@@ -28,7 +28,7 @@ A project SHALL have an optional key, none by default: 2 to 10 characters, a let
 - **THEN** the change is refused with `forbidden`
 
 ### Requirement: Task numbers
-The server SHALL give each live task of a project with a key the next number of that project, starting at 1, when it first stores the task there. Subtasks and completed tasks SHALL get their own; an occurrence record of a recurring task SHALL get none. The task's key SHALL be the project's key, a hyphen and the number without leading zeros. A number SHALL be given once per project and never to another task, also after the task is purged. When a project gets its first key, its live tasks SHALL be numbered in order of creation. A device SHALL never make up or predict a number.
+The server SHALL give each live task of a project with a key the next number of that project, starting at 1 or at the project's start number, when it first stores the task there. Subtasks and completed tasks SHALL get their own; an occurrence record of a recurring task SHALL get none. The task's key SHALL be the project's key, a hyphen and the number without leading zeros. A number SHALL be given once per project and never to another task, also after the task is purged. When a project gets its first key, its live tasks SHALL be numbered in order of creation. A device SHALL never make up or predict a number.
 
 #### Scenario: New tasks
 - **WHEN** a project with the key `OT` and 11 numbered tasks receives a new task
@@ -53,6 +53,52 @@ The server SHALL give each live task of a project with a key the next number of 
 #### Scenario: Recurring task
 - **WHEN** the recurring task `OT-5` is completed for today
 - **THEN** the series stays `OT-5` and the completed occurrence has no key
+
+### Requirement: Start number
+A project SHALL have an optional start number, a whole number from 1 to 100,000,000, which its owner and admins can set and clear with or after its key. The next number SHALL be one above the highest the project has given, or the start number when that is higher. A start number SHALL never change a number already given nor make one be given again. The key's setting SHALL say when a start number has no effect because a task already has it or a higher one.
+
+#### Scenario: A project from another tool
+- **WHEN** a project without tasks gets the key `OT` and the start number 1235
+- **THEN** its first new task is `OT-1235`
+
+#### Scenario: A project with tasks
+- **WHEN** a project with 3 tasks gets the key `OT` and the start number 100 at once
+- **THEN** they are `OT-100` to `OT-102` from the oldest to the newest
+
+#### Scenario: Too low
+- **WHEN** the newest task is `OT-40` and the start number is set to 10
+- **THEN** the setting says that `OT-40` exists, and the next task is `OT-41`
+
+#### Scenario: Not allowed
+- **WHEN** an editor of a shared project sets its start number
+- **THEN** the change is refused with `forbidden`
+
+### Requirement: Import tasks with their keys
+An import SHALL give each task the key the file names for it, in the `key` column of a CSV file, the `key` attribute of generic JSON, Linear's `ID` or Vikunja's project `identifier` and task `index`, where that key is free. A key's project SHALL be the person's live project that has it; when no project has it, the project that receives most of those tasks, has no key and whose key the person may set SHALL get it, with a start number above the highest one in the file. A task in another project SHALL be opened by its old key and SHALL NOT show it. No task SHALL lose or change its key through an import. The preview SHALL say which project gets which key, and SHALL name every key that is not kept with the reason; those tasks SHALL be imported all the same.
+
+#### Scenario: CSV with keys
+- **WHEN** a person imports a CSV whose rows of the new project "App" have the keys `OT-7` and `OT-1234` and one row has none
+- **THEN** "App" has the key `OT`, the tasks are `OT-7` and `OT-1234`, and the third is `OT-1235`
+
+#### Scenario: Into a project with the key
+- **WHEN** the person's project "App" already has the key `OT` and a task `OT-7`, and the file has `OT-7` and `OT-8`
+- **THEN** the first row says that `OT-7` is given already and gets the next free number, and the second is `OT-8`
+
+#### Scenario: Someone else's key
+- **WHEN** another account's project has the key `OT`
+- **THEN** the preview says that the key `OT` is taken, without naming the project, and the tasks arrive without it
+
+#### Scenario: Import again after Undo
+- **WHEN** an import of `OT-8` into "App" is undone and the same file is imported again
+- **THEN** the new task is `OT-8`
+
+#### Scenario: One key over two projects
+- **WHEN** a file has 5 tasks with `ENG` keys in "Web" and 2 in "Ops"
+- **THEN** "Web" has the key `ENG`, and the 2 tasks in "Ops" are opened by their `ENG` keys and do not show them
+
+#### Scenario: Not a key
+- **WHEN** a row's key is `1234`
+- **THEN** the row says so and the task is imported without it
 
 ### Requirement: A key keeps naming its task
 Every key a task has had SHALL keep resolving to it. A task moved to another project with a key SHALL get a key there; moved back, it SHALL have its earlier key again. This SHALL hold for a move between projects shared with different people, which makes a copy: the earlier keys SHALL resolve to the copy while the original is deleted, and to the original while it is live. A changed or cleared project key SHALL keep resolving and stay reserved for that project. A task without a number in its current project SHALL show no key, so a device never shows a key that is not the task's.
@@ -82,7 +128,7 @@ Every key a task has had SHALL keep resolving to it. A task moved to another pro
 - **THEN** the task `OT-12` shows `OPEN-12`, `OT-12` still opens it, and no other project can take `OT`
 
 ### Requirement: Restored servers
-After a restore from a backup, a device that sends its data again SHALL keep the keys it holds wherever the restored server has not given them to something else. The server SHALL accept a key or number from a device only when it is free or already belongs to that project or task, only in a project whose tasks the sender may write, at most 10,000 above the count of numbers the project has given, at most 100 numbers per task and at most 20 keys per project. It SHALL drop every other entry and give the device its own list back.
+After a restore from a backup, a device that sends its data again SHALL keep the keys it holds wherever the restored server has not given them to something else. The server SHALL accept a key or number from a device only when it is free or already belongs to that project or task, only in a project whose tasks the sender may write, at most 10,000 above the count of numbers the project has given or above its start number, or at most 100,000,000 from its owner and admins, at most 100 numbers per task and at most 20 keys per project. It SHALL drop every other entry and give the device its own list back.
 
 #### Scenario: Restore, then sync
 - **WHEN** the server is restored to a moment before `OT-12` was created and a device that has it syncs first
@@ -93,7 +139,7 @@ After a restore from a backup, a device that sends its data again SHALL keep the
 - **THEN** the task does not get it, the other task keeps it, and the device returns to the server's value
 
 ### Requirement: Open and find a task by its key
-`/task/<key>` SHALL open the task for a person who can see it, in any case (`ot-12`), after sign-in when needed, and offline when the device holds the task. A new task whose id reads as a key of a project on the server SHALL be refused, and a task that already has such an id SHALL answer to it before any key. A key that does not exist and one the person may not see SHALL give the same "not found" page. Search SHALL list the task first when the query is one of its keys. The task page SHALL show the key and copy it on request.
+`/task/<key>` SHALL open the task for a person who can see it, in any case (`ot-12`), after sign-in when needed, and offline when the device holds the task. A new task whose id reads as a key of a project on the server SHALL be refused, and a task that already has such an id SHALL answer to it before any key. A key that does not exist and one the person may not see SHALL give the same "not found" page. Search SHALL list the task first when the query is one of its keys. The task page SHALL show the key under the title and with the task's project and section, and copy it on request. The timeline SHALL show it beside the title, for tasks with and without dates.
 
 #### Scenario: A link from GitHub
 - **WHEN** a signed-in person opens `https://todo.example.org/task/OT-12`

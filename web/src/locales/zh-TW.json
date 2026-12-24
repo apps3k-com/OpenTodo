@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "請輸入 2 到 10 個字母和數字，以字母開頭。",
   "Your server can read the key.": "你的伺服器可以讀取此鍵。",
   "key": "鍵",
-  "the key": "鍵"
+  "the key": "鍵",
+  "Key|project": "鍵",
+  "Start number": "起始編號",
+  "start number": "起始編號",
+  "the start number": "起始編號",
+  "Start after {key}.": "請從 {key} 之後開始。"
 }

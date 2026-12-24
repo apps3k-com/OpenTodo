@@ -439,6 +439,9 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 		defaultNoNextAction(e)
 		presentReusable(e)
 		presentOptional(e, "key_prefix")
+		if e != nil && len(e["key_start"]) == 0 {
+			e["key_start"] = json.RawMessage("null")
+		}
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)
 	if err != nil || len(shared) == 0 {

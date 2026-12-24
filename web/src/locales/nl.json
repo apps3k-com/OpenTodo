@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "2 tot 10 letters en cijfers, te beginnen met een letter.",
   "Your server can read the key.": "Je server kan de sleutel lezen.",
   "key": "sleutel",
-  "the key": "de sleutel"
+  "the key": "de sleutel",
+  "Key|project": "Sleutel",
+  "Start number": "Startnummer",
+  "start number": "startnummer",
+  "the start number": "het startnummer",
+  "Start after {key}.": "Begin na {key}."
 }

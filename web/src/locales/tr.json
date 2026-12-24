@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "2–10 harf ve rakam, ilki harf olmalı.",
   "Your server can read the key.": "Sunucun anahtarı okuyabilir.",
   "key": "anahtar",
-  "the key": "anahtarı"
+  "the key": "anahtarı",
+  "Key|project": "Anahtar",
+  "Start number": "Başlangıç numarası",
+  "start number": "başlangıç numarası",
+  "the start number": "başlangıç numarasını",
+  "Start after {key}.": "{key} sonrasından başla."
 }

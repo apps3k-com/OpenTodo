@@ -151,7 +151,7 @@ Linear exports a workspace's issues as CSV from its workspace settings (Import /
 | `Project` (or `Team` when there is none) | a project, which opens as a board on the importing device |
 | `Status` | a section, in the order statuses first appear, so the board shows the same columns |
 | `Title`, `Description` | the title, and the description starting with the issue identifier (`ENG-123`) |
-| `ID` | also the task's origin, `{kind: "issue", provider: "linear", id: "ENG-123"}`: the row shows an `ENG-123` chip without a link (the export has no URLs) and `origin: linear` lists it |
+| `ID` | the task's [key](#task-keys), and its origin, `{kind: "issue", provider: "linear", id: "ENG-123"}`: the row shows an `ENG-123` chip without a link (the export has no URLs) and `origin: linear` lists it |
 | `Priority` Urgent / High / Medium / Low / No priority | p1 / p2 / p3 / p4 / p4 |
 | `Labels` | labels |
 | `Due Date` | the due date |
@@ -440,6 +440,7 @@ Vikunja (0.22 and later) exports all of an account's data as a ZIP from **Settin
 | `attachments` with their file in `files/<file id>` | file attachments, stored under the attachment limits like an [own export's files](#own-export-opentodo) |
 | `comments` | appended to the description with their date |
 | `assignees` | dropped with a warning |
+| the project's `identifier` with the task's `index` | the task's [key](#task-keys), `OT-12` |
 | `id` | the task's origin, `{kind: "import", provider: "vikunja", id}` |
 
 Colours, `percent_done`, favourites, `filters.json`, backgrounds and the List, Gantt and Table views are not imported.
@@ -456,6 +457,7 @@ UTF-8, with a header row. Comma, semicolon and tab separators are detected from 
 | `section` | | a section of the task's project (or a label, or ignored, by option); see [Sections](#sections) |
 | `parent` | `parent_id` | the `id` of another row, or the title of exactly one row: the task becomes its subtask |
 | `id` | `source_id` | your identifier for the row, used by `parent` and to recognise a repeated import |
+| `key` | `issue_key`, `task_key` | the task's key in the other tool, `OT-1234`, which it keeps; see [Task keys](#task-keys). Without an `id` column it also recognises a repeated import, and `parent` and `blocked_by` may name it |
 | `priority` | | `1`–`4` or `p1`–`p4` (1 highest); also `high`, `medium`, `low`, `none`; blank = 4 |
 | `due_date` | `due` | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM[:SS]` (floating) or with a `Z`/offset (converted to the chosen time zone) |
 | `due_time` | | `HH:MM`; requires `due_date` |
@@ -491,6 +493,7 @@ A top-level array of task objects, or an object with a `tasks` array and an opti
 | Task attribute | Keys read |
 | --- | --- |
 | title | `title`, `name`, `content`, `summary`, `text` |
+| [key](#task-keys) | `key`: `OT-1234` |
 | description | `description`, `notes`, `note`, `body` |
 | project | `project_id` (an id from `projects`), or `project` / `project_name` / `list` (a name) |
 | section | `section`, `section_name`, `column`, `heading` |
@@ -552,6 +555,18 @@ Apple Notes has no export of its own: export with an app that writes Markdown (o
 - **Completion**: a completed row keeps its source completion time, or the import time when the source has none.
 - **Unsupported attributes** (attachments that are not web addresses, comments, assignees, links, location reminders, recurrence rules the grammar cannot express) never block a row: the task is imported and the row carries a warning naming what was dropped.
 - **Custom fields**: see [Custom fields](#custom-fields).
+
+### Task keys
+
+A task whose row names a [key](task-keys.md) (`OT-1234`) keeps it, from a CSV or generic JSON file, from Linear and from Vikunja.
+
+- **Which project.** Tasks of a project that already has the key `OT` get their numbers there. If no project on the server has it, the project that gets most of these tasks takes it, provided it has no key yet and you are its owner or an admin. The preview says which.
+- **Tasks elsewhere.** A task with `OT-9` that lands in another project opens by `OT-9` but does not show it. One project has one key.
+- **What is dropped.** A number that a task has or had, one an earlier row of the file has, and a text that is no key. The task arrives without that key, with a warning on its row.
+- **New tasks** go on after the highest number in the file.
+- **Undo** puts the tasks in the Trash; importing the file again gives them the same keys. The project keeps its key.
+
+A Jira CSV export has the columns `Issue key`, `Summary` and `Project name`, which are read as they are. Its dates (`24/Dec/26 9:00 AM`) and priorities (`Highest`, `Lowest`) are not: change them to the values above in a spreadsheet first, or remove the columns.
 
 ### Custom fields
 

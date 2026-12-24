@@ -2,11 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProjectKeyDialog } from '../app/ProjectKeyDialog'
 import { HEX, project, task, TODAY, TOMORROW, withSeed } from '../app/stories/fixtures'
 import { TaskRow } from '../app/TaskRow'
+import { TaskFacts } from '../app/task-detail/TaskFacts'
 import { TaskKey } from '../app/task-detail/TaskKey'
 import { db } from '../lib/db'
 
 // Task keys (OpenSpec change task-keys D9), for a project whose key is OT. A: the key
 // under the title of the task's page only. B: A, and beside the title of a list row.
+// C: the key as a row of the page's facts column, under the project and section.
 // Then the project menu's setting with the values GitHub asks for.
 const app = project({ id: 'p-ot', name: 'OpenTodo', color: HEX.blue, key_prefix: 'OT' })
 const seed = withSeed(async () => { await db.projects.put(app) })
@@ -36,4 +38,12 @@ const meta: Meta = { title: 'Proposals/Task keys', tags: ['no-visual', '!autodoc
 export default meta
 export const APageOnly: StoryObj = { name: 'A: On the task page', ...seed, render: () => <Screens rows={false} /> }
 export const BPageAndRows: StoryObj = { name: 'B: On the task page and in lists', ...seed, render: () => <Screens rows /> }
+export const CFacts: StoryObj = {
+  name: 'C: In the facts column', ...seed,
+  render: () => (
+    <div className="w-80 rounded-card border border-default bg-surface p-4">
+      <TaskFacts task={TASKS[0]} userId="u-ada" readOnly={false} projects={[app]} labelMap={new Map()} childCount={0} />
+    </div>
+  ),
+}
 export const Setting: StoryObj = { name: 'The project setting', ...seed, render: () => <ProjectKeyDialog project={app} onClose={noop} /> }

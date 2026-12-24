@@ -8415,5 +8415,10 @@
   "Use 2 to 10 letters and digits, a letter first.": "请输入 2 到 10 个字母和数字，以字母开头。",
   "Your server can read the key.": "你的服务器可以读取此键。",
   "key": "键",
-  "the key": "键"
+  "the key": "键",
+  "Key|project": "键",
+  "Start number": "起始编号",
+  "start number": "起始编号",
+  "the start number": "起始编号",
+  "Start after {key}.": "请从 {key} 之后开始。"
 }

@@ -76,12 +76,8 @@ func TestTaskKeyFieldsAreReadOnly(t *testing.T) {
 			t.Fatalf("%v = %d %v", body, resp.StatusCode, out)
 		}
 	}
-	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "T", "key": "OT-9"})
-	if resp.StatusCode != 400 {
-		t.Fatalf("create with a key = %d %v", resp.StatusCode, out)
-	}
 	// An echo of the read record passes.
-	resp, out = e.do("PATCH", "/api/v1/tasks/OT-1", map[string]any{"title": "U", "key": task["key"], "past_keys": task["past_keys"], "numbers": task["numbers"]})
+	resp, out := e.do("PATCH", "/api/v1/tasks/OT-1", map[string]any{"title": "U", "key": task["key"], "past_keys": task["past_keys"], "numbers": task["numbers"]})
 	e.mustStatus(resp, 200, out)
 	for _, key := range []any{"O", "1OT", "O-T", "GH", "ABCDEFGHIJK", 7} {
 		resp, out := e.do("PATCH", "/api/v1/projects/"+project["id"].(string), map[string]any{"key_prefix": key})
@@ -93,6 +89,51 @@ func TestTaskKeyFieldsAreReadOnly(t *testing.T) {
 	e.mustStatus(resp, 200, out)
 	if v, has := out["key_prefix"]; !has || v != nil {
 		t.Fatalf("cleared key = %v", v)
+	}
+}
+
+// A task from another tool is created with the key it had there, or not at all.
+func TestTaskKeyOnCreate(t *testing.T) {
+	e := registeredEnv(t)
+	resp, project := e.do("POST", "/api/v1/projects", map[string]any{"name": "P", "key_prefix": "OT", "key_start": 5000})
+	e.mustStatus(resp, 201, project)
+	resp, other := e.do("POST", "/api/v1/projects", map[string]any{"name": "Q", "key_prefix": "WEB"})
+	e.mustStatus(resp, 201, other)
+	if project["key_start"] != 5000.0 || other["key_start"] != nil {
+		t.Fatalf("key_start = %v, %v", project["key_start"], other["key_start"])
+	}
+	create := func(project, key any, headers ...string) (int, map[string]any) {
+		resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "T", "project_id": project, "key": key}, headers...)
+		return resp.StatusCode, out
+	}
+	for range 2 { // the second is the replay of the first
+		if code, out := create(project["id"], "ot-1234", "Idempotency-Key", "a"); code != 201 && code != 200 || out["key"] != "OT-1234" {
+			t.Fatalf("created = %d %v", code, out)
+		}
+	}
+	if code, out := create(project["id"], nil); code != 201 || out["key"] != "OT-5000" {
+		t.Fatalf("without a key = %d %v", code, out)
+	}
+	for _, key := range []string{"OT-1234", "OT-100000001"} {
+		if code, out := create(project["id"], key); code != 409 || errCode(out) != "key_taken" {
+			t.Fatalf("%s = %d %v", key, code, out)
+		}
+	}
+	for _, c := range [][2]any{{other["id"], "OT-9"}, {nil, "OT-9"}, {"nope", "OT-9"}, {project["id"], "9"}, {project["id"], 9}} {
+		if code, out := create(c[0], c[1]); code != 400 || errCode(out) != "invalid_input" {
+			t.Fatalf("%v = %d %v", c, code, out)
+		}
+	}
+	resp, list := e.do("GET", "/api/v1/tasks", nil)
+	e.mustStatus(resp, 200, list)
+	if n := len(list["tasks"].([]any)); n != 2 {
+		t.Fatalf("%d tasks after the refusals, want 2", n)
+	}
+	for _, start := range []any{0, 1.5, "7", 100_000_001} {
+		resp, out := e.do("PATCH", "/api/v1/projects/"+project["id"].(string), map[string]any{"key_start": start})
+		if resp.StatusCode != 400 {
+			t.Fatalf("key_start %v = %d %v", start, resp.StatusCode, out)
+		}
 	}
 }
 

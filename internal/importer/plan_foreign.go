@@ -49,6 +49,10 @@ type foreignPlan struct {
 	reminderChanges [][]change
 	// fieldChanges are custom field definitions this import creates (more-importers D3).
 	fieldChanges []*change
+	// keyChanges give existing projects a key (task-keys D11).
+	keyChanges []change
+	// names are the file's projects by id, for the remarks on keys.
+	names map[string]string
 	// noteChanges are the notes of a notes import (notes-import D1).
 	noteChanges []*change
 }
@@ -60,6 +64,7 @@ func (pl *planner) planForeign(rows []Row) []change {
 	fp.projectParents()
 	fp.sections()
 	fp.tasks()
+	fp.keys()
 	fp.notes()
 	fp.customFields()
 	pl.dependencies(rows, fp.taskIdx, fp.plans, fp.taskChanges)
@@ -458,7 +463,8 @@ func (fp *foreignPlan) taskFields(row Row, projectID, parentID string, due *Due)
 
 // changes lists the planned changes in apply order: used implicit labels, the
 // file's projects, used implicit projects, used sections, created custom field
-// definitions, tasks, then their reminders, links, time entries and comments.
+// definitions, tasks (those with a number first), then their reminders, links,
+// time entries and comments.
 func (fp *foreignPlan) changes() []change {
 	pl := fp.pl
 	var out []change
@@ -480,14 +486,15 @@ func (fp *foreignPlan) changes() []change {
 		if !ip.used {
 			continue
 		}
-		out = append(out, change{entity: KindProject, id: ip.id, created: true, fields: []field{
+		out = append(out, change{entity: KindProject, id: ip.id, created: true, fields: append([]field{
 			{"name", raw(ip.name)},
 			{"color", raw(palette[(len(fp.projChanges)+len(out))%len(palette)])},
 			{"position", raw(pl.nextPosition())},
 			{"archived", raw(false)},
 			{"created_at", raw(pl.now)},
-		}})
+		}, ip.fields...)})
 	}
+	out = append(out, fp.keyChanges...)
 	for _, sec := range pl.secOrder {
 		if !sec.used {
 			continue
@@ -502,9 +509,12 @@ func (fp *foreignPlan) changes() []change {
 	for _, c := range fp.fieldChanges {
 		out = append(out, *c)
 	}
-	for _, c := range fp.taskChanges {
-		if c != nil {
-			out = append(out, *c)
+	// Tasks that bring a number first, so none of the others is given it (task-keys D11).
+	for _, numbered := range []bool{true, false} {
+		for _, c := range fp.taskChanges {
+			if c != nil && c.numbered == numbered {
+				out = append(out, *c)
+			}
 		}
 	}
 	for _, c := range fp.noteChanges {

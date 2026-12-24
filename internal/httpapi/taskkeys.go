@@ -61,7 +61,7 @@ var readOnlyKeys = map[string][]string{"task": {"key", "past_keys", "numbers"}, 
 func taskKeysOK(w http.ResponseWriter, entity string, body map[string]json.RawMessage, existing opsync.Entity) bool {
 	for _, f := range readOnlyKeys[entity] {
 		v, has := body[f]
-		if !has {
+		if !has || f == "key" && existing == nil { // a create may name it (takeCreateKey)
 			continue
 		}
 		if !opsync.SameJSON(existing[f], v) && (len(existing[f]) > 0 || string(v) != "[]") {
@@ -86,6 +86,33 @@ func taskKeysOK(w http.ResponseWriter, entity string, body map[string]json.RawMe
 		return false
 	}
 	body["key_prefix"] = opsync.JSONOf(key)
+	return true
+}
+
+// takeCreateKey turns the key a create names for its task, the one it had in
+// another tool (task-keys D12), into the number the server is to give it.
+func (s *Server) takeCreateKey(ctx context.Context, w http.ResponseWriter, body map[string]json.RawMessage) bool {
+	v := body["key"]
+	delete(body, "key")
+	if opsync.IsNull(v) {
+		return true
+	}
+	prefix, number, ok := taskkey.Parse(opsync.StringOf(v))
+	if !ok {
+		writeError(w, http.StatusBadRequest, "invalid_input", "task.key must be the project's key, a hyphen and a number, such as OT-12")
+		return false
+	}
+	project := opsync.StringOf(body["project_id"])
+	e, err := s.sync.Get(ctx, userFrom(ctx).ID, "project", project)
+	if err != nil {
+		s.internal(w, err)
+		return false
+	}
+	if e == nil || e.String("key_prefix") != prefix {
+		writeError(w, http.StatusBadRequest, "invalid_input", "task.key: the task's project does not have the key "+prefix)
+		return false
+	}
+	body["numbers"] = opsync.JSONOf([]string{taskkey.Entry{Project: project, Number: number}.String()})
 	return true
 }
 

@@ -32,6 +32,7 @@ var csvColumns = map[string]string{
 	"section": "section",
 	"parent":  "parent", "parent_id": "parent",
 	"id": "id", "source_id": "id",
+	"key": "key", "issue_key": "key", "task_key": "key",
 	"priority": "priority",
 	"due_date": "due_date", "due": "due_date",
 	"due_time": "due_time",
@@ -160,6 +161,7 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 			row.BlockedBySourceIDs = append(row.BlockedBySourceIDs, ref)
 		}
 	}
+	row.setKey(get("key"))
 	if row.Title == "" {
 		row.fail("title is required")
 	}
@@ -252,9 +254,12 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 		}
 	}
 	// The source id lets a repeated import of the same file skip what it already
-	// created: the id column when present, otherwise a hash of the row's content.
+	// created: the id column when present, then the task's key, otherwise a hash of
+	// the row's content.
 	if id := get("id"); id != "" {
 		row.SourceID = "id:" + id
+	} else if row.Key != "" {
+		row.SourceID = "key:" + row.Key
 	} else {
 		key := strings.ToLower(strings.Join([]string{row.Title, row.ProjectName, row.SectionName, row.ParentSourceID, get("due_date"), get("due_time")}, "\x1f"))
 		sum := sha256.Sum256([]byte(key))
@@ -264,16 +269,19 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 	return row
 }
 
-// resolveCSVParents maps the `parent` column onto source ids: the id of another
-// row first, otherwise the title of exactly one row. Unmatched values stay as they
+// resolveCSVParents maps the `parent` column onto source ids: the id or key of
+// another row first, otherwise the title of exactly one row. Unmatched values stay as they
 // are and the planner reports them.
 func resolveCSVParents(rows []Row) {
-	byID := map[string]bool{}
+	byID := map[string]string{}
 	byTitle := map[string]string{}
 	ambiguous := map[string]bool{}
 	for _, r := range rows {
 		if strings.HasPrefix(r.SourceID, "id:") {
-			byID[r.SourceID] = true
+			byID[strings.TrimPrefix(r.SourceID, "id:")] = r.SourceID
+		}
+		if r.Key != "" && byID[r.Key] == "" {
+			byID[r.Key] = r.SourceID
 		}
 		t := strings.ToLower(r.Title)
 		if t == "" {
@@ -289,8 +297,8 @@ func resolveCSVParents(rows []Row) {
 		if p == "" {
 			continue
 		}
-		if byID["id:"+p] {
-			rows[i].ParentSourceID = "id:" + p
+		if sid := byID[p]; sid != "" {
+			rows[i].ParentSourceID = sid
 			continue
 		}
 		t := strings.ToLower(p)
@@ -310,8 +318,8 @@ func resolveCSVParents(rows []Row) {
 		for k, ref := range rows[i].BlockedBySourceIDs {
 			t := strings.ToLower(ref)
 			switch {
-			case byID["id:"+ref]:
-				rows[i].BlockedBySourceIDs[k] = "id:" + ref
+			case byID[ref] != "":
+				rows[i].BlockedBySourceIDs[k] = byID[ref]
 			case !ambiguous[t] && byTitle[t] != "":
 				rows[i].BlockedBySourceIDs[k] = byTitle[t]
 			default:

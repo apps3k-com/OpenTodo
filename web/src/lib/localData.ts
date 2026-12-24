@@ -22,7 +22,7 @@ import { db, getMeta, localEpoch, setMeta, type AttachmentBlob } from './db'
 import { rememberFieldNames } from './fieldNames'
 import { applicableFieldsLookup, fieldPlace, type FieldPlacement } from './fieldTree'
 import { t } from './i18n'
-import { parseKey, prefixesOf, taskByKey, taskKeyOf } from './taskKey'
+import { parseEntry, parseKey, prefixesOf, taskByKey, taskKeyOf } from './taskKey'
 import { activeLabels } from './labels'
 import { lineageRows } from './lineageRows'
 import { derived, liveSnapshot } from './liveSnapshot'
@@ -152,10 +152,18 @@ export function useProjectsOfEveryWorkspace(): Project[] {
 const prefixes = derived(prefixesOf)
 const NO_PREFIXES: ReadonlyMap<string, string> = new Map()
 
-/** A task's key, "OT-12" (task-keys), or null: its project has none, or the server has not numbered it yet. */
-export function useTaskKey(task: Pick<Task, 'project_id' | 'numbers'> | null | undefined): string | null {
+type Keyed = Pick<Task, 'project_id' | 'numbers'>
+
+/** Reads a task's key, "OT-12" (task-keys), or null: its project has none, or the server has not numbered it yet. */
+export function useTaskKeys(): (task: Keyed) => string | null {
   const all = everyProjectRow.use()
-  return task ? taskKeyOf(task, all ? prefixes(all) : NO_PREFIXES) : null
+  return (task) => taskKeyOf(task, all ? prefixes(all) : NO_PREFIXES)
+}
+
+/** One task's key (useTaskKeys). */
+export function useTaskKey(task: Keyed | null | undefined): string | null {
+  const keyOf = useTaskKeys()
+  return task ? keyOf(task) : null
 }
 
 /** Every label row of every workspace (moving a project re-matches labels by name). */
@@ -490,6 +498,20 @@ export function useHasTask(): boolean | undefined {
 /** One task row, read once (deleted rows included). */
 export function getTask(id: string): Promise<Task | undefined> {
   return db.tasks.get(id)
+}
+
+/** The highest number this device knows a task has or had in the project, 0 for none (task-keys). */
+export function useHighestKeyNumber(projectId: string): number {
+  return useLiveQuery(async () => {
+    let highest = 0
+    await db.tasks.each((task) => {
+      for (const n of task.numbers ?? []) {
+        const e = parseEntry(n)
+        if (e?.project === projectId) highest = Math.max(highest, e.number)
+      }
+    })
+    return highest
+  }, [projectId], 0)
 }
 
 /** One project row, read once (deleted rows included). */
