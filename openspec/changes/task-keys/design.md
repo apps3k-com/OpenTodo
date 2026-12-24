@@ -1,0 +1,125 @@
+## Context
+
+Facts this design rests on:
+
+- **Sync.** A device writes offline and the server merges field by field. Two offline devices cannot both know the next free number, so only the server can give one. A pull skips ops of the asking device but not those of `server:<boot id>`, so a number the server writes reaches the device that created the task.
+- **Moves.** Within one sharing scope a move is a `project_id` op. Into another scope the client copies the task under a new id and tombstones the original (`moveTaskAcrossScopes`).
+- **GitHub** ([guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/configuring-autolinks-to-reference-external-resources), [REST](https://docs.github.com/en/rest/repos/autolinks), read 2026-12-24). An autolink is a reference prefix plus a target URL that must contain `<num>`. `<num>` is digits only, or `A-Z`, `0-9` and `-` when alphanumeric. Prefixes of one repository may not overlap (`TICKET` and `TICK`). `GH-26` is GitHub's own. Autolinks work in conversations, commit messages and release descriptions, not in files of the repository or wikis.
+- **Jira** ([space keys](https://support.atlassian.com/jira-cloud-administration/docs/edit-a-projects-details/), [moved issues](https://support.atlassian.com/jira/kb/moved-issues-no-longer-redirect-from-previous-issue-key-or-url-in-jira/)): at least two characters, starting with an uppercase letter, uppercase letters and digits. A moved issue gets a new key; all earlier keys redirect. A changed space key keeps working and stays reserved.
+- **Linear** ([issues](https://linear.app/docs/creating-issues)): numbers are consecutive in creation order. A moved issue gets a new id; old ids and URLs keep resolving.
+
+## Goals / Non-Goals
+
+**Goals:** one short name per task that never comes to mean another task, works with GitHub autolinks as they are, and costs nothing to people who do not use it.
+
+**Non-Goals:** see the proposal's out of scope.
+
+## Decisions
+
+### D1. The server gives numbers, in the batch that brings the task
+
+At the end of `Apply`, inside its transaction, each task the batch touched that is live, is in a keyed project and has no number there gets the next one. The server writes it as an op (device `server:<boot id>`, `ServerTS`), so it syncs, reaches webhooks with the creation, and appears in the REST response of the request that created the task.
+
+- **Alternative: the device picks a number and the server renumbers a clash.** Rejected: a key seen, copied or committed could change afterwards.
+- **Alternative: blocks of numbers reserved per device.** Rejected: gaps, numbers out of order, and an offline device still runs out.
+- **Alternative: a short hash of the UUID (`OT-7F3K`), known offline.** This is the serious one: no server step at all. Rejected because it is not what people asked for, is harder to say and remember, and needs GitHub's alphanumeric mode, which also links `OT-anything`.
+
+`task-created-by` D3 refused to add server ops to a device's batch because the device could write that value itself. Here it cannot.
+
+### D2. Data model
+
+Additive op fields, none of them content:
+
+| Entity | Field | Kind | Written by |
+| --- | --- | --- | --- |
+| project | `key_prefix` | nullable string, default null | owner and admins |
+| project | `past_prefixes` | string list, default `[]` | server |
+| task | `numbers` | string list of `"<project id>:<n>"`, default `[]` | server |
+| task | `copied_from` | nullable string (task id), default null | the client, in the batch of a cross-scope move |
+
+A task's key is derived, never stored: the `numbers` entry of its current project plus that project's `key_prefix`. So an offline move never shows a wrong key (no entry for the new project means no key yet), a move back shows the first key at once, and a changed prefix rewrites no task.
+
+- **Alternative: a stored string `key: "OT-12"`.** Rejected: an offline move would show the old project's key, and a changed prefix would rewrite every task.
+
+Table `task_numbers(project_id, number, task_id, inherited)` (next free migration) is the ledger: the next number is `MAX(number) + 1` for the project. Rows survive the purge of a task, which is what stops reuse. `project_prefixes(prefix PRIMARY KEY, project_id)` holds current and past prefixes. Both are cleared only with the account, or when the project itself is purged from the Trash: its key is then free again, as in Jira, and an old link could then open another project's task. The guide says so.
+
+### D3. Who gets a number
+
+Every live task of the project: open, completed, subtasks. Not an occurrence record (`series_id` set): it is one date of its series and shows no key. Tasks in the Trash get one when they are restored.
+
+Setting a key on a project with tasks numbers them in the same transaction by `created_at`, then id. One op per task: `tasks.md` 2.5 measures 10,000 tasks; if that holds the writer longer than 1 s on the CI runner, the back-fill runs in chunks before new tasks are numbered.
+
+### D4. Moves and changed prefixes keep old keys working
+
+- Same scope: the entry of the old project stays in `numbers`; an entry for the new project is added.
+- Another scope: the copy carries `copied_from`. When the author can see the original and the batch leaves it deleted, the server gives the copy the original's entries (`inherited`) and its own new number. When both are live again (Undo, a restore), the original wins, being the one the number was first given to. An ordinary Duplicate never sets `copied_from`.
+- `key_prefix` changed or cleared: the old prefix joins `past_prefixes` and stays reserved for the project, which may take it back. A cleared key hides keys; setting one again continues the count.
+
+- **Alternative: the task keeps its first key for life, whatever project it is in.** Simpler to state and literally immutable. Rejected: `OT-12` inside the project `WEB` misleads, lists mix prefixes, and it is not how Jira or Linear work. References in commits are equally safe either way.
+
+### D5. Prefix rules
+
+`^[A-Z][A-Z0-9]{1,9}$`, stored in upper case. `GH` is refused: GitHub links `GH-12` to its own issue 12. The reference prefix always ends in `-` and the key never contains one, so no two project keys can overlap as GitHub defines it (`OT-` is not the start of `OTA-`).
+
+Unique on the server, because `/task/OT-12` names no owner and two people may later share projects. A taken key is refused with `key_taken` and does not say by whom. That tells an account that some project uses the key; accepted, as with any server-wide name.
+
+- **Alternative: unique per account.** Rejected: joining a shared project could make a key someone already committed ambiguous.
+
+`key_prefix` is an ordinary op, so it can be set offline. If it turns out to be taken, the device gets its old value back and the usual notice for a refused change.
+
+### D6. Devices may repeat numbers, not invent them
+
+After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers`, `past_prefixes` or `key_prefix` is a claim: accepted when every entry already belongs to that entity or is free, refused with `key_taken` otherwise. A claimed number may be at most 10,000 above the project's highest, so one bad client cannot burn the range.
+
+Known limit: a task created after the backup may meet its number already given to a newer task, and then gets a new one. `docs/backups.md` says so.
+
+### D7. One resolver, key before id
+
+`lib/taskKey.ts` and `internal/taskkey` parse `^[A-Za-z][A-Za-z0-9]{1,9}-[1-9][0-9]{0,8}$`, ignoring case, against shared vectors (`docs/contracts.md`). Lookup: prefix, current or past, to project; project and number to the live task. The device looks in local data first and asks the server only when it finds nothing. A key is tried before an id, because entity ids may be any 64 characters and a member could otherwise name a task `OT-12` to catch someone's links.
+
+A key the caller may not see answers exactly like one that does not exist.
+
+### D8. `/task/OT-12`, not a new route
+
+The existing task address already has sign-in, the app banner, the phone apps' link handling, `?complete` and comment anchors. The page replaces the address with the task's id address once resolved, so history and Copy link stay as they are.
+
+GitHub needs numeric autolinks: prefix `OT-`, target `https://<server>/task/OT-<num>`.
+
+### D9. Interface
+
+The key is off until someone sets it, so the core's screens do not change for anyone else ("the core stays simple"). It is a project setting rather than a workspace feature switch: a switch would only hide a field that is already empty.
+
+A screen's new layout is the maintainer's choice first. `Proposals/task-keys` in the workbench draws:
+
+- **A**: the key on the task page only, in the line above the title; click copies it.
+- **B** (recommended): A, plus the key as the first, faint item of a row's meta line in keyed projects. An agent's user reads keys off a list.
+- The project's **Key** setting, with the two GitHub values under it once a key is set.
+
+Budget: no new chrome row, destination, scroll region or shortcut. The task page adds no property; in B a row's meta stays within `MAX_ROW_META_ITEMS` (5), the key counting as one. Command palette: **Copy task key**.
+
+### D10. Encrypted accounts
+
+Keys and numbers are plaintext like `position`: the server must check and count them. A key can hint at a project's name, so the setting says so on an encrypted account, and `docs/e2ee.md` lists both.
+
+### D11. Import and export
+
+The export carries the fields. An import keeps a key and its numbers when they are free on the target server; otherwise the project arrives without a key and the preview says so.
+
+## Size
+
+No dependency. Expected: about 2 KB gzipped in the web app (measured by `make bundle-budget`), a few tens of KB in the binary, and one ledger row (about 60 bytes) and one op per keyed task. No memory held at runtime.
+
+## Risks / Trade-offs
+
+- **No key while offline.** The person sees the task without one until the next sync. A temporary key would be worse (D1).
+- **An older server** refuses the new fields as `unknown_field`; current clients hold and retry them. **An older client** ignores them, and its cross-scope moves lack `copied_from`, so the old key then opens nothing once the original is in the Trash.
+- **GitHub's matching** of `OT-12` inside longer words (`BOT-12`) and of lower case is not documented. Task 6.2 tests it on a real repository before the guide says anything about it.
+- **Autolinks need** GitHub Pro, Team or Enterprise according to GitHub's guide; the guide links there.
+
+## Migration Plan
+
+One migration adds two empty tables. No project has a key afterwards. Rolling back leaves unknown ops in the log, which older servers ignore on read.
+
+## Open Questions
+
+- A or B in D9: the maintainer chooses.
