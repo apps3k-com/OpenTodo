@@ -355,6 +355,11 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		if reason, err := r.checkParent(op, scope); err != nil || reason != "" {
 			return "", reason, err
 		}
+		if op.Field == "key_prefix" && CanWrite(r.acc.roleIn(scope), op.Entity, op.Field) {
+			if reason, err := r.checkKeyPrefix(op); err != nil || reason != "" {
+				return "", reason, err
+			}
+		}
 	case "task", "section", "field", "note", "rule", "form":
 		if scope, err = r.scopeOfChild(op.Entity, op.EntityID); err != nil {
 			return "", "", err

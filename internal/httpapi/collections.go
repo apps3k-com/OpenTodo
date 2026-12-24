@@ -159,7 +159,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || !createdByOK(w, entity, uid, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, uid, body, nil) || !taskKeysOK(w, entity, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -471,7 +471,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
-	if !valuesOK(w, entity, body) || !createdByOK(w, entity, userFrom(r.Context()).ID, body, existing) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, userFrom(r.Context()).ID, body, existing) || !s.patchKeysOK(w, r, entity, body, existing) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
 		return
 	}
 	if entity == "objective" && !s.objectiveWriteOK(r.Context(), w, userFrom(r.Context()).ID, r.PathValue("id"), body, existing) {
@@ -646,6 +646,7 @@ var collectionRefusals = refusals{
 	opsync.ReasonCreatedBySet: refuse(http.StatusBadRequest, "invalid_input",
 		"task.created_by is set by the server when the task is created and never changes"),
 	opsync.ReasonNotAMember: notAMember,
+	opsync.ReasonKeyTaken:   refuse(http.StatusConflict, "key_taken", "project.key_prefix: another project has or had this key; choose a different one"),
 	otherRefusal: func(w http.ResponseWriter, rej *opsync.RejectedError) {
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow changing "+rej.Op.Entity+"."+rej.Op.Field)
 	},

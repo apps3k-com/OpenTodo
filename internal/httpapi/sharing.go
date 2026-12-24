@@ -403,7 +403,7 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 			// And the people who take turns, [] when none (chore-rotation D6).
 			presentRotation(e)
 		}
-		return nil
+		return s.presentKeys(ctx, list...)
 	}
 	if entity == "section" {
 		// Every section representation carries color and icon, null when unset
@@ -438,6 +438,7 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 		defaultProjectStatus(e)
 		defaultNoNextAction(e)
 		presentReusable(e)
+		presentOptional(e, "key_prefix")
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)
 	if err != nil || len(shared) == 0 {

@@ -84,6 +84,9 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 	if err := b.checkSeriesMoves(); err != nil {
 		return b.res, err
 	}
+	if err := b.giveNumbers(); err != nil {
+		return b.res, err
+	}
 	b.refused = append(b.refused, pre...)
 	return b.finish(guard)
 }
@@ -297,6 +300,12 @@ func (b *applyBatch) store(op Op, scope string) error {
 			return err
 		}
 	}
+	if op.Field == "numbers" || op.Field == "past_prefixes" {
+		var err error
+		if op.Value, filtered, err = b.claimKeys(op); err != nil {
+			return err
+		}
+	}
 	if err := b.noteDueWrite(op, scope); err != nil {
 		return err
 	}
@@ -309,6 +318,11 @@ func (b *applyBatch) store(op Op, scope string) error {
 		return nil
 	}
 	b.rs.noteBlockedBy(op, scope)
+	if op.Field == "key_prefix" {
+		if err := b.registerPrefix(op.EntityID, scope); err != nil {
+			return err
+		}
+	}
 	if filtered {
 		op.Actor = b.userID
 		b.rewritten = append(b.rewritten, op)
