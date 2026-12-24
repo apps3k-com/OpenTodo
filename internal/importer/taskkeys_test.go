@@ -135,10 +135,35 @@ func rowWarnings(p *Plan, title string) []string {
 
 const keyedCSV = "key,title,project,parent\nOT-7,First,App,\n,Without,App,\not-1234,Second,App,OT-7\n"
 
-func TestImportKeysIntoANewProject(t *testing.T) {
+const noProjectHasOT = "2 tasks arrive without the key OT: no project has it. To keep the numbers, give a project this key before the import"
+
+// An import gives no project a key: without one, it is the import it always was.
+func TestImportKeysGiveNoProjectAKey(t *testing.T) {
+	for name, existing := range map[string]bool{"a new project": false, "a project without a key": true} {
+		t.Run(name, func(t *testing.T) {
+			h := keyBench{newHarness(t)}
+			if existing {
+				h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1})
+			}
+			if plan := h.preview(keyedCSV); !slices.Equal(plan.Notes, []string{noProjectHasOT}) {
+				t.Fatalf("notes = %q", plan.Notes)
+			}
+			h.importFile(keyedCSV)
+			h.want(map[string]string{"First": "", "Second": "", "Without": ""})
+			for _, p := range h.list("project", false) {
+				if p.String("key_prefix") != "" || p.Number("key_start") != 0 {
+					t.Fatalf("the project got the key %q", p.String("key_prefix"))
+				}
+			}
+		})
+	}
+}
+
+func TestImportKeysIntoAnEmptyProject(t *testing.T) {
 	h := keyBench{newHarness(t)}
+	h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1, "key_prefix": "OT"})
 	plan := h.preview(keyedCSV)
-	if !slices.Equal(plan.Notes, []string{`the project "App" gets the key OT`}) {
+	if len(plan.Notes) != 0 {
 		t.Fatalf("notes = %q", plan.Notes)
 	}
 	if w := rowWarnings(h.preview("key,title\n1234,Bare\n"), "Bare"); !slices.Equal(w, []string{`key "1234" dropped (expected a project's key and a number, such as OT-12)`}) {
@@ -157,10 +182,11 @@ func TestImportKeysIntoANewProject(t *testing.T) {
 			t.Fatal("a parent named by its key was not found")
 		}
 	}
-	// Undone, the deleted project holds the key; the preview says how to free it.
+	// A deleted project holds its key; the preview says how to free it.
 	if _, err := h.svc.Undo(context.Background(), h.uid, job.ID); err != nil {
 		t.Fatal(err)
 	}
+	h.write("d", 9, "project", "app", map[string]any{"deleted_at": 9})
 	want := []string{`2 tasks arrive without the key OT: the deleted project "App" has it until it is deleted permanently from the Trash`}
 	if plan = h.preview(keyedCSV); !slices.Equal(plan.Notes, want) {
 		t.Fatalf("notes = %q", plan.Notes)
@@ -169,12 +195,12 @@ func TestImportKeysIntoANewProject(t *testing.T) {
 
 func TestImportKeysIntoAProjectWithTasks(t *testing.T) {
 	h := keyBench{newHarness(t)}
-	h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1})
+	h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1, "key_prefix": "OT", "key_start": 3})
 	h.write("d", 2, "task", "old", map[string]any{"title": "Old", "project_id": "app", "created_at": 1})
 	h.importFile("key,title,project\nOT-1,First,App\nOT-2,Second,App\n")
 	h.want(map[string]string{"First": "OT-1", "Second": "OT-2", "Old": "OT-3"})
 
-	// The project has the key now: free numbers are taken, given ones are not.
+	// Free numbers are taken, given ones are not.
 	again := "id,key,title,project\n1,OT-2,Two again,App\n2,OT-8,Eight,App\n3,OT-8,Eight too,App\n4,OT-100000001,Far,App\n"
 	plan := h.preview(again)
 	for title, why := range map[string]string{"Two again": "key OT-2 dropped (another task has or had it)", "Eight too": "key OT-8 dropped (an earlier row of this file has it)", "Far": "key OT-100000001 dropped (the number is higher than you can give)"} {
@@ -203,14 +229,14 @@ func TestImportKeysAcrossProjects(t *testing.T) {
 	if _, err := h.sync.Apply(context.Background(), "u2", []opsync.Op{{ID: "k1", Entity: "project", EntityID: "other", Field: "key_prefix", Value: raw("HERS"), TS: 1, Device: "d"}}); err != nil {
 		t.Fatal(err)
 	}
+	h.write("d", 2, "project", "web", map[string]any{"name": "Web", "created_at": 1, "key_prefix": "ENG"})
 	const file = `[{"title":"A","project":"Web","key":"ENG-1"},{"title":"B","project":"Web","key":"ENG-2"},{"title":"C","project":"Ops","key":"ENG-3"},
 		{"title":"D","project":"Web","key":"QA-4"},{"title":"E","project":"Lab","key":"HERS-5"},{"title":"F","key":"IN-6"}]`
 	want := []string{
-		`the project "Web" gets the key ENG`,
 		`1 task with the key ENG outside the project "Web": the key opens it but is not shown`,
-		"1 task arrives without the key QA: they are in no project, or in one that has another key or whose key you can't set",
+		"1 task arrives without the key QA: no project has it. To keep the numbers, give a project this key before the import",
 		"1 task arrives without the key HERS: another project on this server has it",
-		"1 task arrives without the key IN: they are in no project, or in one that has another key or whose key you can't set",
+		"1 task arrives without the key IN: no project has it. To keep the numbers, give a project this key before the import",
 	}
 	if plan := h.preview(file); !slices.Equal(plan.Notes, want) {
 		t.Fatalf("notes = %q", plan.Notes)
@@ -220,22 +246,16 @@ func TestImportKeysAcrossProjects(t *testing.T) {
 	h.opens("ENG-3", "C")
 }
 
-// An editor brings numbers into a shared project, but gives it no key.
+// An editor brings numbers into a shared project, up to their limit.
 func TestImportKeysAsAnEditor(t *testing.T) {
 	h := keyBench{newHarness(t)}
 	h.addUser("u2")
-	h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1})
+	h.write("d", 1, "project", "app", map[string]any{"name": "App", "created_at": 1, "key_prefix": "OT"})
 	if _, err := h.sync.AddMember(context.Background(), "u1", "app", "u2", opsync.RoleEditor); err != nil {
 		t.Fatal(err)
 	}
 	h.uid = "u2"
 	const file = "key,title,project\nOT-5,Five,App\nOT-20000,Far,App\n"
-	if n := h.preview(file).Notes; len(n) != 1 || !strings.Contains(n[0], "whose key you can't set") {
-		t.Fatalf("notes = %q", n)
-	}
-	h.uid = "u1"
-	h.write("d", 2, "project", "app", map[string]any{"key_prefix": "OT"})
-	h.uid = "u2"
 	if w := rowWarnings(h.preview(file), "Far"); !slices.Equal(w, []string{"key OT-20000 dropped (the number is higher than you can give)"}) {
 		t.Fatalf("an editor's far number: %q", w)
 	}
@@ -246,10 +266,12 @@ func TestImportKeysAsAnEditor(t *testing.T) {
 // The other formats that name keys.
 func TestImportKeysFromOtherApps(t *testing.T) {
 	h := keyBench{newHarness(t)}
+	h.write("d", 1, "project", "eng", map[string]any{"name": "Engineering", "created_at": 1, "key_prefix": "ENG"})
 	h.importFile("ID,Team,Title,Status,Priority,UUID\nENG-12,Engineering,From Linear,Todo,High,u-1\n")
 	h.want(map[string]string{"From Linear": "ENG-12"})
 
 	h = keyBench{newHarness(t)}
+	h.write("d", 1, "project", "home", map[string]any{"name": "Home", "created_at": 1, "key_prefix": "HOME"})
 	h.importFile(`[{"id":3,"title":"Home","identifier":"HOME","position":1,"hex_color":"","tasks":[{"id":9,"title":"From Vikunja","index":41,"done":false},{"id":10,"title":"No index","done":false}],"views":[]}]`)
 	h.want(map[string]string{"From Vikunja": "HOME-41", "No index": "HOME-42"})
 }

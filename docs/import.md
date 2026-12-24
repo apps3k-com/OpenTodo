@@ -560,11 +560,12 @@ Apple Notes has no export of its own: export with an app that writes Markdown (o
 
 A task whose row names a [key](task-keys.md) (`OT-1234`) keeps it, from a CSV or generic JSON file, from Linear and from Vikunja.
 
-- **Which project.** Tasks of a project that already has the key `OT` get their numbers there. If no project on the server has it, the project that gets most of these tasks takes it, provided it has no key yet and you are its owner or an admin. The preview says which.
+- **Give the project its key first.** An import sets no key. Before it, create the project under the name it has in the file and give it the key `OT` under **Task key**. Without that, the tasks arrive as in any other import, and the preview names the missing key.
+- **A project that already has tasks** gives them numbers when it gets the key. Set a **Start number** above the file's highest in the same step, so they do not take numbers from the file.
 - **Tasks elsewhere.** A task with `OT-9` that lands in another project opens by `OT-9` but does not show it. One project has one key.
 - **What is dropped.** A number that a task has or had, one an earlier row of the file has, and a text that is no key. The task arrives without that key, with a warning on its row.
 - **New tasks** go on after the highest number in the file.
-- **Undo** puts the tasks in the Trash; importing the file again gives them the same keys. The project keeps its key.
+- **Undo** puts the tasks in the Trash; importing the file again gives them the same keys.
 
 ### Custom fields
 

@@ -111,8 +111,8 @@ The export carries the fields. An import keeps a key and its numbers when they a
 
 Files of other tools name a task by its whole key (`OT-1234`), so an import never has to guess which project a number belongs to. Per prefix in the file:
 
-- It is a live project's of the person: the tasks take their numbers there.
-- It is free: the project that gets most of the tasks takes it, if it has no key and the person may set one, and starts after the highest number of the file, so tasks it already has do not get a number the file is about to bring. One project cannot have two keys, and one key cannot belong to two projects; tasks that the file puts in another project keep their old key as a link to them (as after a move) and show their own project's. The preview says which project got the key.
+- It is a live project's of the person: the tasks take their numbers there. A task that the file puts in another project keeps its old key as a link to it (as after a move) and shows its own project's.
+- No project has it: the tasks arrive without it, exactly as before this change, and the preview says which key to set first. An import never gives a project a key, so no existing import changes by itself, and the person decides which project takes the old numbers.
 - It is another project's: the tasks arrive without it and the preview says so. A deleted project holds its key until it is permanently deleted.
 
 A number that a task already has is not given twice; the row says so. When that task is in the Trash and has no other number, the imported one replaces it (`copied_from`, D4): importing a file again after **Undo import** gives the same keys. Tasks with a key are written before those without, so a new number never takes one the file still brings.
@@ -120,7 +120,8 @@ A number that a task already has is not given twice; the row says so. When that 
 This adds no format and no importer: the key is one more field of the rows that the existing profiles read, and one pass of the shared planner, so preview, duplicates and Undo are those of every import. An app without a profile (Jira, for example) is not special-cased in the generic CSV; it would get its own profile in its own change, as `docs/contributing/add-an-importer.md` says.
 
 - **Alternative: a plain number column plus the project's key.** Rejected: a file with two projects could not say which, and `1234` in a column named `id` already means something else.
-- **Alternative: a hint on the import screen asking which project gets the key.** Rejected for now: the majority is right for the exports we know, and the key can be set first to decide it.
+- **Alternative: the project that gets most of the tasks takes a free key.** Built first, then dropped: every Linear import would have given a project a key nobody asked for. The cost is one step before the import.
+- **Alternative: a field on the import screen asking which project gets the key.** Rejected for now: setting the key on the project already answers it.
 
 ### D12. Creating a task with its old key
 

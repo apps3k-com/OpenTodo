@@ -1,8 +1,7 @@
 {
   "format": "linear-csv",
   "notes": [
-    "the project \"Project 1\" gets the key ENG",
-    "1 task with the key ENG outside the project \"Project 1\": the key opens it but is not shown"
+    "9 tasks arrive without the key ENG: no project has it. To keep the numbers, give a project this key before the import"
   ],
   "totals": {
     "rows": 11,
@@ -140,7 +139,7 @@
     "label id-0006: name=\"label1\" created_at=1791979200000",
     "label id-0007: name=\"label2\" created_at=1791979200000",
     "label id-0015: name=\"canceled\" created_at=1791979200000",
-    "project id-0001: name=\"Project 1\" archived=false created_at=1791979200000 key_prefix=\"ENG\" key_start=110",
+    "project id-0001: name=\"Project 1\" archived=false created_at=1791979200000",
     "project id-0002: name=\"Team 1\" archived=false created_at=1791979200000",
     "section id-0004: name=\"Todo\" project_id=\"id-0001\" created_at=1791979200000",
     "section id-0008: name=\"In Progress\" project_id=\"id-0001\" created_at=1791979200000",
@@ -149,14 +148,14 @@
     "section id-0016: name=\"Canceled\" project_id=\"id-0001\" created_at=1791979200000",
     "section id-0020: name=\"Triage\" project_id=\"id-0002\" created_at=1791979200000",
     "field id-0021: name=\"Estimate\" project_id=\"id-0001\" type=\"number\" options=\"\" created_at=1791979200000",
-    "task id-0003: title=\"Urgent issue\" description=\"ENG-101\" priority=1 created_at=1790845200000 project_id=\"id-0001\" due={\"date\":\"2026-10-21\"} origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-101\"} assignee_id=\"user-1\" labels=[] section_id=\"id-0004\" numbers=[\"id-0001:101\"]",
-    "task id-0005: title=\"High issue with labels\" description=\"ENG-102\\n\\nSays \\\"quoted\\\" text\" priority=2 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-102\"} labels=[\"id-0006\",\"id-0007\"] section_id=\"id-0008\" numbers=[\"id-0001:102\"]",
-    "task id-0009: title=\"Medium issue assigned to someone else\" description=\"ENG-103\" priority=3 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-103\"} labels=[] section_id=\"id-0004\" numbers=[\"id-0001:103\"]",
-    "task id-0010: title=\"Low sub-issue\" description=\"ENG-104\" priority=4 created_at=1790845200000 project_id=\"id-0001\" parent_id=\"id-0003\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-104\"} labels=[] section_id=\"id-0011\" numbers=[\"id-0001:104\"]",
-    "task id-0012: title=\"Completed issue\" description=\"ENG-105\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-105\"} completed_at=1791201600000 labels=[] section_id=\"id-0013\" numbers=[\"id-0001:105\"]",
-    "task id-0014: title=\"Canceled issue\" description=\"ENG-106\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-106\"} completed_at=1791288000000 labels=[\"id-0015\"] section_id=\"id-0016\" numbers=[\"id-0001:106\"]",
-    "task id-0017: title=\"Issue with estimate and cycle\" description=\"ENG-107\" priority=3 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-107\"} labels=[] section_id=\"id-0004\" numbers=[\"id-0001:107\"] fields.id-0021=3",
-    "task id-0018: title=\"Issue with milestone and relations\" description=\"ENG-108\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-108\"} labels=[] section_id=\"id-0011\" numbers=[\"id-0001:108\"] blocked_by=[\"id-0005\"]",
-    "task id-0019: title=\"Team issue without a project\" description=\"ENG-109\" priority=4 created_at=1790845200000 project_id=\"id-0002\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-109\"} labels=[] section_id=\"id-0020\" numbers=[\"id-0001:109\"]"
+    "task id-0003: title=\"Urgent issue\" description=\"ENG-101\" priority=1 created_at=1790845200000 project_id=\"id-0001\" due={\"date\":\"2026-10-21\"} origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-101\"} assignee_id=\"user-1\" labels=[] section_id=\"id-0004\"",
+    "task id-0005: title=\"High issue with labels\" description=\"ENG-102\\n\\nSays \\\"quoted\\\" text\" priority=2 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-102\"} labels=[\"id-0006\",\"id-0007\"] section_id=\"id-0008\"",
+    "task id-0009: title=\"Medium issue assigned to someone else\" description=\"ENG-103\" priority=3 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-103\"} labels=[] section_id=\"id-0004\"",
+    "task id-0010: title=\"Low sub-issue\" description=\"ENG-104\" priority=4 created_at=1790845200000 project_id=\"id-0001\" parent_id=\"id-0003\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-104\"} labels=[] section_id=\"id-0011\"",
+    "task id-0012: title=\"Completed issue\" description=\"ENG-105\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-105\"} completed_at=1791201600000 labels=[] section_id=\"id-0013\"",
+    "task id-0014: title=\"Canceled issue\" description=\"ENG-106\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-106\"} completed_at=1791288000000 labels=[\"id-0015\"] section_id=\"id-0016\"",
+    "task id-0017: title=\"Issue with estimate and cycle\" description=\"ENG-107\" priority=3 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-107\"} labels=[] section_id=\"id-0004\" fields.id-0021=3",
+    "task id-0018: title=\"Issue with milestone and relations\" description=\"ENG-108\" priority=4 created_at=1790845200000 project_id=\"id-0001\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-108\"} labels=[] section_id=\"id-0011\" blocked_by=[\"id-0005\"]",
+    "task id-0019: title=\"Team issue without a project\" description=\"ENG-109\" priority=4 created_at=1790845200000 project_id=\"id-0002\" origin={\"kind\":\"issue\",\"provider\":\"linear\",\"id\":\"ENG-109\"} labels=[] section_id=\"id-0020\""
   ]
 }

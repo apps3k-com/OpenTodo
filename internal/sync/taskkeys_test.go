@@ -356,7 +356,7 @@ func TestKeyStart(t *testing.T) {
 	b.wantKey("ben", "w2", "WEB-10500")
 
 	space, err := b.KeySpace(context.Background(), "ben", "s")
-	if err != nil || space.SetsKey || space.Ceiling != 10499 || space.Held[10499].Task != "w1" {
+	if err != nil || space.Ceiling != 10499 || space.Held[10499].Task != "w1" {
 		t.Fatalf("key space = %+v, %v", space, err)
 	}
 }

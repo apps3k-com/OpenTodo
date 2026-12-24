@@ -649,8 +649,6 @@ type KeySpace struct {
 	Held map[int64]KeyHolder
 	// Ceiling is the highest number the user can claim, 0 for none.
 	Ceiling int64
-	// SetsKey: the user may set the project's key.
-	SetsKey bool
 }
 
 // KeyHolder is the task behind a number. It can be replaced when it is in the
@@ -672,7 +670,7 @@ func (s *Service) KeySpace(ctx context.Context, userID, projectID string) (KeySp
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return KeySpace{}, err
 	}
-	out := KeySpace{Held: map[int64]KeyHolder{}, SetsKey: CanWrite(role, "project", "key_prefix")}
+	out := KeySpace{Held: map[int64]KeyHolder{}}
 	if out.Ceiling, err = numberCeiling(ctx, s.reader(), role, projectID); err != nil {
 		return KeySpace{}, err
 	}

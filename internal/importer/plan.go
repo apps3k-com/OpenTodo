@@ -297,8 +297,6 @@ type implicit struct {
 	used     bool
 	// project and sourceID are set for sections.
 	project, sourceID string
-	// fields are a project's key fields, when the import gives it one.
-	fields []field
 }
 
 func sectionKey(projectID, name string) string {

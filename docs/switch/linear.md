@@ -29,7 +29,7 @@ Each project opens as a board on this device, with one column per status.
 
 - Projects (or teams, for issues without a project).
 - Statuses become sections, in the order they appear, so the board shows the same columns.
-- Titles, and the issue identifiers (`ENG-123`) as [task keys](../task-keys.md): one per project, for the team most of its issues come from. The description starts with the identifier too.
+- Titles, and the issue identifiers (`ENG-123`) as [task keys](../task-keys.md), when you give a project the team's key (`ENG`) [before the import](../import.md#task-keys). The description starts with the identifier too.
 - Priorities (Urgent, High, Medium, Low and No priority become p1–p4), labels and due dates.
 - Sub-issues as subtasks.
 - Completed issues; canceled ones are completed with the label `canceled`.

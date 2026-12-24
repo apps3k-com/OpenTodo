@@ -49,10 +49,6 @@ type foreignPlan struct {
 	reminderChanges [][]change
 	// fieldChanges are custom field definitions this import creates (more-importers D3).
 	fieldChanges []*change
-	// keyChanges give existing projects a key (task-keys D11).
-	keyChanges []change
-	// names are the file's projects by id, for the remarks on keys.
-	names map[string]string
 	// noteChanges are the notes of a notes import (notes-import D1).
 	noteChanges []*change
 }
@@ -486,15 +482,14 @@ func (fp *foreignPlan) changes() []change {
 		if !ip.used {
 			continue
 		}
-		out = append(out, change{entity: KindProject, id: ip.id, created: true, fields: append([]field{
+		out = append(out, change{entity: KindProject, id: ip.id, created: true, fields: []field{
 			{"name", raw(ip.name)},
 			{"color", raw(palette[(len(fp.projChanges)+len(out))%len(palette)])},
 			{"position", raw(pl.nextPosition())},
 			{"archived", raw(false)},
 			{"created_at", raw(pl.now)},
-		}, ip.fields...)})
+		}})
 	}
-	out = append(out, fp.keyChanges...)
 	for _, sec := range pl.secOrder {
 		if !sec.used {
 			continue
