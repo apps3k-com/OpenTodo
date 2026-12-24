@@ -5,7 +5,7 @@ The import preview SHALL list the priority levels the file uses as `priorities`,
 
 `POST /api/v1/import/preview` and `POST /api/v1/import` SHALL accept `priorities` in the options, an object from level to a priority 1 to 4. A chosen priority SHALL apply to every task with that level; a level left out SHALL keep its proposal. An unrecognised level without a choice SHALL be handled as its format says, with a warning or as an error row. A level the file does not use, a priority outside 1 to 4 and a level given twice SHALL be refused with a 400 `invalid_input` error. A choice SHALL NOT change which rows count as already imported.
 
-The Import screen SHALL offer one choice per listed level with the user's own priority names, preview again when one changes, and drop the choices when another file or format is chosen. Like every import this needs a connection; the chosen priority is written as an ordinary `priority` operation and converges like any edit.
+The Import screen SHALL offer one choice per listed level with the user's own priority names, preview again when one changes, and drop the choices when another file or format is chosen. It SHALL offer Import below the choices, and only once there is a preview. Like every import this needs a connection; the chosen priority is written as an ordinary `priority` operation and converges like any edit.
 
 #### Scenario: Proposal from the source's scale
 - **WHEN** a Linear export with issues at Urgent, High, Low and No priority is previewed

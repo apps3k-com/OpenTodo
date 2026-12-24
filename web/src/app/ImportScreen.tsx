@@ -223,6 +223,29 @@ export function ImportView(p: ImportViewProps) {
   const disabled = p.offline || p.busy
   const isOwn = (p.format || p.preview?.format) === 'opentodo'
   const actionable = p.preview ? p.preview.totals.create + p.preview.totals.update : 0
+  // What runs and what came of it, beside the button that started it.
+  const status = p.busy && <span className="text-meta text-faint">{t('Working…')}</span>
+  const outcome = (
+    <>
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
+      {p.job && (
+        <section aria-live="polite" className="rounded-control border border-default p-3 text-body">
+          <p className="font-medium">
+            {p.job.status === 'running' ? t('Importing…') : p.job.status === 'done' ? t('Import finished') : p.job.status === 'failed' ? t('Import failed') : t('Import undone')}
+          </p>
+          <p className="text-muted">{jobSummary(p.job)}</p>
+          {p.job.status === 'running' && p.job.totals.entities > 0 && (
+            <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
+          )}
+          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
+        </section>
+      )}
+      {!p.job && p.content && contentLine(p.content) && (
+        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
+      )}
+    </>
+  )
   const into = p.preview ? workspaceLine(p.preview, p.workspaces, p.workspace) : ''
   return (
     <PageBody width="list" className="space-y-6">
@@ -312,30 +335,10 @@ export function ImportView(p: ImportViewProps) {
           <Button disabled={disabled || !p.fileName} onClick={p.onPreview}>
             {p.preview ? t('Refresh preview') : t('Preview')}
           </Button>
-          <Button variant="primary" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
-            {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
-          </Button>
-          {p.busy && <span className="text-meta text-faint">{t('Working…')}</span>}
+          {!p.preview && status}
         </div>
-        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       </section>
-
-      {p.job && (
-        <section aria-live="polite" className="rounded-control border border-default p-3 text-body">
-          <p className="font-medium">
-            {p.job.status === 'running' ? t('Importing…') : p.job.status === 'done' ? t('Import finished') : p.job.status === 'failed' ? t('Import failed') : t('Import undone')}
-          </p>
-          <p className="text-muted">{jobSummary(p.job)}</p>
-          {p.job.status === 'running' && p.job.totals.entities > 0 && (
-            <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
-          )}
-          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
-          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
-        </section>
-      )}
-      {!p.job && p.content && contentLine(p.content) && (
-        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
-      )}
+      {!p.preview && outcome}
 
       {p.preview && (
         <section className="space-y-2">
@@ -395,6 +398,13 @@ export function ImportView(p: ImportViewProps) {
               {p.preview.columns.ignored.length > 0 && <>{' '}{t('· ignored: {columns}', { columns: p.preview.columns.ignored.join(', ') })}</>}
             </p>
           )}
+          <div className="flex flex-wrap items-center gap-2 py-2">
+            <Button variant="primary" disabled={disabled || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart} data-import-start>
+              {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
+            </Button>
+            {status}
+          </div>
+          {outcome}
           <div className="max-h-[50dvh] overflow-auto rounded-control border border-default" data-scroll-x>
             <table className="w-full text-start text-body">
               <thead className="sticky top-0 bg-canvas text-meta text-muted">

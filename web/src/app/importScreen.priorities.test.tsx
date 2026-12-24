@@ -48,6 +48,19 @@ describe('Priority mapping', () => {
     await unmount()
   })
 
+  it('offers Import after the choices, and only once there is a preview', async () => {
+    const first = await render(<ImportView {...props({ preview: null, error: 'No connection' })} />)
+    expect(document.querySelector('[data-import-start]')).toBeNull()
+    expect(document.body.textContent).toContain('No connection')
+    await first.unmount()
+    const second = await render(<ImportView {...props({ error: 'No connection' })} />)
+    const start = document.querySelector('[data-import-start]')!
+    expect(document.querySelector('[data-import-priorities]')!.compareDocumentPosition(start)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(start.compareDocumentPosition(document.querySelector('table')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(document.body.textContent!.split('No connection')).toHaveLength(2)
+    await second.unmount()
+  })
+
   it('is absent when the file uses no priority', async () => {
     const { unmount } = await render(<ImportView {...props({ preview: { ...preview, priorities: undefined } })} />)
     expect(document.querySelector('[data-import-priorities]')).toBeNull()

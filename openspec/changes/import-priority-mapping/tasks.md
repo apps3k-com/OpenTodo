@@ -7,7 +7,8 @@
 ## 2. Web app
 
 - [x] 2.1 One select per level in the preview; a change previews again and the import sends it; another format drops the choices. Verify: `npx vitest run src/app/importScreen` and the story `Screens/Import` "Priorities"
-- [x] 2.2 Looked at in the running app at 1280 and 390 px, light and dark
+- [x] 2.2 Import sits below the choices with its progress and errors; drawn first as `Proposals/import-priority-mapping`. Verify: `make proposal-shots NAME=import-priority-mapping`
+- [x] 2.3 Looked at in the running app at 1280 and 390 px, light and dark
 
 ## 3. Docs and checks
 

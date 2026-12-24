@@ -40,6 +40,10 @@ A choice for a level the file does not use is refused like an unknown Notion col
 
 ## D5. The screen
 
-The choices are a `fieldset` in the preview, below the Notion columns: the pattern the screen already has, one select per level labelled with the source's name, the options named as the person named their priorities. No new pattern, no new words, no chrome above a list and no shortcut; the story is `Screens/Import` "Priorities". A choice shows at once and the selects stay enabled while the preview follows, so the keyboard keeps its place; choices made meanwhile share the next preview. Import needs a connection as before.
+The choices are a `fieldset` in the preview, below the Notion columns: the pattern the screen already has, one select per level labelled with the source's name, the options named as the person named their priorities.
+
+Import moves from the options into the preview, below the choices and above the rows, because a button that commits comes after what it commits; its progress, result and error show beside it. Before a preview there is only Preview. Drawn as `Proposals/import-priority-mapping`: "A: Import below the choices" (built) and "B: Options folded away", which also hides the six options behind one button. B is a change to the whole screen, so it is left for its own proposal.
+
+No new pattern, no new words, no chrome above a list and no shortcut; the story is `Screens/Import` "Priorities". A choice shows at once and the selects stay enabled while the preview follows, so the keyboard keeps its place; choices made meanwhile share the next preview. Import needs a connection as before.
 
 Data model: none. Image size and memory: no dependency; one small struct per row while a file is read.
