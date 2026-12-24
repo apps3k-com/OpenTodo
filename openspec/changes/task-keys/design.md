@@ -117,6 +117,8 @@ Files of other tools name a task by its whole key (`OT-1234`), so an import neve
 
 A number that a task already has is not given twice; the row says so. When that task is in the Trash and has no other number, the imported one replaces it (`copied_from`, D4): importing a file again after **Undo import** gives the same keys. Tasks with a key are written before those without, so a new number never takes one the file still brings.
 
+This adds no format and no importer: the key is one more field of the rows that the existing profiles read, and one pass of the shared planner, so preview, duplicates and Undo are those of every import. An app without a profile (Jira, for example) is not special-cased in the generic CSV; it would get its own profile in its own change, as `docs/contributing/add-an-importer.md` says.
+
 - **Alternative: a plain number column plus the project's key.** Rejected: a file with two projects could not say which, and `1234` in a column named `id` already means something else.
 - **Alternative: a hint on the import screen asking which project gets the key.** Rejected for now: the majority is right for the exports we know, and the key can be set first to decide it.
 

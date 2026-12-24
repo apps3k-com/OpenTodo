@@ -38,6 +38,7 @@ Nothing here is **BREAKING**: additive op fields, one new table, no environment 
 - `http-api`: task routes accept a key; task JSON carries it.
 - `mcp-server`: task arguments accept a key; results carry it.
 - `cli-client`: a task reference may be a key.
+- `data-import`: the existing profiles keep the key a file names.
 
 ## Impact
 

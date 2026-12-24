@@ -457,7 +457,7 @@ UTF-8, with a header row. Comma, semicolon and tab separators are detected from 
 | `section` | | a section of the task's project (or a label, or ignored, by option); see [Sections](#sections) |
 | `parent` | `parent_id` | the `id` of another row, or the title of exactly one row: the task becomes its subtask |
 | `id` | `source_id` | your identifier for the row, used by `parent` and to recognise a repeated import |
-| `key` | `issue_key`, `task_key` | the task's key in the other tool, `OT-1234`, which it keeps; see [Task keys](#task-keys). Without an `id` column it also recognises a repeated import, and `parent` and `blocked_by` may name it |
+| `key` | `task_key` | the task's key in the other tool, `OT-1234`, which it keeps; see [Task keys](#task-keys). Without an `id` column it also recognises a repeated import, and `parent` and `blocked_by` may name it |
 | `priority` | | `1`–`4` or `p1`–`p4` (1 highest); also `high`, `medium`, `low`, `none`; blank = 4 |
 | `due_date` | `due` | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM[:SS]` (floating) or with a `Z`/offset (converted to the chosen time zone) |
 | `due_time` | | `HH:MM`; requires `due_date` |
@@ -565,8 +565,6 @@ A task whose row names a [key](task-keys.md) (`OT-1234`) keeps it, from a CSV or
 - **What is dropped.** A number that a task has or had, one an earlier row of the file has, and a text that is no key. The task arrives without that key, with a warning on its row.
 - **New tasks** go on after the highest number in the file.
 - **Undo** puts the tasks in the Trash; importing the file again gives them the same keys. The project keeps its key.
-
-A Jira CSV export has the columns `Issue key`, `Summary` and `Project name`, which are read as they are. Its dates (`24/Dec/26 9:00 AM`) and priorities (`Highest`, `Lowest`) are not: change them to the values above in a spreadsheet first, or remove the columns.
 
 ### Custom fields
 

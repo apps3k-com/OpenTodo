@@ -32,7 +32,7 @@ var csvColumns = map[string]string{
 	"section": "section",
 	"parent":  "parent", "parent_id": "parent",
 	"id": "id", "source_id": "id",
-	"key": "key", "issue_key": "key", "task_key": "key",
+	"key": "key", "task_key": "key",
 	"priority": "priority",
 	"due_date": "due_date", "due": "due_date",
 	"due_time": "due_time",

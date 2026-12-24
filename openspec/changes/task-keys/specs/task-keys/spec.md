@@ -73,33 +73,6 @@ A project SHALL have an optional start number, a whole number from 1 to 100,000,
 - **WHEN** an editor of a shared project sets its start number
 - **THEN** the change is refused with `forbidden`
 
-### Requirement: Import tasks with their keys
-An import SHALL give each task the key the file names for it, in the `key` column of a CSV file, the `key` attribute of generic JSON, Linear's `ID` or Vikunja's project `identifier` and task `index`, where that key is free. A key's project SHALL be the person's live project that has it; when no project has it, the project that receives most of those tasks, has no key and whose key the person may set SHALL get it, with a start number above the highest one in the file. A task in another project SHALL be opened by its old key and SHALL NOT show it. No task SHALL lose or change its key through an import. The preview SHALL say which project gets which key, and SHALL name every key that is not kept with the reason; those tasks SHALL be imported all the same.
-
-#### Scenario: CSV with keys
-- **WHEN** a person imports a CSV whose rows of the new project "App" have the keys `OT-7` and `OT-1234` and one row has none
-- **THEN** "App" has the key `OT`, the tasks are `OT-7` and `OT-1234`, and the third is `OT-1235`
-
-#### Scenario: Into a project with the key
-- **WHEN** the person's project "App" already has the key `OT` and a task `OT-7`, and the file has `OT-7` and `OT-8`
-- **THEN** the first row says that `OT-7` is given already and gets the next free number, and the second is `OT-8`
-
-#### Scenario: Someone else's key
-- **WHEN** another account's project has the key `OT`
-- **THEN** the preview says that the key `OT` is taken, without naming the project, and the tasks arrive without it
-
-#### Scenario: Import again after Undo
-- **WHEN** an import of `OT-8` into "App" is undone and the same file is imported again
-- **THEN** the new task is `OT-8`
-
-#### Scenario: One key over two projects
-- **WHEN** a file has 5 tasks with `ENG` keys in "Web" and 2 in "Ops"
-- **THEN** "Web" has the key `ENG`, and the 2 tasks in "Ops" are opened by their `ENG` keys and do not show them
-
-#### Scenario: Not a key
-- **WHEN** a row's key is `1234`
-- **THEN** the row says so and the task is imported without it
-
 ### Requirement: A key keeps naming its task
 Every key a task has had SHALL keep resolving to it. A task moved to another project with a key SHALL get a key there; moved back, it SHALL have its earlier key again. This SHALL hold for a move between projects shared with different people, which makes a copy: the earlier keys SHALL resolve to the copy while the original is deleted, and to the original while it is live. A changed or cleared project key SHALL keep resolving and stay reserved for that project. A task without a number in its current project SHALL show no key, so a device never shows a key that is not the task's.
 

@@ -22,7 +22,7 @@ The key stands under a task's title and beside its facts, where a click copies i
 
 ## Bring numbers from another tool
 
-If the tasks were in Jira or Linear before:
+If the tasks had numbers in another tool before:
 
 - **Go on counting.** Type a **Start number** beside the key: with 1235, the next task is `OT-1235`. It must be above every number the project gave.
 - **Keep the old keys.** [Import](import.md#task-keys) a file that names each task's key, also after setting a start number. `OT-7` stays `OT-7`, and new tasks go on after the highest. A script can send `key` to [`POST /api/v1/tasks`](api.md#task-keys).
