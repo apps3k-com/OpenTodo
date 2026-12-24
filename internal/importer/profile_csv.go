@@ -277,8 +277,8 @@ func resolveCSVParents(rows []Row) {
 	byTitle := map[string]string{}
 	ambiguous := map[string]bool{}
 	for _, r := range rows {
-		if strings.HasPrefix(r.SourceID, "id:") {
-			byID[strings.TrimPrefix(r.SourceID, "id:")] = r.SourceID
+		if id, ok := strings.CutPrefix(r.SourceID, "id:"); ok {
+			byID[id] = r.SourceID
 		}
 		if r.Key != "" && byID[r.Key] == "" {
 			byID[r.Key] = r.SourceID
