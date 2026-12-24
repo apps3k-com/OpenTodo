@@ -39,7 +39,7 @@ var urgentProp = map[string]any{"type": "boolean",
 func init() {
 	register(tool{def: func(Caller) Definition {
 		item := object([]string{"task_id", "kind"}, map[string]any{
-			"task_id":        map[string]any{"type": "string", "description": "Task id."},
+			"task_id":        map[string]any{"type": "string", "description": "Task id or key (OT-12)."},
 			"kind":           map[string]any{"type": "string", "enum": []string{"relative", "deadline", "absolute"}, "description": "relative follows the task's due time, deadline its deadline day, absolute fires at a fixed moment."},
 			"offset_minutes": offsetProp,
 			"at":             reminderAtProp,

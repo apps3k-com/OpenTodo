@@ -470,7 +470,10 @@ type originOut struct {
 }
 
 type taskOut struct {
-	ID         string   `json:"id"`
+	ID string `json:"id"`
+	// Key is the task's short name, OT-12 (OpenSpec change task-keys); plaintext
+	// for encrypted accounts too. Every task id argument takes it.
+	Key        string   `json:"key,omitempty"`
 	Untrusted  taskText `json:"untrusted_text"`
 	ProjectID  *string  `json:"project_id"`
 	SectionID  *string  `json:"section_id,omitempty"`
@@ -585,6 +588,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 		CompletedAt: isoTime(t.Number("completed_at")), CreatedAt: isoTime(t.Number("created_at")),
 		CreatedBy: strPtr(t, "created_by"),
 	}
+	out.Key, _ = opsync.TaskKeys(t, snap.projects)
 	if out.Completed {
 		out.CompletedBy = strPtr(t, "completed_by")
 	}

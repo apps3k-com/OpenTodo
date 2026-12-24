@@ -78,7 +78,7 @@ func (a *App) renderTable(tasks []task, projects []project, all []task, today st
 		if nested, ok := titles[t.ID]; ok {
 			title = nested
 		}
-		cells := []cell{{text: shortID(t.ID), style: styleCyan}}
+		cells := []cell{{text: t.ref(), style: styleCyan}}
 		if scores != nil {
 			urg := ""
 			if s, ok := scores[t.ID]; ok {

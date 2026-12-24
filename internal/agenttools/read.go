@@ -91,14 +91,14 @@ func init() {
 		def: readDef("get_task", "Get a task",
 			"Get one task with its description, project, section, labels, subtasks and comments."+linkDescription,
 			object([]string{"id"}, map[string]any{
-				"id":       map[string]any{"type": "string", "description": "Task id."},
+				"id":       map[string]any{"type": "string", "description": "Task id or key (OT-12)."},
 				"timezone": timezoneProp,
 			})),
 		readC: (*Registry).getTask,
 	})
 	register(tool{
 		def: readDef("search_tasks", "Search tasks",
-			"Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). Open tasks only unless include_completed is true. Paged like list_tasks.",
+			"Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) lists that task first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
 			object([]string{"query"}, map[string]any{
 				"query":             map[string]any{"type": "string", "minLength": 1, "description": "Text to look for."},
 				"workspace":         workspaceProp,
@@ -148,7 +148,9 @@ type projectText struct {
 }
 
 type projectOut struct {
-	ID        string      `json:"id"`
+	ID string `json:"id"`
+	// KeyPrefix is the project's key: OT makes its tasks OT-1, OT-2, ... (task-keys).
+	KeyPrefix string      `json:"key_prefix,omitempty"`
 	Untrusted projectText `json:"untrusted_text"`
 	// Encrypted marks a project whose name or note is end-to-end encrypted:
 	// the server shows the placeholder instead.
@@ -204,7 +206,7 @@ func (snap *snapshot) openCounts() map[string]int {
 
 func (snap *snapshot) renderProject(p opsync.Entity, counts map[string]int) projectOut {
 	id := str(p, "id")
-	out := projectOut{ID: id, Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
+	out := projectOut{ID: id, KeyPrefix: str(p, "key_prefix"), Untrusted: projectText{Name: str(p, "name"), Description: str(p, "description")}, Color: str(p, "color"),
 		Archived: p.Bool("archived"), FlowMode: flow.ProjectFlow(str(p, "flow_mode")), Status: statusOf(str(p, "status")), Reusable: p.Bool("reusable"), Aisles: p.Bool("reusable") && p.Bool("aisles"), NoNextAction: p.Bool("no_next_action"), ParentID: strPtr(p, "parent_id"), OpenCount: counts[id], Fields: snap.renderFields(id),
 		Encrypted: e2ee.IsCiphertext(rawStr(p, "name")) || e2ee.IsCiphertext(rawStr(p, "description"))}
 	if acc, ok := snap.shared[id]; ok {

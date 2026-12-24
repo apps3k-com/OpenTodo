@@ -524,6 +524,25 @@ func (s *Service) KeyProjects(ctx context.Context, userID string) (map[string]En
 	return out, nil
 }
 
+// ProjectKeys maps every project key of the server, earlier ones included, to
+// its project.
+func (s *Service) ProjectKeys(ctx context.Context) (map[string]string, error) {
+	rows, err := s.reader().QueryContext(ctx, `SELECT prefix, project_id FROM project_prefixes`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var prefix, project string
+		if err := rows.Scan(&prefix, &project); err != nil {
+			return nil, err
+		}
+		out[prefix] = project
+	}
+	return out, rows.Err()
+}
+
 func stringList(raw json.RawMessage) []string {
 	var out []string
 	_ = json.Unmarshal(raw, &out) // a missing or odd value reads as empty

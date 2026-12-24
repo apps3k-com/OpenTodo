@@ -151,7 +151,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {
-            "description": "Task id.",
+            "description": "Task id or key (OT-12).",
             "type": "string"
           },
           "timezone": {
@@ -175,7 +175,7 @@
     {
       "name": "search_tasks",
       "title": "Search tasks",
-      "description": "Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). Open tasks only unless include_completed is true. Paged like list_tasks.",
+      "description": "Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) lists that task first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1317,7 +1317,7 @@
                   "type": "string"
                 },
                 "id": {
-                  "description": "Task id.",
+                  "description": "Task id or key (OT-12).",
                   "type": "string"
                 },
                 "labels": {
@@ -1426,7 +1426,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
             "items": {
               "type": "string"
             },
@@ -1460,7 +1460,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
             "items": {
               "type": "string"
             },
@@ -1490,7 +1490,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
             "items": {
               "type": "string"
             },
@@ -1561,7 +1561,7 @@
             ]
           },
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
             "items": {
               "type": "string"
             },
@@ -1619,6 +1619,13 @@
           "id": {
             "description": "Optional id (a UUID) you choose for the new item; refused as conflict when anything already has it.",
             "type": "string"
+          },
+          "key_prefix": {
+            "description": "The project's key: 2 to 10 letters and digits, a letter first. With OT its tasks are OT-1, OT-2, ... Unique on the server. null for none.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "name": {
             "description": "Project name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
@@ -1721,7 +1728,7 @@
             "type": "string"
           },
           "task_id": {
-            "description": "Task id.",
+            "description": "Task id or key (OT-12).",
             "type": "string"
           }
         },
@@ -1747,7 +1754,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
             "items": {
               "type": "string"
             },
@@ -2119,7 +2126,7 @@
             "type": "string"
           },
           "task_id": {
-            "description": "Task id.",
+            "description": "Task id or key (OT-12).",
             "type": "string"
           },
           "text": {
@@ -2285,7 +2292,7 @@
                   "type": "integer"
                 },
                 "task_id": {
-                  "description": "Task id.",
+                  "description": "Task id or key (OT-12).",
                   "type": "string"
                 },
                 "urgent": {
@@ -2672,6 +2679,13 @@
             "description": "Project id.",
             "type": "string"
           },
+          "key_prefix": {
+            "description": "The project's key: 2 to 10 letters and digits, a letter first. With OT its tasks are OT-1, OT-2, ... Unique on the server. null for none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
@@ -2971,7 +2985,7 @@
             "type": "boolean"
           },
           "task_id": {
-            "description": "Task id.",
+            "description": "Task id or key (OT-12).",
             "type": "string"
           }
         },
@@ -3038,7 +3052,7 @@
                   "type": "string"
                 },
                 "task_id": {
-                  "description": "Task id.",
+                  "description": "Task id or key (OT-12).",
                   "type": "string"
                 }
               },
