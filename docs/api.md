@@ -879,7 +879,7 @@ Errors: `400 invalid_input` for a body that is not an object, a missing `line`, 
 
 ### Task keys
 
-A project with a `key_prefix` numbers its tasks ([guide](task-keys.md)). A task then has `key` (string, `OT-12`) and, after a move or a changed prefix, `past_keys` (array of strings), which name it too. Both are absent on a task without them and cannot be changed. A task created over REST has its key in the 201 answer.
+A project with a `key_prefix` numbers its tasks ([guide](task-keys.md)). A task then has `key` (string, `OT-12`) and, after a move or a changed prefix, `past_keys` (array of strings), which name it too. A task without them has `null` and `[]`; neither can be changed. A task created over REST has its key in the 201 answer.
 
 Every `/api/v1/tasks/{id}` route takes a key, current or past and in any case, in place of the id. A key that names nothing you can see answers `404 not_found`, whether or not it exists.
 
@@ -2919,7 +2919,6 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | --- | --- | --- |
 | `bad_request` | 400 | malformed JSON, an unknown field, data after the JSON value, or a missing required parameter (for example `device` on `/sync` or `/sync/events`); an import upload that is not multipart or has no `file` part |
 | `invalid_input` | 400/422 | validation failure naming the field or parameter (422 on `/api/v1/frames` and `/api/v1/slots`) |
-| `ambiguous_id` | 409 | a `/api/v1/tasks/{id}` route named by a [legacy ID](#legacy-ids) that several tasks you can see have; the message names their ids |
 | `ambiguous_id` | 409 | a `/api/v1/tasks/{id}` route named by a [legacy ID](#legacy-ids) that several tasks you can see have; the message names their ids |
 | `invalid_op` | 400 | `/api/v1/sync` batch with an op that fails schema validation (unknown entity or field, wrong type, an `entityId` outside the allowed characters), or a reserved device id (`server` and `server:<suffix>`, `agent:`, `caldav:`, `issues:`, `rule:`, `calsync:`, `public:`, `page:`; `assistant:` is accepted), see [device ids](sync.md#device-ids); nothing in the batch is applied |
 | `unauthorized` | 401 | any protected route without a valid session or token |

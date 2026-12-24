@@ -69,6 +69,15 @@ func TestLegacyIDAgentWrites(t *testing.T) {
 	if code, out := patch("12", "x"); code != 409 || errCode(out) != "ambiguous_id" {
 		t.Fatalf("ambiguous = %d %v", code, out)
 	}
+	// A task without one reads as null, and the record read can be sent back.
+	plain := e.newTask(map[string]any{"title": "Plain", "project_id": home})
+	if v, has := e.task(plain)["legacy_id"]; !has || v != nil {
+		t.Fatalf("unset legacy_id = %v %v", v, has)
+	}
+	for _, id := range []string{plain, shown} {
+		resp, out := e.do("PATCH", "/api/v1/tasks/"+id, map[string]any{"title": "Echo", "legacy_id": e.task(id)["legacy_id"]})
+		e.mustStatus(resp, 200, out)
+	}
 	e.keepAway(away, true)
 	for _, ref := range []string{"12", "hm-1"} {
 		if code, out := patch(ref, "By "+ref); code != 200 || out["id"] != shown || out["title"] != "By "+ref {
