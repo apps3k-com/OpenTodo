@@ -402,7 +402,8 @@ export function useTaskRef(ref: string): string | null | undefined {
   const isKey = parseKey(ref) !== null
   const read = useLiveQuery(async () => {
     if (!isKey) return undefined
-    const found = taskByKey(ref, await db.tasks.filter((x) => !!x.numbers?.length).toArray(), await db.projects.toArray()) ?? (await db.tasks.get(ref))
+    // A task from before the project's key may have this very id: it is its own, as on the server.
+    const found = (await db.tasks.get(ref)) ?? taskByKey(ref, await db.tasks.filter((x) => !!x.numbers?.length).toArray(), await db.projects.toArray())
     return { ref, id: found?.id ?? null }
   }, [ref, isKey])
   const local = read?.ref === ref ? read.id : undefined

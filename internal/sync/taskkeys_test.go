@@ -337,6 +337,59 @@ func TestCopiedFrom(t *testing.T) {
 	b.wantOpens("ben", "OT-1", "t2") // still in ben's Trash view of s
 }
 
+// One account cannot use up numbers, keys or traffic, nor name a task like a key (design D6, D7).
+func TestKeyAbuse(t *testing.T) {
+	b := newKeyBench(t)
+	b.project("ana", "p", "OT")
+	b.apply("ana", b.taskOps("t1", "p")...)
+
+	// A task named like a key is refused, so what is meant for OT-1 reaches OT-1.
+	if got := rejected(b.apply("ana", b.taskOps("ot-1", "p")...)); !slices.Contains(got, ReasonInvalid) || len(got) != 3 {
+		t.Fatalf("a task with the id ot-1: %v", got)
+	}
+	b.wantOpens("ana", "OT-1", "t1")
+
+	// Claims do not climb in steps, in one list or over many batches.
+	b.apply("ana", b.set("task", "t1", "numbers", `["p:10000","p:20000","p:30000"]`))
+	for n := 20_000; n <= 60_000; n += 10_000 {
+		b.apply("ana", b.set("task", "t1", "numbers", fmt.Sprintf(`["p:%d"]`, n)))
+	}
+	b.apply("ana", b.taskOps("t2", "p")...)
+	b.wantKey("ana", "t2", "OT-10001")
+
+	// A task holds and hands on at most maxHeldNumbers.
+	list := make([]string, 3000)
+	for i := range list {
+		list[i] = fmt.Sprintf("p:%d", i+2)
+	}
+	b.apply("ana", b.set("task", "t1", "numbers", string(JSONOf(list))))
+	b.project("ana", "q", "QQ")
+	b.apply("ana", append(b.taskOps("t3", "q"), b.set("task", "t3", "copied_from", `"t1"`))...)
+	for id, most := range map[string]int{"t1": maxHeldNumbers, "t3": maxHeldNumbers + 1} {
+		e, _ := b.Get(context.Background(), "ana", "task", id)
+		if n := len(stringList(e["numbers"])); n != most {
+			t.Fatalf("%s holds %d numbers, want %d", id, n, most)
+		}
+	}
+
+	// A project holds at most maxHeldPrefixes keys, and may take one of them back.
+	many := make([]string, 60)
+	for i := range many {
+		many[i] = fmt.Sprintf("K%d", i)
+	}
+	b.apply("ana", b.set("project", "p", "past_prefixes", string(JSONOf(many))))
+	var held int
+	if err := b.db.QueryRow(`SELECT COUNT(*) FROM project_prefixes WHERE project_id = 'p'`).Scan(&held); err != nil || held != maxHeldPrefixes {
+		t.Fatalf("%d keys (%v), want %d", held, err, maxHeldPrefixes)
+	}
+	if got := rejected(b.apply("ana", b.set("project", "p", "key_prefix", `"ONEMORE"`))); !slices.Equal(got, []string{ReasonInvalid}) {
+		t.Fatalf("one key more: %v", got)
+	}
+	if got := rejected(b.apply("ana", b.set("project", "p", "key_prefix", `"K1"`))); len(got) > 0 {
+		t.Fatalf("an own key back: %v", got)
+	}
+}
+
 // BenchmarkKeyBackfill sets a key on a project with 10,000 tasks (design D3).
 func BenchmarkKeyBackfill(b *testing.B) {
 	for b.Loop() {

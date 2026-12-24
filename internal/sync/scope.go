@@ -370,6 +370,11 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 		if r.misplaced[op.Entity+"\x00"+op.EntityID] {
 			return "", ReasonScopeChange, nil
 		}
+		if op.Entity == "task" {
+			if reason, err := r.checkTaskID(op.EntityID); err != nil || reason != "" {
+				return "", reason, err
+			}
+		}
 	case "comment":
 		// Comments follow their task's scope and have their own authorship rules
 		// (viewers may comment), so the role table below does not apply.

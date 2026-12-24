@@ -38,4 +38,4 @@
 
 - [x] 6.1 `docs/task-keys.md`, `docs/sync.md`, `docs/api.md`, `docs/mcp.md`, `docs/cli.md`, `docs/e2ee.md`, `docs/backups.md`; `make docs && make docs-check`
 - [ ] 6.2 A numeric autolink on a real GitHub repository: a commit, a pull request and an issue link `OT-12`; note what `BOT-12` and `ot-12` do and say it in the guide
-- [ ] 6.3 `changelog.d/Added/task-keys.md`, `make bundle-budget`, security review of the diff, `make check`
+- [x] 6.3 `changelog.d/Added/task-keys.md`, `make bundle-budget`, security review of the diff, `make check`

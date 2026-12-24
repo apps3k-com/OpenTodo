@@ -69,13 +69,13 @@ Unique on the server, because `/task/OT-12` names no owner and two people may la
 
 ### D6. Devices may repeat numbers, not invent them
 
-After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers` or `past_prefixes` is a claim, entry by entry: what is free, or its own already, becomes the entity's; the rest is dropped and the device gets the server's list back, as for any value the server corrects. Refusing the whole op would lose the good entries with the bad one. Only numbers of projects whose tasks the author may write can be claimed, so nobody can take numbers of a project they only read. A claimed number may be at most 10,000 above the project's highest, so one bad client cannot burn the range.
+After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers` or `past_prefixes` is a claim, entry by entry: what is free, or its own already, becomes the entity's; the rest is dropped and the device gets the server's list back, as for any value the server corrects. Refusing the whole op would lose the good entries with the bad one. Only numbers of projects whose tasks the author may write can be claimed, so nobody can take numbers of a project they only read. A claimed number may be at most 10,000 above the count of the project's numbers (the count, so that claims cannot climb in steps), a task claims or inherits at most 100 numbers, and a project holds at most 20 keys, earlier ones included. So one bad client cannot burn a project's range, take every short key of the server in one request, or make every member download huge lists.
 
 Known limit: a task created after the backup may meet its number already given to a newer task, and then gets a new one. `docs/backups.md` says so.
 
 ### D7. One resolver, key before id
 
-`lib/taskKey.ts` and `internal/taskkey` parse `^[A-Za-z][A-Za-z0-9]{1,9}-[1-9][0-9]{0,8}$`, ignoring case, against shared vectors (`docs/contracts.md`). Lookup: prefix, current or past, to project; project and number to the live task. The device looks in local data first and asks the server only when it finds nothing. A key is tried before an id, because entity ids may be any 64 characters and a member could otherwise name a task `OT-12` to catch someone's links.
+`lib/taskKey.ts` and `internal/taskkey` parse `^[A-Za-z][A-Za-z0-9]{1,9}-[1-9][0-9]{0,8}$`, ignoring case, against shared vectors (`docs/contracts.md`). Lookup: prefix, current or past, to project; project and number to the live task. The device looks in local data first and asks the server only when it finds nothing. Entity ids may be any 64 characters, so a member could name a task `OT-12` to catch what is meant for someone's task: a new task whose id reads as a key of a registered project is refused. Refusing the shape itself would break clients that name tasks `task-1`. A task that had such an id before the project's key keeps it, and the id wins over the key, so a write by id never lands on another task.
 
 A key the caller may not see answers exactly like one that does not exist.
 

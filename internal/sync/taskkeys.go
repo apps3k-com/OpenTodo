@@ -22,9 +22,18 @@ import (
 // server, without saying which (design D5).
 const ReasonKeyTaken = "key_taken"
 
-// maxNumberClaim is how far above a project's highest number a device's claim
-// may reach (design D6), so one bad client cannot use up the range.
-const maxNumberClaim = 10_000
+// Bounds on what devices can claim (design D6), so one bad client cannot use up
+// a project's numbers, the server's keys or everyone's sync traffic.
+const (
+	// maxNumberClaim is how far above the count of a project's numbers a claim
+	// may reach. The count, not the highest: claims cannot climb in steps.
+	maxNumberClaim = 10_000
+	// maxHeldNumbers is how many numbers a task can claim or inherit: one per
+	// project it was in.
+	maxHeldNumbers = 100
+	// maxHeldPrefixes is how many keys a project can hold, earlier ones included.
+	maxHeldPrefixes = 20
+)
 
 // checkKeyPrefix refuses a project key that breaks the rule or belongs to
 // another project.
@@ -43,7 +52,34 @@ func (r *resolver) checkKeyPrefix(op Op) (string, error) {
 	if owner != "" && owner != op.EntityID {
 		return ReasonKeyTaken, nil
 	}
+	if owner == "" {
+		var held int
+		if err := r.tx.QueryRowContext(r.ctx, `SELECT COUNT(*) FROM project_prefixes WHERE project_id = ?`, op.EntityID).Scan(&held); err != nil {
+			return "", err
+		}
+		if held >= maxHeldPrefixes {
+			return ReasonInvalid, nil
+		}
+	}
 	return "", nil
+}
+
+// checkTaskID refuses a new task whose id reads as a key of a project on the
+// server (design D7): a member could name it like someone's task to catch what
+// is meant for that one. Ids such as task-1 stay free while no project is TASK.
+func (r *resolver) checkTaskID(id string) (string, error) {
+	prefix, _, ok := taskkey.Parse(id)
+	if !ok {
+		return "", nil
+	}
+	if owner, err := prefixOwner(r.ctx, r.tx, prefix); err != nil || owner == "" {
+		return "", err
+	}
+	_, found, err := r.existingTaskScope(id)
+	if err != nil || found {
+		return "", err
+	}
+	return ReasonInvalid, nil
 }
 
 // prefixOwner is the project a key belongs to, now or from earlier; "" when free.
@@ -76,19 +112,16 @@ func (b *applyBatch) claimKeys(op Op) (json.RawMessage, bool, error) {
 	if err := json.Unmarshal(op.Value, &sent); err != nil {
 		return nil, false, err
 	}
-	held := b.heldNumbers
-	claim := b.claimNumber
+	held, claim, most := b.heldNumbers, b.claimNumber, maxHeldNumbers
 	if op.Field == "past_prefixes" {
-		held, claim = b.heldPrefixes, b.claimPrefix
+		held, claim, most = b.heldPrefixes, b.claimPrefix, maxHeldPrefixes-1 // beside the current one
 	}
 	have, err := held(op.EntityID)
 	if err != nil {
 		return nil, false, err
 	}
-	for _, v := range sent {
-		if slices.Contains(have, v) {
-			continue
-		}
+	sent = slices.DeleteFunc(sent, func(v string) bool { return slices.Contains(have, v) })
+	for _, v := range sent[:min(len(sent), max(0, most-len(have)))] {
 		if err := claim(op.EntityID, v); err != nil {
 			return nil, false, err
 		}
@@ -120,16 +153,37 @@ func (b *applyBatch) claimNumber(taskID, entry string) error {
 	if !ok {
 		return nil
 	}
-	if ok, err := b.writesTasksOf(e.Project); err != nil || !ok {
-		return err
-	}
-	highest, err := b.highestNumber(e.Project)
-	if err != nil || e.Number > highest+maxNumberClaim {
+	ceiling, err := b.claimCeiling(e.Project)
+	if err != nil || e.Number > ceiling {
 		return err
 	}
 	_, err = b.tx.ExecContext(b.ctx, `INSERT INTO task_numbers(project_id, number, task_id) SELECT ?1, ?2, ?3
 		WHERE NOT EXISTS (SELECT 1 FROM task_numbers WHERE project_id = ?1 AND number = ?2)`, e.Project, e.Number, taskID)
 	return err
+}
+
+// claimCeiling is the highest number the author may claim in a project, 0 for
+// none; read once per batch.
+func (b *applyBatch) claimCeiling(projectID string) (int64, error) {
+	if c, ok := b.ceilings[projectID]; ok {
+		return c, nil
+	}
+	ok, err := b.writesTasksOf(projectID)
+	if err != nil {
+		return 0, err
+	}
+	var ceiling int64
+	if ok {
+		if err := b.tx.QueryRowContext(b.ctx, `SELECT COUNT(DISTINCT number) FROM task_numbers WHERE project_id = ?`, projectID).Scan(&ceiling); err != nil {
+			return 0, err
+		}
+		ceiling += maxNumberClaim
+	}
+	if b.ceilings == nil {
+		b.ceilings = map[string]int64{}
+	}
+	b.ceilings[projectID] = ceiling
+	return ceiling, nil
 }
 
 func (b *applyBatch) claimPrefix(projectID, prefix string) error {
@@ -391,7 +445,9 @@ func (b *applyBatch) inheritNumbers(from, to, project string) error {
 		project = ""
 	}
 	_, err = b.tx.ExecContext(b.ctx, `INSERT INTO task_numbers(project_id, number, task_id)
-		SELECT project_id, number, ? FROM task_numbers WHERE task_id = ? AND project_id != ? ORDER BY id ON CONFLICT DO NOTHING`, to, from, project)
+		SELECT project_id, number, ?1 FROM (SELECT * FROM task_numbers WHERE task_id = ?2 AND project_id != ?3 ORDER BY id DESC
+			LIMIT MAX(0, ?4 - (SELECT COUNT(*) FROM task_numbers WHERE task_id = ?1)))
+		WHERE true ORDER BY id ON CONFLICT DO NOTHING`, to, from, project, maxHeldNumbers)
 	return err
 }
 
@@ -422,12 +478,15 @@ func (b *applyBatch) renumberCopies(id string) error {
 // entity shows. An entity the batch did not change otherwise is not reported as
 // changed: numbering a whole project is no news about each of its tasks.
 func (b *applyBatch) writeHeld(scope, entity, id, field string, held []string) error {
+	return b.writeHeldRaw(scope, entity, id, field, JSONOf(held))
+}
+
+func (b *applyBatch) writeHeldRaw(scope, entity, id, field string, value json.RawMessage) error {
 	stored, ts, err := b.field(scope, entity, id, field)
 	if err != nil {
 		return err
 	}
-	value := JSONOf(held)
-	if stored == nil && len(held) == 0 || stored != nil && SameJSON(stored, value) {
+	if stored == nil && string(value) == "[]" || stored != nil && SameJSON(stored, value) {
 		return nil
 	}
 	op := Op{ID: ids.New(), Entity: entity, EntityID: id, Field: field, Value: value,
@@ -455,6 +514,10 @@ func (s *Service) ResolveTaskKey(ctx context.Context, userID, key string) (strin
 	prefix, number, ok := taskkey.Parse(key)
 	if !ok {
 		return "", nil
+	}
+	// A task from before the project's key may have this very id: it is its own.
+	if own, err := s.Get(ctx, userID, "task", key); err != nil || own != nil {
+		return "", err
 	}
 	holders, err := store.AppendRows(ctx, s.reader(), nil, store.ScanString, `SELECT n.task_id FROM project_prefixes p
 		JOIN task_numbers n ON n.project_id = p.project_id WHERE p.prefix = ? AND n.number = ? ORDER BY n.id`, prefix, number)
@@ -487,8 +550,8 @@ func TaskKeys(task Entity, projects map[string]Entity) (key string, past []strin
 	past = []string{}
 	current := task.String("project_id")
 	entries := stringList(task["numbers"])
-	for i := len(entries) - 1; i >= 0; i-- {
-		e, ok := taskkey.ParseEntry(entries[i])
+	for _, entry := range slices.Backward(entries) {
+		e, ok := taskkey.ParseEntry(entry)
 		p := projects[e.Project]
 		if !ok || p == nil {
 			continue

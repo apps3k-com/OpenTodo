@@ -883,7 +883,7 @@ A project with a `key_prefix` numbers its tasks ([guide](task-keys.md)). A task 
 
 Every `/api/v1/tasks/{id}` route takes a key, current or past and in any case, in place of the id. A key that names nothing you can see answers `404 not_found`, whether or not it exists.
 
-`key_prefix` (string or null, project's owner and admins) takes 2 to 10 letters and digits, a letter first, stored in upper case; `GH` and other shapes are `400 invalid_input`, and one another project has or had is `409 key_taken`. `past_prefixes` lists the project's earlier keys.
+`key_prefix` (string or null, project's owner and admins) takes 2 to 10 letters and digits, a letter first, stored in upper case; `GH` and other shapes are `400 invalid_input`, and one another project has or had is `409 key_taken`. A project can have at most 20 keys over time. `past_prefixes` lists the project's earlier keys.
 
 ```sh
 curl -X PATCH -H "Authorization: Bearer $T" -d '{"key_prefix":"OT"}' $BASE/api/v1/projects/$PROJECT

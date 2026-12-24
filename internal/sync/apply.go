@@ -143,6 +143,7 @@ type applyBatch struct {
 	// NUL id); a projection written without one is a plain-text replacement.
 	docs     map[string]bool
 	splits   map[string]map[string]string // per scope: piece -> the series it continues
+	ceilings map[string]int64             // per project: the highest number the author may claim (taskkeys.go)
 	newestTS int64                        // the newest stored timestamp, for the server clock
 	res      ApplyResult
 }
@@ -318,8 +319,14 @@ func (b *applyBatch) store(op Op, scope string) error {
 		return nil
 	}
 	b.rs.noteBlockedBy(op, scope)
-	if op.Field == "key_prefix" {
+	switch op.Field {
+	case "key_prefix":
 		if err := b.registerPrefix(op.EntityID, scope); err != nil {
+			return err
+		}
+	case "numbers", "past_prefixes":
+		// The claim holds also when the op lost to a newer value.
+		if err := b.writeHeldRaw(scope, op.Entity, op.EntityID, op.Field, op.Value); err != nil {
 			return err
 		}
 	}

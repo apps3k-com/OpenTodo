@@ -646,7 +646,9 @@ var collectionRefusals = refusals{
 	opsync.ReasonCreatedBySet: refuse(http.StatusBadRequest, "invalid_input",
 		"task.created_by is set by the server when the task is created and never changes"),
 	opsync.ReasonNotAMember: notAMember,
-	opsync.ReasonKeyTaken:   refuse(http.StatusConflict, "key_taken", "project.key_prefix: another project has or had this key; choose a different one"),
+	opsync.ReasonInvalid: refuse(http.StatusBadRequest, "invalid_input",
+		"project.key_prefix: a project can have at most 20 keys over time; take back an earlier one"),
+	opsync.ReasonKeyTaken: refuse(http.StatusConflict, "key_taken", "project.key_prefix: another project has or had this key; choose a different one"),
 	otherRefusal: func(w http.ResponseWriter, rej *opsync.RejectedError) {
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow changing "+rej.Op.Entity+"."+rej.Op.Field)
 	},
