@@ -91,8 +91,8 @@ The key is off until someone sets it, so the core's screens do not change for an
 
 A screen's new layout is the maintainer's choice first. `Proposals/task-keys` in the workbench draws:
 
-- **A**: the key on the task page only, in the line above the title; click copies it.
-- **B** (recommended): A, plus the key as the first, faint item of a row's meta line in keyed projects. An agent's user reads keys off a list.
+- **A**: the key on the task page only, faint under the title, so the title stays level with its checkbox; click copies it.
+- **B** (recommended, and what this branch builds): A, plus the key in rows of keyed projects. An agent's user reads keys off a list. In a list it stands beside the title, because a meta line of its own would make every row of such a project taller; on cards, detailed rows and phone rows it is the first, faint item of the meta line, and in the columns layout too, whose title column is narrow. Known cost: a phone row with no other fact gets that line for its key (60 px instead of 48 px).
 - The project's **Key** setting, with the two GitHub values under it once a key is set.
 
 Budget: no new chrome row, destination, scroll region or shortcut. The task page adds no property; in B a row's meta stays within `MAX_ROW_META_ITEMS` (5), the key counting as one. Command palette: **Copy task key**.
@@ -122,4 +122,4 @@ One migration adds two empty tables. No project has a key afterwards. Rolling ba
 
 ## Open Questions
 
-- A or B in D9: the maintainer chooses.
+- A or B in D9: the choice is the OpenTodo maintainers', when the change is offered to them. Taking A means removing the key from the rows only.

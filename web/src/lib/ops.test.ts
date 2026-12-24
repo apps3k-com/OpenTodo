@@ -554,6 +554,8 @@ describe('project sharing', () => {
     expect(copy).toMatchObject({ title: 'Trip', project_id: null, priority: 2, labels: ['l1'], deleted_at: null, parent_id: null })
     const childCopy = (await db.tasks.where('parent_id').equals(copyId).toArray())[0]
     expect(childCopy).toMatchObject({ title: 'Hotel', project_id: null, deleted_at: null })
+    // Each names its original, whose keys it answers to (task-keys D4).
+    expect([copy?.copied_from, childCopy.copied_from]).toEqual([parent, child])
     // No op ever changes the original's project_id (the server would refuse it).
     const ops = await db.outbox.toArray()
     expect(ops.some((o) => o.entityId === parent && o.field === 'project_id')).toBe(false)

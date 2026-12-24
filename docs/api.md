@@ -877,6 +877,20 @@ The answer is `{title, fields, chips, unmatched, origin}`:
 
 Errors: `400 invalid_input` for a body that is not an object, a missing `line`, a line over 2,000 characters or a malformed `today`/`now`; `401` without credentials; `429 rate_limited` with `Retry-After` above 60 requests a minute per account. The results are pinned to the web parser by the shared vectors in `web/src/lib/nlp/quickadd.vectors.json`, like `ot add --natural`.
 
+### Task keys
+
+A project with a `key_prefix` numbers its tasks ([guide](task-keys.md)). A task then has `key` (string, `OT-12`) and, after a move or a changed prefix, `past_keys` (array of strings), which name it too. Both are read-only and absent on a task without them. A task created over REST has its key in the 201 answer.
+
+Every `/api/v1/tasks/{id}` route takes a key, current or past and in any case, in place of the id. A key that names nothing you can see answers `404 not_found`, whether or not it exists.
+
+`key_prefix` (string or null, project's owner and admins) takes 2 to 10 letters and digits, a letter first, stored in upper case; `GH` and other shapes are `400 invalid_input`, and one another project has or had is `409 key_taken`. `past_prefixes` lists the project's earlier keys.
+
+```sh
+curl -X PATCH -H "Authorization: Bearer $T" -d '{"key_prefix":"OT"}' $BASE/api/v1/projects/$PROJECT
+curl -H "Authorization: Bearer $T" $BASE/api/v1/tasks/OT-12
+# 200 {"id":"8c2a…","key":"OT-12","title":"Pay rent",…}
+```
+
 ### Project fields
 
 `name` (string), `color` (string, CSS colour), `position` (number, sort order among siblings: projects with the same `parent_id`, ascending; to move a project, `PATCH` the midpoint between its new neighbours' positions, as for [tasks](sync.md#manual-order)), `archived` (boolean), `parent_id` (string or null, see [Sub-projects](#sub-projects)), `created_at`, `deleted_at`, and the project's note: `description` (Markdown) and `notes_doc` (its mergeable document), exactly as on tasks (see [Mergeable documents](sync.md#mergeable-documents)). A `PATCH` of `description` alone is folded into the document by the next device that opens the note. Editors of a shared project may write the two note fields; every other project field needs an admin or the owner.
@@ -2981,6 +2995,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `not_a_member` | 409 | a task's `rotation` that names someone who is not a member of its project |
 | `user_not_found` | 404 | adding a project member by an email that has no account |
 | `already_member` | 409 | adding an account that is already a member of the project, or accepting a project invite link as one |
+| `key_taken` | 409 | a project's `key_prefix` that another project on the server has or had; also a reason in `rejected` of a sync exchange |
 | `owner_must_transfer` | 409 | the project owner leaving the project; the workspace owner leaving the workspace |
 | `not_in_workspace` | 409 | adding someone to a project or group of a created workspace they are not a member of |
 | `default_workspace` | 409 | deleting, leaving, transferring or adding members to a default workspace |

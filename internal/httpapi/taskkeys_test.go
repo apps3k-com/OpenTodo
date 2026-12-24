@@ -95,3 +95,33 @@ func TestTaskKeyFieldsAreReadOnly(t *testing.T) {
 		t.Fatalf("cleared key = %v", v)
 	}
 }
+
+// A token limited to a workspace is told nothing about keys of the others.
+func TestTaskKeyWithALimitedToken(t *testing.T) {
+	e := registeredEnv(t)
+	resp, ws := e.do("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, ws)
+	for name, body := range map[string]map[string]any{
+		"HOME": {"name": "Home", "key_prefix": "HOME"},
+		"WORK": {"name": "Work", "key_prefix": "WORK", "workspace_id": ws["id"]},
+	} {
+		resp, p := e.do("POST", "/api/v1/projects", body)
+		e.mustStatus(resp, 201, p)
+		resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": name, "project_id": p["id"]})
+		e.mustStatus(resp, 201, out)
+	}
+	resp, tok := e.do("POST", "/api/v1/tokens", map[string]any{"name": "Work only", "scope": "full", "workspaces": []any{ws["id"]}})
+	e.mustStatus(resp, 201, tok)
+	get := func(path string) (int, map[string]any) {
+		resp, out := e.bearerClient().do("GET", path, nil, "Authorization", "Bearer "+tok["secret"].(string))
+		return resp.StatusCode, out
+	}
+	if code, out := get("/api/v1/tasks/WORK-1"); code != 200 || out["key"] != "WORK-1" {
+		t.Fatalf("own workspace = %d %v", code, out)
+	}
+	code, other := get("/api/v1/tasks/HOME-1")
+	missing, none := get("/api/v1/tasks/HOME-9")
+	if code != 404 || missing != 404 || !reflect.DeepEqual(other, none) {
+		t.Fatalf("another workspace = %d %v, unknown = %d %v", code, other, missing, none)
+	}
+}

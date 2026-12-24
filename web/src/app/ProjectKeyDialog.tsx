@@ -36,7 +36,7 @@ export function ProjectKeyDialog({ project, onClose }: { project: Project; onClo
 
   const link = saved ? autolinkOf(saved, location.origin) : null
   return (
-    <Dialog title={t('Task key')} onClose={onClose} testId="project-key">
+    <Dialog title={t('Task key')} onClose={onClose} placement="sheet" testId="project-key">
       <div className="space-y-5">
         <form onSubmit={(e) => void submit(e)} className="flex items-end gap-2">
           <Field label={t('Task key')} hideLabel error={error} className="min-w-0 flex-1"

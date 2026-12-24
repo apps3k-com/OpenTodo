@@ -13,7 +13,7 @@ export function TaskKey({ task, className = '' }: { task: Task; className?: stri
     <div className={`flex ${className}`}>
       <Tooltip label={t('Copy task key')}>
         <button type="button" onClick={() => void copy(key)} aria-label={t('Copy {key}', { key })} data-task-key
-          className="touch-target -mx-1 rounded-control px-1 text-meta tabular-nums text-faint hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-focus">
+          className="touch-target -mx-1 rounded-control px-1 text-meta normal-nums text-faint hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-focus">
           {copied ? t('Copied') : key}
         </button>
       </Tooltip>

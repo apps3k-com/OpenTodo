@@ -281,7 +281,7 @@ function BlockMark({ m, rowItem = false }: { m: MetaValues; rowItem?: boolean })
 
 /** The task's key, quiet: people and agents name the task by it (task-keys D9). */
 function KeyText({ m }: { m: MetaValues }) {
-  return m.taskKey ? <ToneText tone="faint" data-row-key="" className="shrink-0 tabular-nums">{m.taskKey}</ToneText> : null
+  return m.taskKey ? <ToneText tone="faint" data-row-key="" className="shrink-0 normal-nums">{m.taskKey}</ToneText> : null
 }
 
 /** The date slot: the do-on date, or a time sector in the same place (time-sectors D4), carried over in the faint tone. */
@@ -433,7 +433,7 @@ export function phoneCell(c: { date: boolean; deadline: boolean; assignee: boole
  * is one line that keeps a single cell (`data-row-phone`, precision-phone D2). The
  * deadline is never a slot: it is in the time column, else in the facts.
  */
-function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
+function RowLine({ m, keyed, projectMark, projectColumn, slotsOff }: { m: MetaValues; keyed: boolean; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const phone = phoneCell({ date: !!(m.date || m.hint), deadline: !!m.deadline, assignee: !!m.assignee, project: !!m.project })
   const keep = (cell: Exclude<PhoneCell, null>) => (phone === cell ? { 'data-row-phone': '' } : {})
@@ -454,6 +454,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
+      {keyed && <span data-row-item="" className="inline-flex"><KeyText m={m} /></span>}
       <span className="contents" data-row-props={projectColumn ? 'project' : ''} data-slots-off={slotsOff || undefined}>
         {(m.date || m.hint) && (
           <span data-row-cell="date" data-row-item="" {...keep('date')} className="inline-flex min-w-0 items-center gap-1">
@@ -767,7 +768,7 @@ function RowMarks({ priority, hiddenPriority, m, counts, keyed }: { priority: nu
     <span data-row-marks="" className="row-marks">
       {priority && <PriorityMark priority={priority} />}
       {spoken}
-      {keyed && <KeyText m={m} />}
+      {keyed && <span className="me-1 flex"><KeyText m={m} /></span>}
       {m.repeat && <ToneText tone="faint" icon="repeat" data-repeat="" data-recurring={m.recurring ? '' : undefined} label={m.repeatLabel ?? m.repeat} className="shrink-0">{null}</ToneText>}
       {counts.length > 0 && <RowCounts counts={counts} />}
     </span>
@@ -903,7 +904,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
     : detailed ? <DetailedMeta m={m} priority={hides('priority_details') ? null : priority} projectMark={projectMark} collapseEmpty={priority !== null && hides('priority_details')}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
-    : (metaItems({ ...m, repeat: null, taskKey: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
+    : (metaItems({ ...m, repeat: null, taskKey: hideFieldBadges ? m.taskKey : null }) > 0 || m.project) && <RowLine m={m} keyed={!!hideFieldBadges} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
   // Expanded rows (row-expand D2): a list row may show its details under it; never a card, the row edited in place or a departing row.
   const canExpand = !!onExpand && !card && !inline && motion !== 'leave'
   const showDetails = canExpand && expanded
@@ -1026,7 +1027,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         <div className={card ? '' : 'flex min-w-0 items-baseline gap-2'} data-row-head>
         <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
           undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
-        {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} keyed={!detailed && !!m.taskKey} />}
+        {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} keyed={!detailed && !hideFieldBadges && !!m.taskKey} />}
         </div>
         {task.description && (card ? notes : detailed && !hides('notes')) && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}
