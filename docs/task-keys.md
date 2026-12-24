@@ -18,7 +18,7 @@ A project can have a key, such as `OT`. Its tasks are then `OT-1`, `OT-2`, `OT-3
 
 The project's owner and admins can set it. Tasks the project already has are numbered at once, oldest first, completed ones and subtasks included. A key belongs to one project on the server. `GH` is not possible, because GitHub links `GH-12` to its own issue 12.
 
-The key stands under a task's title and beside its facts, where a click copies it, and in lists and the timeline. To open a task by its key, type it in the search or go to `/task/OT-12` on your server; upper and lower case are the same.
+The key stands under a task's title and beside its facts, where a click copies it, and in lists and the timeline. To open a task, type its key in the search or go to `/task/OT-12`, in upper or lower case.
 
 ## Bring numbers from another tool
 
@@ -26,6 +26,7 @@ If the tasks had numbers in another tool before:
 
 - **Go on counting.** Type a **Start number** beside the key: with 1235, the next task is `OT-1235`. It must be above every number the project gave.
 - **Keep the old keys.** [Import](import.md#task-keys) a file that names each task's key into the project that has this key. `OT-7` stays `OT-7`, and new tasks go on after the highest. A script can send `key` to [`POST /api/v1/tasks`](api.md#task-keys).
+- **Start new numbers** and keep the old names beside them, as [legacy IDs](legacy-ids.md).
 
 ## What a key promises
 

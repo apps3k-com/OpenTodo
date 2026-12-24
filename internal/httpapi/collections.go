@@ -643,6 +643,8 @@ var collectionRefusals = refusals{
 		"task.occurrence_date: only an occurrence record (a task with series_id) has one, and it never changes once set"),
 	opsync.ReasonInvalidSplit: refuse(http.StatusBadRequest, "invalid_input",
 		"task.split_from: only a recurring task names the series it continues, in the same project sharing, and it never changes once set"),
+	opsync.ReasonLegacyIDSet: refuse(http.StatusBadRequest, "invalid_input",
+		"task.legacy_id: the ID from another tool never changes once set"),
 	opsync.ReasonCreatedBySet: refuse(http.StatusBadRequest, "invalid_input",
 		"task.created_by is set by the server when the task is created and never changes"),
 	opsync.ReasonNotAMember: notAMember,

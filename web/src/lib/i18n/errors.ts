@@ -92,6 +92,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   connection_disabled: msg('This connection is disabled. Enable it first.'),
   connection_stopped: msg('This connection is stopped. Replace its token, edit its host or enable it again.'),
   provider_rate_limited: msg("The provider's rate limit was reached. Polling resumes later on its own."),
+  ambiguous_id: msg('Several tasks have this legacy ID.'),
   forbidden: msg('You are not allowed to do this: {detail}'),
   host_managed: msg('This is managed by the operator of this hosted service.'),
   idempotency_conflict: msg('This request was already sent with different content.'),

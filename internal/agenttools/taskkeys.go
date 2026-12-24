@@ -3,6 +3,7 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"slices"
 	"strings"
 
@@ -36,33 +37,60 @@ func (a args) keyPrefix() (json.RawMessage, bool, error) {
 // one of them names something else, a value shaped like a key names nothing.
 var taskRefs = map[string]bool{"id": true, "ids": true, "task_id": true, "parent_id": true, "blocked_by": true}
 
-// taskArgs parses a call's arguments with every task key replaced by the id of
-// the task it names. A key that names no task the assistant may see stays, so the
-// tool reports it as not found like any unknown id.
-func (r *Registry) taskArgs(ctx context.Context, userID string, rawArgs json.RawMessage) (args, error) {
+// legacyRefs are, per tool, the arguments among them that always name a task: any
+// text can be a legacy ID (OpenSpec change legacy-ids, design D4), so elsewhere, in
+// a project's id or a chosen new one, none is looked up. task_id and blocked_by
+// name tasks in every tool.
+var legacyRefs = map[string][]string{
+	"get_task": {"id"}, "update_tasks": {"id", "parent_id"}, "create_tasks": {"parent_id"},
+	"complete_tasks": {"ids"}, "reopen_tasks": {"ids"}, "move_tasks": {"ids"}, "schedule_tasks": {"ids"}, "trash_tasks": {"ids"}, "set_today_focus": {"ids"},
+}
+
+// refReader replaces the names of tasks in the arguments of one call.
+type refReader struct {
+	*Registry
+	userID string
+	hidden func(opsync.Entity) bool
+	// legacy are the arguments where a legacy ID names a task.
+	legacy []string
+}
+
+// taskArgs parses a call's arguments with every task key and legacy ID replaced
+// by the id of the task it names. One that names no task the assistant may see
+// stays, so the tool reports it as not found like any unknown id.
+func (r *Registry) taskArgs(ctx context.Context, userID, tool string, rawArgs json.RawMessage) (args, error) {
 	a, err := parseArgs(rawArgs)
 	if err != nil {
 		return nil, err
 	}
+	hidden, err := r.HiddenTasks(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	rr := refReader{Registry: r, userID: userID, hidden: hidden, legacy: append([]string{"task_id", "blocked_by"}, legacyRefs[tool]...)}
 	for name, v := range a {
-		if a[name], err = r.replaceKeys(ctx, userID, name, v); err != nil {
+		if a[name], err = rr.replace(ctx, name, v); err != nil {
 			return nil, err
 		}
 	}
 	return a, nil
 }
 
-func (r *Registry) replaceKeys(ctx context.Context, userID, name string, v json.RawMessage) (json.RawMessage, error) {
+func (rr refReader) replace(ctx context.Context, name string, v json.RawMessage) (json.RawMessage, error) {
 	switch {
 	case len(v) == 0:
 	case v[0] == '"' && taskRefs[name]:
-		if id, err := r.taskByKey(ctx, userID, opsync.StringOf(v)); err != nil || id != "" {
+		if id, err := rr.task(ctx, name, opsync.StringOf(v)); err != nil || id != "" {
 			return raw(id), err
 		}
 	case v[0] == '[':
 		var list []json.RawMessage
 		if json.Unmarshal(v, &list) != nil {
 			return v, nil
+		}
+		if name == "fields" {
+			// The ids in it are the fields' own.
+			rr.legacy = nil
 		}
 		for i := range list {
 			// The items of a list of objects carry their own names.
@@ -73,7 +101,7 @@ func (r *Registry) replaceKeys(ctx context.Context, userID, name string, v json.
 				}
 				for f, fv := range item {
 					var err error
-					if item[f], err = r.replaceKeys(ctx, userID, f, fv); err != nil {
+					if item[f], err = rr.replace(ctx, f, fv); err != nil {
 						return nil, err
 					}
 				}
@@ -81,7 +109,7 @@ func (r *Registry) replaceKeys(ctx context.Context, userID, name string, v json.
 				continue
 			}
 			var err error
-			if list[i], err = r.replaceKeys(ctx, userID, name, list[i]); err != nil {
+			if list[i], err = rr.replace(ctx, name, list[i]); err != nil {
 				return nil, err
 			}
 		}
@@ -90,22 +118,65 @@ func (r *Registry) replaceKeys(ctx context.Context, userID, name string, v json.
 	return v, nil
 }
 
-// taskByKey is the id of the live task a key names for an assistant of the
-// user: "" when s is no key, or names a task in a project kept away from them.
-func (r *Registry) taskByKey(ctx context.Context, userID, s string) (string, error) {
-	id, err := r.sync.ResolveTaskKey(ctx, userID, s)
-	if err != nil || id == "" || r.exclusions == nil {
-		return id, err
+// task is the id of the task that s names in an argument, "" for none.
+func (rr refReader) task(ctx context.Context, name, s string) (string, error) {
+	if !slices.Contains(rr.legacy, name) {
+		return rr.taskByKey(ctx, rr.userID, s, rr.hidden)
+	}
+	id, err := rr.sync.ResolveTaskRef(ctx, rr.userID, s, rr.hidden)
+	if amb, ok := errors.AsType[*opsync.AmbiguousIDError](err); ok {
+		return "", argErr(name + ": " + amb.Error())
+	}
+	return id, err
+}
+
+// HiddenTasks says which tasks lie in projects kept away from the user's
+// assistants; nil for none.
+func (r *Registry) HiddenTasks(ctx context.Context, userID string) (func(opsync.Entity) bool, error) {
+	if r.exclusions == nil {
+		return nil, nil
 	}
 	away, err := r.exclusions.Excluded(ctx, r.sync, userID)
 	if err != nil || len(away) == 0 {
+		return nil, err
+	}
+	return func(t opsync.Entity) bool { return slices.Contains(away, t.String("project_id")) }, nil
+}
+
+// taskByKey is the id of the live task a key names for an assistant of the
+// user: "" when s is no key, or names a task in a project kept away from them.
+func (r *Registry) taskByKey(ctx context.Context, userID, s string, hidden func(opsync.Entity) bool) (string, error) {
+	id, err := r.sync.ResolveTaskKey(ctx, userID, s)
+	if err != nil || id == "" || hidden == nil {
 		return id, err
 	}
 	t, err := r.sync.Get(ctx, userID, "task", id)
-	if err != nil || t == nil || slices.Contains(away, t.String("project_id")) {
+	if err != nil || t == nil || hidden(t) {
 		return "", err
 	}
 	return id, nil
+}
+
+// tasksNamed ranks the tasks a search names: 0 the one whose key s is, 1 those
+// with the legacy ID s.
+func (r *Registry) tasksNamed(ctx context.Context, userID, s string) (map[string]int, error) {
+	hidden, err := r.HiddenTasks(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]int{}
+	tasks, err := r.sync.TasksByLegacyID(ctx, userID, s, hidden)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range tasks {
+		out[t.String("id")] = 1
+	}
+	id, err := r.taskByKey(ctx, userID, s, hidden)
+	if id != "" {
+		out[id] = 0
+	}
+	return out, err
 }
 
 // addKeys puts the keys of the tasks a call wrote into its results, so an

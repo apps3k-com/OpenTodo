@@ -422,6 +422,7 @@ var cmdSpecs = []cmdSpec{
 			{Name: "format", Type: "string", Description: "force a format instead of detecting it (the names `ot import` errors list, such as csv, opentodo or todoist-backup)"},
 			{Name: "existing", Type: "string", Enum: []string{"skip", "overwrite"}, Description: "own export: keep or overwrite items that already exist (default skip)"},
 			{Name: "duplicates", Type: "string", Enum: []string{"skip", "import"}, Description: "possible duplicates of open tasks: skip them or import them anyway (default skip)"},
+			{Name: "task-ids", Type: "string", Enum: []string{"keys", "legacy"}, Description: "the file's task IDs: use them as task keys, or keep them as legacy IDs while the project gives its own numbers (default keys)"},
 			{Name: "time-zone", Type: "string", Description: "IANA time zone for date-times with a zone (default: this machine's)"},
 		}, Writes: true, DryRun: true, Output: ref("import_job")},
 	{Name: "schema", Summary: "print every command, flag, exit code and output schema as JSON (works offline)", Output: map[string]any{"type": "object", "description": "this document"}},

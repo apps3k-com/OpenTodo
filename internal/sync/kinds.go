@@ -34,6 +34,8 @@ const (
 	kStringList
 	// kKeyNumber is null or a number a task key can start at (taskkeys.go).
 	kKeyNumber
+	// kLegacyID is null or the ID a task had in another tool (legacyid.go).
+	kLegacyID
 	// kPositiveInt is null or a positive integer no larger than MaxPositiveInt.
 	kPositiveInt
 	// kRecurrence is null or a rule accepted by internal/recurrence (at most
@@ -212,6 +214,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kIDList:          checkIDList,
 	kPositiveInt:     orNull(checkPositiveInt),
 	kKeyNumber:       orNull(checkKeyNumber),
+	kLegacyID:        orNull(checkLegacyIDValue),
 	kRecurrence:      orNull(checkRecurrence),
 	kID:              checkID,
 	kReminderKind:    checkReminderKind,

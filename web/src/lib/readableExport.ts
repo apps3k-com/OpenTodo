@@ -224,7 +224,7 @@ const labelNames = (ids: unknown, labels: Map<string, string>): string =>
   labelList((Array.isArray(ids) ? ids : []).map((id) => labels.get(String(id)) ?? ''))
 
 /** The columns of the tasks file: the CSV importer's names (internal/importer/profile_csv.go), then the task's workspace, which an import does not read. */
-export const TASK_COLUMNS = ['id', 'key', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at', 'recurrence', 'reminder', 'deadline', 'start', 'workspace', 'workspace_id'] as const
+export const TASK_COLUMNS = ['id', 'key', 'legacy_id', 'title', 'description', 'project', 'section', 'parent', 'priority', 'due_date', 'due_time', 'labels', 'completed_at', 'created_at', 'recurrence', 'reminder', 'deadline', 'start', 'workspace', 'workspace_id'] as const
 export const NOTE_COLUMNS = ['id', 'title', 'project', 'labels', 'created_at', 'description'] as const
 
 /** A task's pending reminders as the importer reads them: minutes before due (signed), or an instant; deadline and place reminders are left out. */
@@ -268,7 +268,7 @@ export function tasksCsv(doc: ExportDoc): { text: string; untitled: number } {
     const due = (t.due && typeof t.due === 'object' ? t.due : {}) as { date?: string; time?: string }
     const ws = workspaceOf(t)
     rows.push([
-      t.id, text(t.key), text(t.title), text(t.description),
+      t.id, text(t.key), text(t.legacy_id), text(t.title), text(t.description),
       projects.get(String(t.project_id)) ?? '', sections.get(String(t.section_id)) ?? '', t.parent_id ?? '',
       typeof t.priority === 'number' ? t.priority : '', due.date ?? '', due.time ?? '',
       labelNames(t.labels, labels), iso(t.completed_at), iso(t.created_at),

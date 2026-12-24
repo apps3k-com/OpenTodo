@@ -131,6 +131,8 @@ func setOption(o *importer.Options, name, v string) bool {
 		o.Duplicates = v
 	case "errors":
 		o.Errors = v
+	case "taskIds":
+		o.TaskIDs = v
 	case "existing":
 		o.Existing = v
 	case "workspace":

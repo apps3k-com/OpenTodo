@@ -439,6 +439,11 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 			return "", reason, err
 		}
 	}
+	if op.Entity == "task" && op.Field == "legacy_id" {
+		if reason, err := r.checkLegacyID(op, scope); err != nil || reason != "" {
+			return "", reason, err
+		}
+	}
 	if op.Entity == "task" && op.Field == "split_from" {
 		if reason, err := r.checkSplitFrom(op, scope); err != nil || reason != "" {
 			return "", reason, err

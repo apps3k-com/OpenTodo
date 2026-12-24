@@ -15,7 +15,7 @@ import { useAgentExclusions } from '../../lib/agentAccess'
 import { useFieldDefs } from '../useFields'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type SetStateAction } from 'react'
 import { useLabels, useLiveSections, useProjects, useReviewRow, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery, useTaskKey } from '../../lib/localData'
-import { taskByKey } from '../../lib/taskKey'
+import { tasksNamed } from '../../lib/legacyId'
 import { focusMenuState } from '../focus/focusRequest'
 import { dayPartsOn } from '../../lib/dayParts'
 import { timeSectorsOn } from '../../lib/sectorNames'
@@ -164,10 +164,10 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   }, [ctx, scores, source])
   const fieldDefs = useFieldDefs()
   const wsFilter = useWorkspaceFilter()
-  // The task a key names comes first (task-keys), whatever else the text matches.
-  const named = useMemo(() => taskByKey(query.trim(), tasks, projects), [query, tasks, projects])
+  // The tasks the text names by key or legacy ID come first (task-keys, legacy-ids), whatever else it matches.
+  const named = useMemo(() => tasksNamed(query.trim(), tasks, projects), [query, tasks, projects])
   const filtered = useMemo(() => filterEntries(query, tasks, { today, labels, projects, sections, fields: fieldDefs, ...wsFilter }, taskEntry), [query, tasks, today, labels, projects, sections, fieldDefs, wsFilter, taskEntry])
-  const prefix = useMemo(() => (named ? [taskEntry(named), ...filtered] : filtered), [named, filtered, taskEntry])
+  const prefix = useMemo(() => (named.length ? [...named.map(taskEntry), ...filtered] : filtered), [named, filtered, taskEntry])
 
   const trailing = useMemo(() => trailingEntries(ctx), [ctx])
   // Notes (notes-overview D5): after the text matches, before the trailing commands.

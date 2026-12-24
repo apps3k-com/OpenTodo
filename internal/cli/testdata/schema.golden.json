@@ -916,6 +916,15 @@
           "description": "possible duplicates of open tasks: skip them or import them anyway (default skip)"
         },
         {
+          "name": "task-ids",
+          "type": "string",
+          "enum": [
+            "keys",
+            "legacy"
+          ],
+          "description": "the file's task IDs: use them as task keys, or keep them as legacy IDs while the project gives its own numbers (default keys)"
+        },
+        {
           "name": "time-zone",
           "type": "string",
           "description": "IANA time zone for date-times with a zone (default: this machine's)"
@@ -5539,6 +5548,13 @@
             "type": "string"
           },
           "description": "keys that still name the task: from its projects before, or the project's key before"
+        },
+        "legacy_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the ID the task had in another tool; null for none. Names the task like its key when no other task has it"
         },
         "title": {
           "type": "string",

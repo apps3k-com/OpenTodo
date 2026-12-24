@@ -15,6 +15,8 @@ export interface FactModel {
   tone?: string
   /** Read, never edited: a reader's task, an origin without a link. */
   fixed?: boolean
+  /** A tap acts at once: the row opens no sheet. */
+  plain?: boolean
 }
 
 /** Hands the fact's control to what anchors a sheet to it. */
@@ -35,10 +37,10 @@ export function FactRow({ fact, open = false, anchor, onOpen }: { fact: FactMode
   return (
     <li data-fact={fact.id}>
       {fact.fixed ? <span className={ROW} data-part={fact.id}>{inner}</span> : (
-        <button type="button" aria-haspopup="dialog" aria-expanded={open} ref={(el) => anchor?.(fact.id, el)} onClick={() => onOpen(fact.id)} data-part={fact.id}
+        <button type="button" aria-haspopup={fact.plain ? undefined : 'dialog'} aria-expanded={fact.plain ? undefined : open} ref={(el) => anchor?.(fact.id, el)} onClick={() => onOpen(fact.id)} data-part={fact.id}
           className={`${ROW} focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`}>
           {inner}
-          <Icon name="chevron-right" size="sm" className="-me-1 text-faint" />
+          {!fact.plain && <Icon name="chevron-right" size="sm" className="-me-1 text-faint" />}
         </button>
       )}
     </li>

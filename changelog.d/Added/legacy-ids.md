@@ -1,0 +1,1 @@
+- **An import can keep the old tool's task IDs beside new ones.** Set **Original IDs** to **Keep as legacy IDs**, and the task that was `WEB-4711` gets a number of its project and the [legacy ID](docs/legacy-ids.md) `WEB-4711`, which never changes. The search, assistants, the API and `ot` find the task by either.

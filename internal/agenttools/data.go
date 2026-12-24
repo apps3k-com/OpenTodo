@@ -428,6 +428,9 @@ type taskText struct {
 	// Fields holds the string custom field values (text, link, date, choice)
 	// keyed by definition id: people wrote them (custom-fields).
 	Fields map[string]string `json:"fields,omitempty"`
+	// LegacyID is the ID the task had in another tool (OpenSpec change legacy-ids);
+	// plaintext for encrypted accounts too. It names the task like its key does.
+	LegacyID string `json:"legacy_id,omitempty"`
 	// Origin holds the free text of the task's origin, its page title and URL
 	// (OpenSpec change task-origin, design D11) and an Obsidian note's path;
 	// kind, provider and an external id are in taskOut.Origin.
@@ -606,6 +609,7 @@ func (snap *snapshot) render(t opsync.Entity, loc *time.Location, today string, 
 	out.Encrypted = e2ee.IsCiphertext(rawStr(t, "title")) || e2ee.IsCiphertext(rawStr(t, "description"))
 	pid := str(t, "project_id")
 	out.Untrusted.Project = snap.projectName(pid)
+	out.Untrusted.LegacyID = str(t, "legacy_id")
 	_, out.Shared = snap.shared[pid]
 	if withDescription {
 		d := str(t, "description")

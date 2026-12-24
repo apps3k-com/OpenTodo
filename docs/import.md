@@ -458,6 +458,7 @@ UTF-8, with a header row. Comma, semicolon and tab separators are detected from 
 | `parent` | `parent_id` | the `id` of another row, or the title of exactly one row: the task becomes its subtask |
 | `id` | `source_id` | your identifier for the row, used by `parent` and to recognise a repeated import |
 | `key` | `task_key` | the task's key in the other tool, `OT-1234`, which it keeps; see [Task keys](#task-keys). Without an `id` column it also recognises a repeated import, and `parent` and `blocked_by` may name it |
+| `legacy_id` | | the task's [legacy ID](#original-ids), kept whatever **Original IDs** says |
 | `priority` | | `1`–`4` or `p1`–`p4` (1 highest); also `high`, `medium`, `low`, `none`; blank = 4 |
 | `due_date` | `due` | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM[:SS]` (floating) or with a `Z`/offset (converted to the chosen time zone) |
 | `due_time` | | `HH:MM`; requires `due_date` |
@@ -494,6 +495,7 @@ A top-level array of task objects, or an object with a `tasks` array and an opti
 | --- | --- |
 | title | `title`, `name`, `content`, `summary`, `text` |
 | [key](#task-keys) | `key`: `OT-1234` |
+| [legacy ID](#original-ids) | `legacy_id`, `legacyId` |
 | description | `description`, `notes`, `note`, `body` |
 | project | `project_id` (an id from `projects`), or `project` / `project_name` / `list` (a name) |
 | section | `section`, `section_name`, `column`, `heading` |
@@ -566,6 +568,19 @@ A task whose row names a [key](task-keys.md) (`OT-1234`) keeps it, from a CSV or
 - **What is dropped.** A number that a task has or had, one an earlier row of the file has, and a text that is no key. The task arrives without that key, with a warning on its row.
 - **New tasks** go on after the highest number in the file.
 - **Undo** puts the tasks in the Trash; importing the file again gives them the same keys.
+
+To give the tasks new numbers instead, keep the file's IDs as [legacy IDs](#original-ids).
+
+### Original IDs
+
+**Original IDs** says what happens to the IDs the tasks had in the other tool:
+
+- **Use as task keys** (the default): as described under [Task keys](#task-keys). IDs that are no keys only serve to recognise a repeated import.
+- **Keep as legacy IDs**: each task keeps its ID as its [legacy ID](legacy-ids.md), which finds the task and never changes, and the project numbers the tasks itself if it has a key.
+
+The legacy ID is the one the other tool shows people: the `key` of a CSV or generic JSON file, Linear's `ID`, Vikunja's `OT-12`. Without one it is the ID the file stores for the task, such as the `id` column or the one in a Todoist, Trello or Microsoft To Do backup. Todoist's CSV backup, OmniFocus and checklist items have none. An ID has at most 200 characters and no spaces, `"`, `\`, `<`, `>` or `&`; another one is dropped with a warning.
+
+The preview says how many tasks arrive without a legacy ID, when an ID names several tasks, and when IDs read like the keys of one of your projects. A file can also name legacy IDs itself, in the column or attribute `legacy_id`; they are kept with either choice.
 
 ### Custom fields
 

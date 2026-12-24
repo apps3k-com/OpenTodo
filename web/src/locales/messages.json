@@ -4497,6 +4497,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/app/task-detail/TaskKey.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
   "Copied {subtasks} to {target}": [
@@ -4564,6 +4565,9 @@
   ],
   "Copy it now: it will not be shown again. Anyone with the link can read the note.": [
     "web/src/app/notes/NotePageDialog.tsx"
+  ],
+  "Copy legacy ID": [
+    "web/src/app/task-detail/TaskKey.tsx"
   ],
   "Copy link": [
     "web/src/app/InviteLinksSection.tsx",
@@ -9687,6 +9691,9 @@
   "Keep a streak, like reading daily": [
     "web/src/lib/features.ts"
   ],
+  "Keep as legacy IDs": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Keep as sections": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -10163,6 +10170,10 @@
   ],
   "Left {title}": [
     "web/src/app/focus/startFocus.ts"
+  ],
+  "Legacy ID": [
+    "web/src/app/task-detail/TaskKey.tsx",
+    "web/src/phone/screens/PhoneTaskPage.tsx"
   ],
   "Leisure|icon category": [
     "web/src/ui/icons/catalogue.ts"
@@ -14235,6 +14246,9 @@
   "Origin values": [
     "web/src/app/FilterView.tsx"
   ],
+  "Original IDs": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Origins:": [
     "web/src/app/FilterView.tsx"
   ],
@@ -17788,6 +17802,9 @@
   "Set|token": [
     "web/src/ui/ColourField.tsx",
     "web/src/ui/TokenRow.tsx"
+  ],
+  "Several tasks have this legacy ID.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "Shade the hours you keep for one kind of work": [
     "web/src/app/CalendarView.tsx"
@@ -23196,6 +23213,9 @@
   "Use an app code instead": [
     "web/src/app/ReauthDialogView.tsx"
   ],
+  "Use as task keys": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Use as template": [
     "web/src/app/notes/NoteRow.tsx"
   ],
@@ -26457,6 +26477,9 @@
   ],
   "the last day": [
     "web/src/lib/rules/summary.ts"
+  ],
+  "the legacy ID": [
+    "web/src/lib/activity.ts"
   ],
   "the lines": [
     "web/src/lib/rules/sentence.ts"

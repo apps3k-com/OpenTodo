@@ -109,7 +109,7 @@ function cacheJobs(jobs: ImportJob[]) {
 }
 
 export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content' | 'clientToken'>> = {
-  timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip',
+  timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip', taskIds: 'keys',
 }
 
 /**
@@ -292,6 +292,15 @@ export function ImportView(p: ImportViewProps) {
               <option value="abort">{t('Abort the whole import')}</option>
             </select>
           </label>
+          {!isOwn && (
+            <label className="text-body">
+              <span className="mb-1 block text-muted">{t('Original IDs')}</span>
+              <select className="ui-input" value={o.taskIds} disabled={disabled} onChange={(e) => p.onOption('taskIds', e.target.value as 'keys' | 'legacy')} data-import-task-ids>
+                <option value="keys">{t('Use as task keys')}</option>
+                <option value="legacy">{t('Keep as legacy IDs')}</option>
+              </select>
+            </label>
+          )}
           {isOwn && (
             <label className="text-body">
               <span className="mb-1 block text-muted">{t('Items that already exist')}</span>
@@ -562,7 +571,7 @@ export function ImportScreen() {
 
   function requestOptions(ws: string = workspace, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format): ImportOptions {
     const out: ImportOptions = {
-      timeZone: options.timeZone, sections: options.sections, duplicates: options.duplicates, errors: options.errors, existing: options.existing,
+      timeZone: options.timeZone, sections: options.sections, duplicates: options.duplicates, errors: options.errors, existing: options.existing, taskIds: options.taskIds,
     }
     if (fmt) out.format = fmt
     if (options.targetProject && projects.some((p) => p.id === options.targetProject)) out.targetProject = options.targetProject

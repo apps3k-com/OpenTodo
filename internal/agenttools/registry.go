@@ -367,7 +367,7 @@ func (r *Registry) Plan(ctx context.Context, c Caller, name string, rawArgs json
 	if !ok {
 		return Plan{}, argErr("unknown tool: " + name)
 	}
-	a, err := r.taskArgs(ctx, c.UserID, rawArgs)
+	a, err := r.taskArgs(ctx, c.UserID, name, rawArgs)
 	if err != nil {
 		return Plan{}, err
 	}

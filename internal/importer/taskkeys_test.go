@@ -135,7 +135,7 @@ func rowWarnings(p *Plan, title string) []string {
 
 const keyedCSV = "key,title,project,parent\nOT-7,First,App,\n,Without,App,\not-1234,Second,App,OT-7\n"
 
-const noProjectHasOT = "2 tasks arrive without the key OT: no project has it. To keep the numbers, give a project this key before the import"
+const noProjectHasOT = "2 tasks arrive without the key OT: no project has it. To keep the numbers, give a project this key before the import, or keep the original IDs as legacy IDs"
 
 // An import gives no project a key: without one, it is the import it always was.
 func TestImportKeysGiveNoProjectAKey(t *testing.T) {
@@ -234,9 +234,9 @@ func TestImportKeysAcrossProjects(t *testing.T) {
 		{"title":"D","project":"Web","key":"QA-4"},{"title":"E","project":"Lab","key":"HERS-5"},{"title":"F","key":"IN-6"}]`
 	want := []string{
 		`1 task with the key ENG outside the project "Web": the key opens it but is not shown`,
-		"1 task arrives without the key QA: no project has it. To keep the numbers, give a project this key before the import",
+		"1 task arrives without the key QA: no project has it. To keep the numbers, give a project this key before the import, or keep the original IDs as legacy IDs",
 		"1 task arrives without the key HERS: another project on this server has it",
-		"1 task arrives without the key IN: no project has it. To keep the numbers, give a project this key before the import",
+		"1 task arrives without the key IN: no project has it. To keep the numbers, give a project this key before the import, or keep the original IDs as legacy IDs",
 	}
 	if plan := h.preview(file); !slices.Equal(plan.Notes, want) {
 		t.Fatalf("notes = %q", plan.Notes)

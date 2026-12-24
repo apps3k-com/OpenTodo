@@ -60,7 +60,7 @@ func (pl *planner) planForeign(rows []Row) []change {
 	fp.projectParents()
 	fp.sections()
 	fp.tasks()
-	fp.keys()
+	fp.taskIDs()
 	fp.notes()
 	fp.customFields()
 	pl.dependencies(rows, fp.taskIdx, fp.plans, fp.taskChanges)
