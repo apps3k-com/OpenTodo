@@ -32,7 +32,7 @@ type Keyed = Pick<Task, 'project_id' | 'numbers'>
 export function taskKeyOf(task: Keyed, prefixOf: ReadonlyMap<string, string>): string | null {
   const prefix = task.project_id ? prefixOf.get(task.project_id) : undefined
   if (!prefix) return null
-  const entry = (task.numbers ?? []).map(parseEntry).findLast((e) => e?.project === task.project_id)
+  const entry = (task.numbers ?? []).map(parseEntry).filter((e) => e?.project === task.project_id).at(-1)
   return entry ? `${prefix}-${entry.number}` : null
 }
 
