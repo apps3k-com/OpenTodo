@@ -14,4 +14,4 @@
 
 - [x] 3.1 `docs/import.md`, `docs/api.md` and the switch guides; `make docs`, `make docs-check`
 - [x] 3.2 Changelog fragment `changelog.d/Added/import-priority-mapping.md`
-- [x] 3.3 `make check`
+- [ ] 3.3 `make check` on the final state, the proposal deleted and the change archived
