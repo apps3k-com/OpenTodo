@@ -82,7 +82,7 @@ export async function restoreValue(entity: 'task' | 'project', id: string, field
 /** Reference fields whose ids the timeline shows by name, and their labels. */
 const REF_LABELS = translatedMap<string>({ assignee_id: msg('assignee'), project_id: msg('project'), section_id: msg('section'), parent_id: msg('parent') })
 /** Labels of fields whose name alone reads badly. */
-const FIELD_LABELS = translatedMap<string>({ blocked_by: msg('waiting for'), description: msg('notes'), notes_doc: msg('notes'), origin: msg('origin'), day_part: msg('part of the day'), sector: msg('time sector') })
+const FIELD_LABELS = translatedMap<string>({ blocked_by: msg('waiting for'), description: msg('notes'), notes_doc: msg('notes'), origin: msg('origin'), day_part: msg('part of the day'), sector: msg('time sector'), key_prefix: msg('key') })
 
 /** The label of a field in the timeline (`assignee_id` reads as "assignee"). */
 export function fieldLabel(field: string): string {

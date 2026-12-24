@@ -16,7 +16,7 @@ Each `/api/v1/tasks/{id}` route SHALL accept a task's key, current or past and i
 - **THEN** the response is 409 `key_taken` and nothing changes
 
 #### Scenario: Read-only fields
-- **WHEN** a caller sends `key`, `past_keys` or `numbers` in a task write
+- **WHEN** a caller sends a `key`, `past_keys` or `numbers` other than the task's current value in a task write
 - **THEN** the response is 400 `invalid_input` and nothing changes
 
 #### Scenario: Unknown or hidden key

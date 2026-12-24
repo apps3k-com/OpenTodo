@@ -8402,5 +8402,18 @@
   "More actions…": "その他の操作…",
   "Copy as text": "テキストとしてコピー",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {# 件のタスクをコピーしました}}",
-  "Subtotal": "小計"
+  "Subtotal": "小計",
+  "(another project uses this key)": "(このキーは別のプロジェクトが使用しています)",
+  "Another project uses this key.": "このキーは別のプロジェクトが使用しています。",
+  "Copy task key": "タスクキーをコピー",
+  "Copy {key}": "{key} をコピー",
+  "GitHub autolink": "GitHub の自動リンク",
+  "GitHub uses GH for its own issues.": "GH は GitHub が自身の Issue に使用します。",
+  "Reference prefix": "参照プレフィックス",
+  "Task key": "タスクキー",
+  "Task key…": "タスクキー…",
+  "Use 2 to 10 letters and digits, a letter first.": "英字で始まる 2～10 文字の英数字を入力してください。",
+  "Your server can read the key.": "サーバーはこのキーを読み取れます。",
+  "key": "キー",
+  "the key": "キー"
 }

@@ -37,22 +37,22 @@ Additive op fields, none of them content:
 | task | `numbers` | string list of `"<project id>:<n>"`, default `[]` | server |
 | task | `copied_from` | nullable string (task id), default null | the client, in the batch of a cross-scope move |
 
-A task's key is derived, never stored: the `numbers` entry of its current project plus that project's `key_prefix`. So an offline move never shows a wrong key (no entry for the new project means no key yet), a move back shows the first key at once, and a changed prefix rewrites no task.
+A task's key is derived, never stored: the last `numbers` entry of its current project plus that project's `key_prefix`. So an offline move never shows a wrong key (no entry for the new project means no key yet), a move back shows the first key at once, and a changed prefix rewrites no task.
 
 - **Alternative: a stored string `key: "OT-12"`.** Rejected: an offline move would show the old project's key, and a changed prefix would rewrite every task.
 
-Table `task_numbers(project_id, number, task_id, inherited)` (next free migration) is the ledger: the next number is `MAX(number) + 1` for the project. Rows survive the purge of a task, which is what stops reuse. `project_prefixes(prefix PRIMARY KEY, project_id)` holds current and past prefixes. Both are cleared only with the account, or when the project itself is purged from the Trash: its key is then free again, as in Jira, and an old link could then open another project's task. The guide says so.
+Table `task_numbers(id, project_id, number, task_id)` (migration 0086) is the ledger: the next number is `MAX(number) + 1` for the project. Rows survive the purge of a task, which is what stops reuse. `project_prefixes(prefix PRIMARY KEY, project_id, current)` holds current and past prefixes. Both are cleared only with the account, or when the project itself is purged from the Trash: its key is then free again, as in Jira, and an old link could then open another project's task. The guide says so.
 
 ### D3. Who gets a number
 
 Every live task of the project: open, completed, subtasks. Not an occurrence record (`series_id` set): it is one date of its series and shows no key. Tasks in the Trash get one when they are restored.
 
-Setting a key on a project with tasks numbers them in the same transaction by `created_at`, then id. One op per task: `tasks.md` 2.5 measures 10,000 tasks; if that holds the writer longer than 1 s on the CI runner, the back-fill runs in chunks before new tasks are numbered.
+Setting a key on a project with tasks numbers them in the same transaction by `created_at`, then id. One op per task. 10,000 tasks take 1.2 s (`BenchmarkKeyBackfill`), once in a project's life, so there is no chunking.
 
 ### D4. Moves and changed prefixes keep old keys working
 
 - Same scope: the entry of the old project stays in `numbers`; an entry for the new project is added.
-- Another scope: the copy carries `copied_from`. When the author can see the original and the batch leaves it deleted, the server gives the copy the original's entries (`inherited`) and its own new number. When both are live again (Undo, a restore), the original wins, being the one the number was first given to. An ordinary Duplicate never sets `copied_from`.
+- Another scope: the copy carries `copied_from`. When the author may delete the original, the server gives the copy the original's entries behind the original's own, plus a new number. While the original is live it answers to them, being the one the number was first given to; once it is deleted the copy does. A copy that showed a number whose original came back (a restore from the Trash) gets a new one and so may hold two of one project: the last one shows. An ordinary Duplicate never sets `copied_from`.
 - `key_prefix` changed or cleared: the old prefix joins `past_prefixes` and stays reserved for the project, which may take it back. A cleared key hides keys; setting one again continues the count.
 
 - **Alternative: the task keeps its first key for life, whatever project it is in.** Simpler to state and literally immutable. Rejected: `OT-12` inside the project `WEB` misleads, lists mix prefixes, and it is not how Jira or Linear work. References in commits are equally safe either way.
@@ -69,7 +69,7 @@ Unique on the server, because `/task/OT-12` names no owner and two people may la
 
 ### D6. Devices may repeat numbers, not invent them
 
-After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers`, `past_prefixes` or `key_prefix` is a claim: accepted when every entry already belongs to that entity or is free, refused with `key_taken` otherwise. A claimed number may be at most 10,000 above the project's highest, so one bad client cannot burn the range.
+After a restore from a backup, devices re-send every field they hold (log generation), `numbers` included. So a device's op for `numbers` or `past_prefixes` is a claim, entry by entry: what is free, or its own already, becomes the entity's; the rest is dropped and the device gets the server's list back, as for any value the server corrects. Refusing the whole op would lose the good entries with the bad one. Only numbers of projects whose tasks the author may write can be claimed, so nobody can take numbers of a project they only read. A claimed number may be at most 10,000 above the project's highest, so one bad client cannot burn the range.
 
 Known limit: a task created after the backup may meet its number already given to a newer task, and then gets a new one. `docs/backups.md` says so.
 

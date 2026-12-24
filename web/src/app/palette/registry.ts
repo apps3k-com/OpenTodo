@@ -3,6 +3,7 @@
 // running through the same function as the button, key or menu item it stands for.
 // Object commands (project, saved view, label, section) are built from the menus'
 // own item lists, so the two cannot drift; a guard test checks it.
+import { copyText } from '../../lib/clipboard'
 import { openTaskDialog } from '../task-detail/taskDialogs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { logicalToday } from '../../lib/dates'
@@ -74,6 +75,8 @@ export interface PaletteContext {
   list: ListState | null
   /** The selected (or open) task, when the list has one. */
   task?: Task
+  /** Its key (task-keys): Copy task key is offered while it has one. */
+  taskKey?: string | null
   /** The project, saved view or label of the current route, and the selected task's section. */
   project?: { row: Project; role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks: number; pinned?: boolean; keptAway?: boolean; reviewEvery?: string }
   view?: { row: View; peers: View[]; isStart: boolean }
@@ -285,6 +288,11 @@ function allWorkspacesCommand(ctx: PaletteContext): Command[] {
   return [{ id: 'workspace:switch:all', label: t('Switch to All workspaces'), icon: 'layers', keywords: 'workspace all combined every', run: () => switchWorkspace(ALL_WORKSPACES, ctx.route, true) }]
 }
 
+/** Copy the task's key (task-keys), while it has one. */
+function copyKeyCommand(key: string | null | undefined): Command[] {
+  return key ? [{ id: 'task:copy-key', label: t('Copy {key}', { key }), icon: 'hash', keywords: 'copy task key id number reference', run: () => copyText(key) }] : []
+}
+
 export function commands(ctx: PaletteContext): Command[] {
   const out: Command[] = []
   // A feature the current workspace has off offers none of its commands (workspace-feature-switches D4).
@@ -315,7 +323,7 @@ export function commands(ctx: PaletteContext): Command[] {
   if (tk && ctx.list) {
     const title = `“${tk.title || t('Untitled')}”`
     const list = ctx.list
-    out.push({ id: 'task:open', label: t('Open {title}', { title }), icon: 'chevron-right', shortcut: keysOf('list.open'), run: () => list.open(tk.id) })
+    out.push({ id: 'task:open', label: t('Open {title}', { title }), icon: 'chevron-right', shortcut: keysOf('list.open'), run: () => list.open(tk.id) }, ...copyKeyCommand(ctx.taskKey))
     // Show connections (notes-graph D3): while the task links with something.
     if (connectedNow('task', tk.id)) out.push(connectionsCommand('task', tk.id, title))
     // Version history (task-panel-timeline D4): the task opens with the dialog over it, for viewers too.

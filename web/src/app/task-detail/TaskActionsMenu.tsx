@@ -4,6 +4,8 @@
 // assistant's Rewrite this, Find a slot and Break this down, and Delete. The page has no Expand: it already is the page.
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
+import { copyText } from '../../lib/clipboard'
+import { useTaskKey } from '../../lib/localData'
 import { keysOf } from '../../lib/shortcuts'
 import { openHelp } from '../../lib/helpRequest'
 import { originRemovedUndoable } from '../../lib/undoActions'
@@ -30,6 +32,7 @@ export interface TaskMenuStep { position: string; hasPrev: boolean; hasNext: boo
 export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void; step?: TaskMenuStep }) {
   const { task, parent, series } = m
   const connected = useConnected('task', task?.id)
+  const taskKey = useTaskKey(task)
   const habits = useHabitsEnabled()
   const tracking = useFeature('time-tracking')
   // Items of a switched-off feature are not offered (#3503), as the row menu already does.
@@ -44,6 +47,7 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
       </>}
       {step && <MenuItem label={t('Arrows in the bar')} checked={step.arrows} description={step.arrows ? step.position : undefined} onSelect={() => step.onArrows(!step.arrows)} data-task-bar-arrows />}
       <MenuItem label={t('Copy link')} icon="link" onSelect={m.copyLink} />
+      {taskKey && <MenuItem label={t('Copy task key')} description={taskKey} icon="hash" onSelect={() => act(copyText(taskKey))} data-copy-key />}
       <MenuItem label={t('Help')} icon="circle-help" description={t('The guide to the task page')} onSelect={() => openHelp('task-panel')} />
       {!page && <MenuItem label={t('Expand')} icon="external-link" description={t('Open the task as a page')} onSelect={() => navigate({ view: 'task', id: task.id })} />}
       {/* What links with the task (notes-graph D3), offered while something does. */}

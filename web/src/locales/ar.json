@@ -8402,5 +8402,18 @@
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
-  "Subtotal": "المجموع الفرعي"
+  "Subtotal": "المجموع الفرعي",
+  "(another project uses this key)": "(يستخدم مشروع آخر هذا المفتاح)",
+  "Another project uses this key.": "يستخدم مشروع آخر هذا المفتاح.",
+  "Copy task key": "نسخ مفتاح المهمة",
+  "Copy {key}": "نسخ {key}",
+  "GitHub autolink": "رابط GitHub التلقائي",
+  "GitHub uses GH for its own issues.": "يستخدم GitHub الرمز GH لمشكلاته الخاصة.",
+  "Reference prefix": "بادئة المرجع",
+  "Task key": "مفتاح المهام",
+  "Task key…": "مفتاح المهام…",
+  "Use 2 to 10 letters and digits, a letter first.": "من 2 إلى 10 أحرف A-Z وأرقام، يبدأ بحرف.",
+  "Your server can read the key.": "يمكن لخادمك قراءة المفتاح.",
+  "key": "المفتاح",
+  "the key": "المفتاح"
 }

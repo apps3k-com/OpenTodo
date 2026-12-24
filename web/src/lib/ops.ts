@@ -122,10 +122,11 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
 
 /**
  * Fields the server may store with a different value than the device sent, keeping
- * the op's clock (comments-and-activity D2: mentions are filtered to members). When
+ * the op's clock (comments-and-activity D2: mentions are filtered to members;
+ * task-keys: a number another task has is dropped). When
  * the server's copy arrives with the clock the row already has, its value is adopted.
  */
-const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
+const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions', 'task.numbers', 'project.past_prefixes'])
 
 /**
  * Apply ops to the local store using per-field last-writer-wins. Safe to call with
@@ -1139,6 +1140,8 @@ function copyTasks(
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
+    // The copy answers to the original's keys (task-keys D4), which this device may not know yet.
+    patch.copied_from = tk.id
     patch.deleted_at = null
     changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch })
   }

@@ -82,7 +82,7 @@ Every key a task has had SHALL keep resolving to it. A task moved to another pro
 - **THEN** the task `OT-12` shows `OPEN-12`, `OT-12` still opens it, and no other project can take `OT`
 
 ### Requirement: Restored servers
-After a restore from a backup, a device that sends its data again SHALL keep the keys it holds wherever the restored server has not given them to something else. The server SHALL accept a key or number from a device only when it is free or already belongs to that project or task, and SHALL refuse a number more than 10,000 above the project's highest.
+After a restore from a backup, a device that sends its data again SHALL keep the keys it holds wherever the restored server has not given them to something else. The server SHALL accept a key or number from a device only when it is free or already belongs to that project or task, only in a project whose tasks the sender may write, and at most 10,000 above the project's highest. It SHALL drop every other entry and give the device its own list back.
 
 #### Scenario: Restore, then sync
 - **WHEN** the server is restored to a moment before `OT-12` was created and a device that has it syncs first
@@ -90,7 +90,7 @@ After a restore from a backup, a device that sends its data again SHALL keep the
 
 #### Scenario: An invented number
 - **WHEN** a device sends a number that belongs to another task
-- **THEN** it is refused with `key_taken` and the device returns to the server's value
+- **THEN** the task does not get it, the other task keeps it, and the device returns to the server's value
 
 ### Requirement: Open and find a task by its key
 `/task/<key>` SHALL open the task for a person who can see it, in any case (`ot-12`), after sign-in when needed, and offline when the device holds the task. A key SHALL be tried before a task id. A key that does not exist and one the person may not see SHALL give the same "not found" page. Search SHALL list the task first when the query is one of its keys. The task page SHALL show the key and copy it on request.

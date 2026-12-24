@@ -8402,5 +8402,18 @@
   "More actions…": "Diğer işlemler…",
   "Copy as text": "Metin olarak kopyala",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# görev kopyalandı} other {# görev kopyalandı}}",
-  "Subtotal": "Ara toplam"
+  "Subtotal": "Ara toplam",
+  "(another project uses this key)": "(bu anahtarı başka bir proje kullanıyor)",
+  "Another project uses this key.": "Bu anahtarı başka bir proje kullanıyor.",
+  "Copy task key": "Görev anahtarını kopyala",
+  "Copy {key}": "{key} kopyala",
+  "GitHub autolink": "GitHub otomatik bağlantısı",
+  "GitHub uses GH for its own issues.": "GitHub, GH’yi kendi issue’ları için kullanır.",
+  "Reference prefix": "Referans öneki",
+  "Task key": "Görev anahtarı",
+  "Task key…": "Görev anahtarı…",
+  "Use 2 to 10 letters and digits, a letter first.": "2–10 harf ve rakam, ilki harf olmalı.",
+  "Your server can read the key.": "Sunucun anahtarı okuyabilir.",
+  "key": "anahtar",
+  "the key": "anahtarı"
 }

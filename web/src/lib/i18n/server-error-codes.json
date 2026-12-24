@@ -85,6 +85,7 @@
   "invitation_spent",
   "invitation_stale",
   "issues_disabled",
+  "key_taken",
   "last_credential",
   "limit_members",
   "limit_reached",

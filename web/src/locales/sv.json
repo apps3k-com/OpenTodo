@@ -8402,5 +8402,18 @@
   "More actions…": "Fler åtgärder…",
   "Copy as text": "Kopiera som text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# uppgift kopierad} other {# uppgifter kopierade}}",
-  "Subtotal": "Delsumma"
+  "Subtotal": "Delsumma",
+  "(another project uses this key)": "(ett annat projekt använder den här nyckeln)",
+  "Another project uses this key.": "Ett annat projekt använder den här nyckeln.",
+  "Copy task key": "Kopiera uppgiftsnyckel",
+  "Copy {key}": "Kopiera {key}",
+  "GitHub autolink": "GitHub-autolänk",
+  "GitHub uses GH for its own issues.": "GitHub använder GH för sina egna ärenden.",
+  "Reference prefix": "Referensprefix",
+  "Task key": "Uppgiftsnyckel",
+  "Task key…": "Uppgiftsnyckel…",
+  "Use 2 to 10 letters and digits, a letter first.": "2 till 10 bokstäver och siffror, först en bokstav.",
+  "Your server can read the key.": "Din server kan läsa nyckeln.",
+  "key": "nyckel",
+  "the key": "nyckeln"
 }

@@ -1,7 +1,7 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the
 // words of its one line of facts, from the functions the desktop row and the task
 // page read (`describeDue`, the subtask progress, the project), in a fixed order:
-// when, deadline, subtasks, repeat, project, workspace (a view's opt-in), labels. At most four. The list's Show on rows can
+// the task's key, when, deadline, subtasks, repeat, project, workspace (a view's opt-in), labels. At most four. The list's Show on rows can
 // leave out the date, the project and the labels (OpenSpec change phone-row-labels).
 import { addDaysISO, describeDeadline, describeDue, formatDate, localDueOf } from '../lib/dates'
 import type { ResolvedDateTime } from '../lib/dates'
@@ -36,6 +36,8 @@ export interface FactsOf {
   hidden?: readonly RowProperty[]
   /** The task's workspace, given only where a view's Show on rows turns Workspace on (row-workspace-chip). */
   workspace?: Workspace
+  /** The task's key (task-keys), its first fact. */
+  taskKey?: string | null
   /** The account shows deadlines as dates (deadline-dates) instead of the countdown. */
   deadlineDates?: boolean
   /** Keeps every fact, not the row's first four: a native Detailed row shows them all (native-row-details D2). */
@@ -46,6 +48,7 @@ export interface FactsOf {
 export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): PhoneRowFact[] {
   const facts: PhoneRowFact[] = []
   const hides = (p: RowProperty) => !!of.hidden?.includes(p)
+  if (of.taskKey) facts.push({ id: 'key', text: of.taskKey })
   const due = hides('date') ? null : describeDue(task.due ?? null, of.today, of.zone, of.dateTime)
   if (due) {
     // Under a heading that names the day, the time alone; a task of another day keeps its day.

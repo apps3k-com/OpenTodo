@@ -8402,5 +8402,18 @@
   "More actions…": "Więcej akcji…",
   "Copy as text": "Kopiuj jako tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Skopiowano # zadanie} few {Skopiowano # zadania} many {Skopiowano # zadań} other {Skopiowano # zadania}}",
-  "Subtotal": "Suma częściowa"
+  "Subtotal": "Suma częściowa",
+  "(another project uses this key)": "(inny projekt używa tego klucza)",
+  "Another project uses this key.": "Inny projekt używa tego klucza.",
+  "Copy task key": "Kopiuj klucz zadania",
+  "Copy {key}": "Kopiuj {key}",
+  "GitHub autolink": "Automatyczny link GitHub",
+  "GitHub uses GH for its own issues.": "GitHub używa GH dla własnych zgłoszeń.",
+  "Reference prefix": "Prefiks odwołania",
+  "Task key": "Klucz zadań",
+  "Task key…": "Klucz zadań…",
+  "Use 2 to 10 letters and digits, a letter first.": "Od 2 do 10 liter i cyfr, najpierw litera.",
+  "Your server can read the key.": "Twój serwer może odczytać klucz.",
+  "key": "klucz",
+  "the key": "klucz"
 }

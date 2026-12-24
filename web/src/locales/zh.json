@@ -8402,5 +8402,18 @@
   "More actions…": "更多操作…",
   "Copy as text": "复制为文本",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
-  "Subtotal": "小计"
+  "Subtotal": "小计",
+  "(another project uses this key)": "（另一个项目正在使用此键）",
+  "Another project uses this key.": "另一个项目正在使用此键。",
+  "Copy task key": "复制任务键",
+  "Copy {key}": "复制 {key}",
+  "GitHub autolink": "GitHub 自动链接",
+  "GitHub uses GH for its own issues.": "GitHub 将 GH 用于自己的议题。",
+  "Reference prefix": "引用前缀",
+  "Task key": "任务键",
+  "Task key…": "任务键…",
+  "Use 2 to 10 letters and digits, a letter first.": "请输入 2 到 10 个字母和数字，以字母开头。",
+  "Your server can read the key.": "你的服务器可以读取此键。",
+  "key": "键",
+  "the key": "键"
 }

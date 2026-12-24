@@ -8402,5 +8402,18 @@
   "More actions…": "Další akce…",
   "Copy as text": "Kopírovat jako text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Zkopírován # úkol} few {Zkopírovány # úkoly} other {Zkopírováno # úkolů}}",
-  "Subtotal": "Mezisoučet"
+  "Subtotal": "Mezisoučet",
+  "(another project uses this key)": "(tento klíč používá jiný projekt)",
+  "Another project uses this key.": "Tento klíč používá jiný projekt.",
+  "Copy task key": "Kopírovat klíč úkolu",
+  "Copy {key}": "Kopírovat {key}",
+  "GitHub autolink": "Automatický odkaz GitHubu",
+  "GitHub uses GH for its own issues.": "GitHub používá GH pro vlastní issues.",
+  "Reference prefix": "Předpona odkazu",
+  "Task key": "Klíč úkolů",
+  "Task key…": "Klíč úkolů…",
+  "Use 2 to 10 letters and digits, a letter first.": "2 až 10 písmen a číslic, první je písmeno.",
+  "Your server can read the key.": "Tvůj server může klíč přečíst.",
+  "key": "klíč",
+  "the key": "klíč"
 }
