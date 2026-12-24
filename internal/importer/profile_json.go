@@ -266,11 +266,7 @@ func jsonPriority(row *Row, o obj, keys ...string) {
 		return
 	}
 	p, err := parsePriority(s)
-	if err != nil {
-		row.fail("%v", err)
-		return
-	}
-	row.Priority = p
+	row.ownLevel(s, p, err)
 }
 
 func sourceID(o obj, keys ...string) string {
@@ -570,7 +566,7 @@ func (itemsProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 			if err != nil || n < 1 || n > 4 {
 				row.fail("invalid priority %q (expected 1-4)", s)
 			} else {
-				row.Priority = 5 - n
+				row.todoistLevel(5 - n)
 			}
 		}
 		o.schedule(&row, loc, o.due(&row, loc, "due"))
@@ -682,7 +678,7 @@ func (listsProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 				}
 				o.schedule(&row, loc, o.due(&row, loc, "due"))
 				if o.boolean("starred", "important", "flagged") {
-					row.Priority = 1
+					row.level("Starred", 1)
 				}
 				if isDoneStatus(o.str("status")) || o.boolean("completed_flag") {
 					row.Completed = true

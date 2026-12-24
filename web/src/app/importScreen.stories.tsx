@@ -22,7 +22,7 @@ const base: ImportViewProps = {
   projects: [project({ id: 'p1', name: 'Home', color: HEX.green }), project({ id: 'p2', name: 'Work', color: HEX.blue })],
   workspaces: [], workspace: '', onWorkspace: noop,
   zones: ['UTC', 'Europe/Berlin', 'America/New_York'], preview: null, busy: false, error: null, job: null, jobs: [job],
-  onPickFile: noop, onFormat: noop, onOption: noop, onPreview: noop, switchFrom: null, onSwitchFrom: noop, encrypted: false, onColumn: noop, onStart: noop, onUndo: noop,
+  onPickFile: noop, onFormat: noop, onOption: noop, onPreview: noop, switchFrom: null, onSwitchFrom: noop, encrypted: false, onColumn: noop, onPriority: noop, onStart: noop, onUndo: noop,
 }
 const preview: ImportPreview = {
   format: 'todoist-csv', options: {}, truncated: false,
@@ -71,3 +71,9 @@ const notionPreview: ImportPreview = {
 
 /** A Notion export previewed: one select per role, guessed from the column names (migration-everywhere D3). */
 export const NotionColumns: StoryObj = { render: () => <ImportView {...base} switchFrom="notion" fileName="Export.zip" format="notion-csv" preview={notionPreview} /> }
+
+/** A Linear export previewed: one select per priority level the file uses, proposed from Linear's scale; "P0" is no level Linear has, so the person chooses (import-priority-mapping). */
+export const Priorities: StoryObj = {
+  render: () => <ImportView {...base} fileName="Linear.csv" preview={{ ...preview, format: 'linear-csv',
+    priorities: [{ level: 'Urgent', priority: 1 }, { level: 'High', priority: 2 }, { level: 'Medium', priority: 3 }, { level: 'Low', priority: 4 }, { level: 'P0', priority: null }] }} />,
+}

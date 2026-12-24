@@ -66,7 +66,7 @@ describe('ImportView with a chosen format that does not fit', () => {
       projects: [], workspaces: [], workspace: '', onWorkspace: noop, zones: [], busy: false, error: null, job: null, jobs: [],
       preview: { format: 'notion-csv', detected: 'todoist-backup', options: {}, truncated: false, rows: [],
         totals: { rows: 0, create: 0, update: 0, skip: 0, error: 0, possibleDuplicates: 0, warnings: 0, newProjects: 0, newLabels: 0, entities: 0, written: 0, ops: 0 } },
-      onPickFile: noop, onFormat, onOption: noop, onPreview: noop, switchFrom: 'notion', onSwitchFrom: noop, encrypted: false, onColumn: noop, onStart: noop, onUndo: noop,
+      onPickFile: noop, onFormat, onOption: noop, onPreview: noop, switchFrom: 'notion', onSwitchFrom: noop, encrypted: false, onColumn: noop, onPriority: noop, onStart: noop, onUndo: noop,
     }
     const { unmount } = await render(<ImportView {...props} />)
     const note = document.querySelector('[data-import-detected]')!

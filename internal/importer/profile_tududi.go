@@ -491,7 +491,14 @@ func (t *tududiReader) task(k tududiTask, byID map[int64]string, labels, comment
 		row.ParentSourceID = tududiSource(byID[k.parent.Int64], k.parent.Int64)
 	}
 	if k.priority.Valid {
-		row.Priority = map[int64]int{2: 1, 1: 2, 0: 3}[k.priority.Int64]
+		switch k.priority.Int64 {
+		case 2:
+			row.level("High", 1)
+		case 1:
+			row.level("Medium", 2)
+		case 0:
+			row.level("Low", 3)
+		}
 	}
 	for _, l := range labels {
 		switch l {

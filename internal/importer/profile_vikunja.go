@@ -307,7 +307,18 @@ func (vr *vikunjaReader) task(o obj, project string) Row {
 	if _, ok := vr.floating(o.str("end_date")); ok {
 		row.warn("end date dropped (OpenTodo has a due date and a start date)")
 	}
-	row.Priority = map[string]int{"5": 1, "4": 1, "3": 2, "2": 3}[o.str("priority")]
+	switch o.str("priority") {
+	case "5":
+		row.level("DO NOW", 1)
+	case "4":
+		row.level("Urgent", 1)
+	case "3":
+		row.level("High", 2)
+	case "2":
+		row.level("Medium", 3)
+	case "1":
+		row.level("Low", 4)
+	}
 	for _, l := range asList(o["labels"]) {
 		if lo := asObj(l); lo != nil && lo.str("title") != "" {
 			row.Labels = append(row.Labels, lo.str("title"))

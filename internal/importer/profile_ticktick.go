@@ -148,14 +148,14 @@ func (tickTickProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 func tickTickTaskFields(row *Row, get func(string) string, loc *time.Location) {
 	switch get("Priority") {
 	case "5":
-		row.Priority = 1
+		row.level("High", 1)
 	case "3":
-		row.Priority = 2
+		row.level("Medium", 2)
 	case "1":
-		row.Priority = 3
+		row.level("Low", 3)
 	case "0", "":
 	default:
-		row.warn("priority %q not recognised; imported as p4", get("Priority"))
+		row.unknownLevel(get("Priority"), "priority %q not recognised; imported as p4", get("Priority"))
 	}
 	zone := loc
 	if tz := get("Timezone"); tz != "" {

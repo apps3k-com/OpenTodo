@@ -114,6 +114,18 @@ func parseTimestamp(s string, loc *time.Location) (int64, error) {
 	return 0, fmt.Errorf("invalid timestamp %q", s)
 }
 
+// ownLevel sets what parsePriority read from value.
+func (r *Row) ownLevel(value string, p int, err error) {
+	switch {
+	case err != nil:
+		r.invalidLevel(value, err)
+	case p == 0 || p == 4:
+		r.Priority = p
+	default:
+		r.level(value, p)
+	}
+}
+
 // parsePriority reads 1–4 (1 highest), p1–p4, or a word. Blank means "not given".
 func parsePriority(s string) (int, error) {
 	v := strings.ToLower(strings.TrimSpace(s))

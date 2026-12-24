@@ -21,7 +21,7 @@ Each project comes with its sections, subtasks, tags, dates, priorities, depende
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the CSV file (or the ZIP). The preview shows **Asana project (CSV)**.
-3. Check the warnings and select **Import**.
+3. Check the priorities, where you can choose what each one becomes, and the warnings, then select **Import**.
 
 <picture><source srcset="../images/import-asana-dark.webp" media="(prefers-color-scheme: dark)"><img src="../images/import-asana-light.webp" alt="The import preview of an Asana project CSV: the detected format, the project with its sections and new fields, and the first tasks."></picture>
 
@@ -31,7 +31,7 @@ When every task has a section (a board project in Asana), the project opens as a
 
 - Sections, in the order they appear.
 - Task names, notes (as the description) and subtasks.
-- Tags as labels; High, Medium and Low priority as p1, p2 and p3.
+- Tags as labels; High, Medium and Low priority as p1, p2 and p3; you choose what other values become.
 - Due dates (with the time when there is one), start dates, completion and creation times.
 - Dependencies: a task blocked by another task in the same file becomes [Blocked by](../tasks-and-projects.md#wait-for-another-task) it.
 - Tasks assigned to you stay assigned to you.

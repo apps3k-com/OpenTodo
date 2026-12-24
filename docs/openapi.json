@@ -15383,6 +15383,9 @@
                       "errors": "example",
                       "existing": "example",
                       "format": "example",
+                      "priorities": {
+                        "key": 1
+                      },
                       "sections": "example",
                       "targetProject": "example",
                       "timeZone": "Europe/Rome",
@@ -15493,6 +15496,12 @@
                             },
                             "format": {
                               "type": "string"
+                            },
+                            "priorities": {
+                              "additionalProperties": {
+                                "type": "number"
+                              },
+                              "type": "object"
                             },
                             "sections": {
                               "type": "string"
@@ -15711,6 +15720,9 @@
                         "errors": "example",
                         "existing": "example",
                         "format": "example",
+                        "priorities": {
+                          "key": 1
+                        },
                         "sections": "example",
                         "targetProject": "example",
                         "timeZone": "Europe/Rome",
@@ -15823,6 +15835,12 @@
                               },
                               "format": {
                                 "type": "string"
+                              },
+                              "priorities": {
+                                "additionalProperties": {
+                                  "type": "number"
+                                },
+                                "type": "object"
                               },
                               "sections": {
                                 "type": "string"
@@ -16049,6 +16067,9 @@
                       "errors": "example",
                       "existing": "example",
                       "format": "example",
+                      "priorities": {
+                        "key": 1
+                      },
                       "sections": "example",
                       "targetProject": "example",
                       "timeZone": "Europe/Rome",
@@ -16159,6 +16180,12 @@
                             },
                             "format": {
                               "type": "string"
+                            },
+                            "priorities": {
+                              "additionalProperties": {
+                                "type": "number"
+                              },
+                              "type": "object"
                             },
                             "sections": {
                               "type": "string"
@@ -16469,6 +16496,9 @@
                       "errors": "example",
                       "existing": "example",
                       "format": "example",
+                      "priorities": {
+                        "key": 1
+                      },
                       "sections": "example",
                       "targetProject": "example",
                       "timeZone": "Europe/Rome",
@@ -16579,6 +16609,12 @@
                             },
                             "format": {
                               "type": "string"
+                            },
+                            "priorities": {
+                              "additionalProperties": {
+                                "type": "number"
+                              },
+                              "type": "object"
                             },
                             "sections": {
                               "type": "string"
@@ -16802,11 +16838,20 @@
                     "errors": "example",
                     "existing": "example",
                     "format": "example",
+                    "priorities": {
+                      "key": 1
+                    },
                     "sections": "example",
                     "targetProject": "example",
                     "timeZone": "Europe/Rome",
                     "workspace": "example"
                   },
+                  "priorities": [
+                    {
+                      "level": "example",
+                      "priority": 1
+                    }
+                  ],
                   "rows": [
                     {
                       "file": "example",
@@ -16941,6 +16986,12 @@
                         "format": {
                           "type": "string"
                         },
+                        "priorities": {
+                          "additionalProperties": {
+                            "type": "number"
+                          },
+                          "type": "object"
+                        },
                         "sections": {
                           "type": "string"
                         },
@@ -16955,6 +17006,27 @@
                         }
                       },
                       "type": "object"
+                    },
+                    "priorities": {
+                      "items": {
+                        "properties": {
+                          "level": {
+                            "type": "string"
+                          },
+                          "priority": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "level",
+                          "priority"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
                     },
                     "rows": {
                       "items": {

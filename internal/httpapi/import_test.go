@@ -587,3 +587,39 @@ func TestImportLinearOverHTTP(t *testing.T) {
 		t.Fatalf("issues assigned to the importer: %d, want 3", assigned)
 	}
 }
+
+// import-priority-mapping: the preview names the file's priority levels, and a
+// choice in the options applies to the preview and the import alike.
+func TestImportPriorities(t *testing.T) {
+	e := newEnvConfig(t, config.Config{})
+	data := []byte("title,priority\nFix the roof,Blocker\nBuy paint,low\nCall Ada,\n")
+	resp, _ := e.upload("/api/v1/import/preview", "tasks.csv", data, map[string]any{"priorities": map[string]int{"Blocker": 1}})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("no session: %d", resp.StatusCode)
+	}
+	e.register("o@example.com")
+	resp, out := e.upload("/api/v1/import/preview", "tasks.csv", data, nil)
+	e.mustStatus(resp, 200, out)
+	want := []any{map[string]any{"level": "low", "priority": 3.0}, map[string]any{"level": "Blocker", "priority": nil}}
+	if !reflect.DeepEqual(out["priorities"], want) || out["totals"].(map[string]any)["error"] != 1.0 {
+		t.Fatalf("preview: %v, totals %v", out["priorities"], out["totals"])
+	}
+	resp, out = e.upload("/api/v1/import/preview", "tasks.csv", data, map[string]any{"priorities": map[string]int{"Nope": 1}})
+	if resp.StatusCode != 400 || !strings.Contains(fmt.Sprint(out), "Nope") {
+		t.Fatalf("unknown level: %d %v", resp.StatusCode, out)
+	}
+	job := e.importAndWait("tasks.csv", data, map[string]any{"priorities": map[string]int{"Blocker": 1, "Low": 2}})
+	if job["status"] != "done" {
+		t.Fatalf("job: %v", job)
+	}
+	resp, out = e.do("GET", "/api/v1/tasks", nil)
+	e.mustStatus(resp, 200, out)
+	got := map[string]any{}
+	for _, v := range out["tasks"].([]any) {
+		task := v.(map[string]any)
+		got[task["title"].(string)] = task["priority"]
+	}
+	if got["Fix the roof"] != 1.0 || got["Buy paint"] != 2.0 || got["Call Ada"] != 4.0 {
+		t.Fatalf("imported priorities: %v", got)
+	}
+}

@@ -107,11 +107,12 @@ const (
 
 // Inbound is what a client's VTODO says about the mapped fields.
 type Inbound struct {
-	UID         string
-	Title       string
-	Description string
-	Priority    int // app priority 1..4
-	Due         *Due
+	UID          string
+	Title        string
+	Description  string
+	Priority     int // app priority 1..4
+	ICalPriority int // PRIORITY as written, 0 when absent
+	Due          *Due
 	// Deadline is the date of DUE when the client sent a DTSTART that differs
 	// from it (design D6); then Due is the DTSTART. With ShapeStartDuration Due
 	// is the DTSTART. Shape tells the caller which row of the inbound date

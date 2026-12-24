@@ -21,7 +21,7 @@ Vikunja can export all your data as one ZIP. OpenTodo reads that ZIP as it is: y
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the ZIP. The preview shows **Vikunja (export ZIP)**.
-3. Check the warnings and select **Import**.
+3. Check the priorities, where you can choose what each one becomes, and the warnings, then select **Import**.
 
 ## What carries over
 

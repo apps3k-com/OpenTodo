@@ -216,6 +216,16 @@ func todoistProject(opts Options, out *Parsed) (projectID, projectSource string)
 	return projectID, projectSource
 }
 
+// todoistLevel sets a priority by the level Todoist shows, p1 to p4; p4 is every
+// task's level there, so it is no level to map.
+func (r *Row) todoistLevel(n int) {
+	if n == 4 {
+		r.Priority = 4
+		return
+	}
+	r.level(fmt.Sprintf("p%d", n), n)
+}
+
 // todoistTaskFields reads a task row's priority, due date or rule, deadline,
 // duration and reminder; loc is the import's zone, which the row's TIMEZONE
 // overrides for its reminder.
@@ -227,7 +237,7 @@ func todoistTaskFields(row *Row, get func(string) string, ref time.Time, loc *ti
 		} else {
 			// The CSV uses the numbers the app shows (1 is the red flag), unlike
 			// Todoist's API, where 4 is the highest (json-items reverses it).
-			row.Priority = n
+			row.todoistLevel(n)
 		}
 	}
 	if text := get("DATE"); text != "" {

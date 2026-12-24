@@ -45,6 +45,9 @@ func (appleRemindersProfile) Detect(data []byte) bool {
 	return true
 }
 
+// appleLevels are Reminders' names of the levels that are a priority.
+var appleLevels = map[int]string{1: "High", 2: "Medium", 3: "Low"}
+
 // applePriority maps Apple's 0 (none), 1–4 (high), 5 (medium), 6–9 (low).
 func applePriority(s string) (int, bool) {
 	// Shortcuts shows the priority as a word; EventKit stores the number.
@@ -137,10 +140,12 @@ func (appleRemindersProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 			} else if p := o.str("parent"); p != "" {
 				row.ParentSourceID = "apple-reminders:" + p
 			}
-			if p, ok := applePriority(o.str("priority")); ok {
-				row.Priority = p
+			if p, ok := applePriority(o.str("priority")); !ok {
+				row.unknownLevel(o.str("priority"), "priority %q not recognised; imported as p4", o.str("priority"))
+			} else if name := appleLevels[p]; name != "" {
+				row.level(name, p)
 			} else {
-				row.warn("priority %q not recognised; imported as p4", o.str("priority"))
+				row.Priority = p
 			}
 			labels := o.names("tags")
 			if o.boolean("flagged") {

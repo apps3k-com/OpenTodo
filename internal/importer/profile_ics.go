@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -267,6 +268,9 @@ func icsRow(t *icsTask, n int, timezones, project string, loc *time.Location) Ro
 	row.Origin = importedOrigin(icsFormat, row.SourceID)
 	row.Description = in.Description
 	row.Priority = in.Priority
+	if in.ICalPriority > 0 && in.ICalPriority <= 9 {
+		row.level(strconv.Itoa(in.ICalPriority), in.Priority)
+	}
 	row.Labels = dedupeNames(in.Categories)
 	row.Completed = in.Completed
 	if in.CompletedAt != nil {

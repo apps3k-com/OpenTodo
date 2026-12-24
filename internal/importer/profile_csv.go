@@ -163,11 +163,8 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 	if row.Title == "" {
 		row.fail("title is required")
 	}
-	if p, err := parsePriority(get("priority")); err != nil {
-		row.fail("%v", err)
-	} else {
-		row.Priority = p
-	}
+	p, err := parsePriority(get("priority"))
+	row.ownLevel(get("priority"), p, err)
 	due, err := parseDue(get("due_date"), loc)
 	if err != nil {
 		row.fail("%v", err)

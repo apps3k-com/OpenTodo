@@ -118,11 +118,13 @@ type Row struct {
 	// (task-dependencies D10); resolved in a final pass once every task has an id.
 	BlockedBySourceIDs []string
 	Priority           int // 0 means "not given" (imported as 4)
-	Due                *Due
-	Labels             []string // label names
-	Completed          bool
-	CompletedAt        int64 // 0 with Completed set means "now"
-	CreatedAt          int64
+	// source is the file's own priority level (priorities.go).
+	source      sourcePriority
+	Due         *Due
+	Labels      []string // label names
+	Completed   bool
+	CompletedAt int64 // 0 with Completed set means "now"
+	CreatedAt   int64
 	// Recurrence is a canonical rule (internal/recurrence) or "".
 	Recurrence string
 	// Reminders of the task, created with it.
@@ -294,6 +296,8 @@ type Parsed struct {
 	// column it could use (migration-everywhere D3).
 	Roles     map[string]*string
 	Available []string
+	// Priorities are the priority levels the file uses (import-priority-mapping).
+	Priorities []PriorityLevel
 	// Workspaces are an own export's workspaces (OpenSpec change workspaces),
 	// mapped onto the importing account's by Service.mapWorkspaces.
 	Workspaces []ExportedWorkspace
@@ -396,6 +400,17 @@ func Detect(data []byte, override string) (Profile, error) {
 
 // Parse detects and reads a file; a ZIP is read as a container of files.
 func Parse(data []byte, opts Options) (*Parsed, error) {
+	parsed, err := parseFile(data, opts)
+	if err != nil {
+		return nil, err
+	}
+	if err := parsed.mapPriorities(opts.Priorities); err != nil {
+		return nil, err
+	}
+	return parsed, nil
+}
+
+func parseFile(data []byte, opts Options) (*Parsed, error) {
 	if opts.exportedAt.IsZero() {
 		opts.exportedAt = time.Now()
 	}
@@ -474,6 +489,9 @@ type Options struct {
 	// project, notes) to a column name, or to null for "not imported"; a role
 	// left out keeps the preview's guess (migration-everywhere D3).
 	Columns map[string]*string `json:"columns,omitempty"`
+	// Priorities maps priority levels of the file, as the preview names them, to
+	// 1-4; a level left out keeps the preview's proposal (import-priority-mapping).
+	Priorities map[string]int `json:"priorities,omitempty"`
 	// Content is "device" when the file comes without its content values, which
 	// the importing device writes itself once the job is done (OpenSpec change
 	// encrypted-reimport, design D2); empty: the server imports the content.
@@ -561,7 +579,7 @@ func (o *Options) Normalize() error {
 			return &OptionError{fmt.Sprintf("columns: unknown role %q (roles: %s)", role, strings.Join(NotionRoles, ", "))}
 		}
 	}
-	return nil
+	return validatePriorities(o.Priorities)
 }
 
 // SetFileName records the uploaded file's name; a profile whose file is one
