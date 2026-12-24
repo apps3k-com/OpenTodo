@@ -131,7 +131,7 @@ func (d *decoder) prop(master *Component, i int) {
 			d.keep(p)
 			return
 		}
-		in.Priority = ICalToAppPriority(n)
+		in.Priority, in.ICalPriority = ICalToAppPriority(n), n
 	case "DUE":
 		due, err := parseDue(p)
 		if err != nil || in.Due != nil {

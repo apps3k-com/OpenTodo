@@ -24,7 +24,7 @@ You can also export your whole workspace from **Settings → Workspace → Gener
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the ZIP. The preview shows **Notion (Markdown and CSV export)**.
 3. Under **Which column holds what**, check the column chosen for the done or status, due date, labels, priority, project and notes. Change any of them, or choose **Not imported**; the preview updates right away.
-4. Check the warnings and select **Import**.
+4. Check the priorities, where you can choose what each one becomes, and the warnings, then select **Import**.
 
 A single CSV file from Notion is not recognised on its own, because it looks like any spreadsheet. Choose **Notion (Markdown and CSV export)** as the format to import it the same way, without the pages.
 

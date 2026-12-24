@@ -295,11 +295,13 @@ func msTodoTask(row *Row, o obj, loc *time.Location) {
 	}
 	switch strings.ToLower(o.str("importance")) {
 	case "high":
-		row.Priority = 1
-	case "normal", "low", "":
+		row.level("High", 1)
+	case "low":
+		row.level("Low", 4)
+	case "normal", "":
 		row.Priority = 4
 	default:
-		row.warn("importance %q not recognised; imported as p4", o.str("importance"))
+		row.unknownLevel(o.str("importance"), "importance %q not recognised; imported as p4", o.str("importance"))
 	}
 	// To Do shows two states; Outlook's other task statuses (inProgress,
 	// waitingOnOthers, deferred) are open tasks too.

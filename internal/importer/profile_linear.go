@@ -35,7 +35,8 @@ func (linearProfile) Detect(data []byte) bool {
 	return true
 }
 
-var linearPriority = map[string]int{"urgent": 1, "high": 2, "medium": 3, "low": 4, "no priority": 4, "": 0}
+// linearPriority is Linear's scale; 0 is no priority.
+var linearPriority = map[string]int{"urgent": 1, "high": 2, "medium": 3, "low": 4, "no priority": 0, "": 0}
 
 // linearDropped are columns that carry data the importer cannot hold.
 var linearDropped = []struct{ col, what string }{
@@ -96,10 +97,10 @@ func (linearProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		if d := get("Description"); d != "" {
 			row.Description = strings.TrimSpace(ident + "\n\n" + d)
 		}
-		if p, ok := linearPriority[strings.ToLower(get("Priority"))]; ok {
-			row.Priority = p
-		} else {
-			row.warn("priority %q not recognised; imported as p4", get("Priority"))
+		if p, ok := linearPriority[strings.ToLower(get("Priority"))]; !ok {
+			row.unknownLevel(get("Priority"), "priority %q not recognised; imported as p4", get("Priority"))
+		} else if p > 0 {
+			row.level(get("Priority"), p)
 		}
 		row.Labels = splitList(get("Labels"))
 		if d := get("Due Date"); d != "" {

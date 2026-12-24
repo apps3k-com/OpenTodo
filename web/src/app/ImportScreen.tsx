@@ -7,13 +7,14 @@ import { api, FileReadError, isNetworkError } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
 import { useProjectsOfEveryWorkspace, useWorkspaceState } from '../lib/localData'
+import { priorityName } from '../lib/priority'
 import { visibleProjects } from '../lib/projects'
 import { projectsIn } from '../lib/workspaces'
 import { applyImportViewHints } from '../lib/sections'
 import { useOnline } from '../lib/online'
 import { syncNow, useSyncStatus } from '../lib/sync'
 import {
-  IMPORT_FORMATS, NOTION_ROLES, type ImportFormat, type ImportJob, type ImportOptions, type ImportPreview, type ImportRow, type NotionRole, type Project, type Workspace,
+  IMPORT_FORMATS, NOTION_ROLES, type ImportFormat, type ImportJob, type ImportOptions, type ImportPreview, type ImportRow, type NotionRole, type Priority, type Project, type Workspace,
 } from '../lib/types'
 import { navigate } from './router'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
@@ -108,7 +109,7 @@ function cacheJobs(jobs: ImportJob[]) {
   writeJSON(JOBS_CACHE_KEY, jobs) // storage may be unavailable (private mode); the list is only a convenience
 }
 
-export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'content' | 'clientToken'>> = {
+export const DEFAULT_OPTIONS: Required<Omit<ImportOptions, 'format' | 'targetProject' | 'workspace' | 'columns' | 'priorities' | 'content' | 'clientToken'>> = {
   timeZone: 'UTC', sections: 'section', duplicates: 'skip', errors: 'skip_rows', existing: 'skip',
 }
 
@@ -164,6 +165,10 @@ export interface ImportViewProps {
   encrypted: boolean
   /** A Notion export's column for a role changed: null for "not imported" (re-runs the preview). */
   onColumn: (role: NotionRole, column: string | null) => void
+  /** The priority of one of the file's levels changed (re-runs the preview). */
+  onPriority: (level: string, priority: Priority) => void
+  /** The preview is following a priority choice: the priorities stay open for the next one. */
+  remapping?: boolean
   onStart: () => void
   onUndo: (job: ImportJob) => void
   /** The content this device writes for an encrypted account's import (encrypted-reimport D7), or null. */
@@ -218,6 +223,29 @@ export function ImportView(p: ImportViewProps) {
   const disabled = p.offline || p.busy
   const isOwn = (p.format || p.preview?.format) === 'opentodo'
   const actionable = p.preview ? p.preview.totals.create + p.preview.totals.update : 0
+  // What runs and what came of it, beside the button that started it.
+  const status = p.busy && <span className="text-meta text-faint">{t('Working…')}</span>
+  const outcome = (
+    <>
+      {p.error && <ErrorText size="body">{p.error}</ErrorText>}
+      {p.job && (
+        <section aria-live="polite" className="rounded-control border border-default p-3 text-body">
+          <p className="font-medium">
+            {p.job.status === 'running' ? t('Importing…') : p.job.status === 'done' ? t('Import finished') : p.job.status === 'failed' ? t('Import failed') : t('Import undone')}
+          </p>
+          <p className="text-muted">{jobSummary(p.job)}</p>
+          {p.job.status === 'running' && p.job.totals.entities > 0 && (
+            <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
+          )}
+          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
+          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
+        </section>
+      )}
+      {!p.job && p.content && contentLine(p.content) && (
+        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
+      )}
+    </>
+  )
   const into = p.preview ? workspaceLine(p.preview, p.workspaces, p.workspace) : ''
   return (
     <PageBody width="list" className="space-y-6">
@@ -307,30 +335,10 @@ export function ImportView(p: ImportViewProps) {
           <Button disabled={disabled || !p.fileName} onClick={p.onPreview}>
             {p.preview ? t('Refresh preview') : t('Preview')}
           </Button>
-          <Button variant="primary" disabled={disabled || !p.preview || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart}>
-            {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
-          </Button>
-          {p.busy && <span className="text-meta text-faint">{t('Working…')}</span>}
+          {!p.preview && status}
         </div>
-        {p.error && <ErrorText size="body">{p.error}</ErrorText>}
       </section>
-
-      {p.job && (
-        <section aria-live="polite" className="rounded-control border border-default p-3 text-body">
-          <p className="font-medium">
-            {p.job.status === 'running' ? t('Importing…') : p.job.status === 'done' ? t('Import finished') : p.job.status === 'failed' ? t('Import failed') : t('Import undone')}
-          </p>
-          <p className="text-muted">{jobSummary(p.job)}</p>
-          {p.job.status === 'running' && p.job.totals.entities > 0 && (
-            <progress className="mt-2 w-full" max={p.job.totals.entities} value={p.job.totals.written} />
-          )}
-          {p.job.message && <p className="mt-1 text-danger">{p.job.message}</p>}
-          {p.content && contentLine(p.content) && <p className="mt-1 text-muted" data-import-content>{contentLine(p.content)}</p>}
-        </section>
-      )}
-      {!p.job && p.content && contentLine(p.content) && (
-        <p role="status" className="text-body text-muted" data-import-content>{contentLine(p.content)}</p>
-      )}
+      {!p.preview && outcome}
 
       {p.preview && (
         <section className="space-y-2">
@@ -369,12 +377,34 @@ export function ImportView(p: ImportViewProps) {
               ))}
             </fieldset>
           )}
+          {!!p.preview.priorities?.length && (
+            <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-import-priorities>
+              <legend className="mb-1 text-body text-muted">{t('Priorities')}</legend>
+              {p.preview.priorities.map(({ level, priority }) => (
+                <label key={level} className="flex min-w-0 flex-col justify-end text-body">
+                  <span className="mb-1 break-words text-muted">{level}</span>
+                  {/* Enabled while the preview follows, so the keyboard keeps its place. */}
+                  <select className="ui-input" value={priority ?? ''} disabled={disabled && !p.remapping} onChange={(e) => p.onPriority(level, Number(e.target.value) as Priority)}>
+                    {priority === null && <option value="" disabled>{t('Choose…')}</option>}
+                    {([1, 2, 3, 4] as const).map((n) => <option key={n} value={n}>{priorityName(n)}</option>)}
+                  </select>
+                </label>
+              ))}
+            </fieldset>
+          )}
           {p.preview.columns && !p.preview.columns.roles && (
             <p className="text-meta text-muted">
               {t('Columns used:')}{' '}{p.preview.columns.recognised.join(', ') || t('none')}
               {p.preview.columns.ignored.length > 0 && <>{' '}{t('· ignored: {columns}', { columns: p.preview.columns.ignored.join(', ') })}</>}
             </p>
           )}
+          <div className="flex flex-wrap items-center gap-2 py-2">
+            <Button variant="primary" disabled={disabled || actionable === 0 || p.job?.status === 'running'} onClick={p.onStart} data-import-start>
+              {t('Import {actionable, plural, one {# item} other {# items}}', { actionable })}
+            </Button>
+            {status}
+          </div>
+          {outcome}
           <div className="max-h-[50dvh] overflow-auto rounded-control border border-default" data-scroll-x>
             <table className="w-full text-start text-body">
               <thead className="sticky top-0 bg-canvas text-meta text-muted">
@@ -493,6 +523,30 @@ function useImportContent(offline: boolean, setError: (e: string | null) => void
   return { content, setContent, runContent }
 }
 
+/** What the user changed in the preview's proposals for the chosen file. */
+type FileMapping = Pick<ImportOptions, 'columns' | 'priorities'>
+
+/** Previews the latest priority choices: one made while a preview runs gets the next one. */
+function useFollowingPreview(preview: (map: FileMapping) => Promise<void>) {
+  const chosen = useRef<FileMapping>({})
+  const following = useRef(false)
+  const [remapping, setRemapping] = useState(false)
+  async function follow(next: FileMapping) {
+    chosen.current = next
+    if (following.current) return
+    following.current = true
+    setRemapping(true)
+    let sent: FileMapping
+    do {
+      sent = chosen.current
+      await preview(sent)
+    } while (chosen.current !== sent)
+    following.current = false
+    setRemapping(false)
+  }
+  return { remapping, follow }
+}
+
 /** Settings → Import: owns the state, talks to the server and polls the running job. */
 export function ImportScreen() {
   const online = useOnline()
@@ -515,8 +569,8 @@ export function ImportScreen() {
   }, [every, wsState, workspace])
   const [options, setOptions] = useState<ImportViewProps['options']>({ ...DEFAULT_OPTIONS, timeZone: browserTimeZone(), targetProject: '' })
   const [preview, setPreview] = useState<ImportPreview | null>(null)
-  // A Notion export's column choices; reset with the file.
-  const [columns, setColumns] = useState<NonNullable<ImportOptions['columns']>>({})
+  // A Notion export's column choices and the file's priority choices; reset with the file.
+  const [mapping, setMapping] = useState<FileMapping>({})
   const { busy, error, setError, run } = useAction({ describe })
   const [job, setJob] = useState<ImportJob | null>(null)
   const [jobs, setJobs] = useState<ImportJob[] | null>(() => readCachedJobs())
@@ -560,28 +614,29 @@ export function ImportScreen() {
     return { ...res, rows: res.rows.map((r) => (r.title || !r.sourceId || !titles[r.sourceId] ? r : { ...r, title: titles[r.sourceId] })) }
   }
 
-  function requestOptions(ws: string = workspace, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format): ImportOptions {
+  function requestOptions(ws: string = workspace, map: FileMapping = mapping, fmt: ImportFormat | '' = format): ImportOptions {
     const out: ImportOptions = {
       timeZone: options.timeZone, sections: options.sections, duplicates: options.duplicates, errors: options.errors, existing: options.existing,
     }
     if (fmt) out.format = fmt
     if (options.targetProject && projects.some((p) => p.id === options.targetProject)) out.targetProject = options.targetProject
     if (ws && wsState.list.length > 1) out.workspace = ws
-    if (Object.keys(cols).length > 0) out.columns = cols
+    if (Object.keys(map.columns ?? {}).length > 0) out.columns = map.columns
+    if (Object.keys(map.priorities ?? {}).length > 0) out.priorities = map.priorities
     return out
   }
 
   // The preview itself, for runPreview and for an action that already runs (the Todoist fetch).
-  async function previewOf(f: File, cols: NonNullable<ImportOptions['columns']>, fmt: ImportFormat | '') {
+  async function previewOf(f: File, map: FileMapping, fmt: ImportFormat | '') {
     // A new file's format is not known yet: the user's choice, else the
     // current workspace unless the format was set to an own export.
     const ws = workspaceChoice ?? (fmt === 'opentodo' ? '' : wsState.current)
     try {
-      let prep = await upload(f, requestOptions(ws, cols, fmt))
+      let prep = await upload(f, requestOptions(ws, map, fmt))
       let res = await api.previewImport(prep.file, f.name, prep.options)
       if (res.format === 'opentodo' && workspaceChoice === null && ws) {
         // An own export detected on the way: its default is "As in the export".
-        prep = await upload(f, requestOptions('', cols, fmt))
+        prep = await upload(f, requestOptions('', map, fmt))
         res = await api.previewImport(prep.file, f.name, prep.options)
       }
       setDetected(res.format)
@@ -591,9 +646,11 @@ export function ImportScreen() {
       throw err
     }
   }
-  async function runPreview(f: File | null = file, cols: NonNullable<ImportOptions['columns']> = columns, fmt: ImportFormat | '' = format) {
-    if (f) await run(() => previewOf(f, cols, fmt))
+  async function runPreview(f: File | null = file, map: FileMapping = mapping, fmt: ImportFormat | '' = format) {
+    if (f) await run(() => previewOf(f, map, fmt))
   }
+
+  const { remapping, follow } = useFollowingPreview((map) => runPreview(file, map))
 
   function poll(id: string) {
     pollRef.current = setTimeout(async () => {
@@ -665,7 +722,8 @@ export function ImportScreen() {
       workspace={workspace}
       onWorkspace={(id) => { setWorkspaceChoice(id); setPreview(null) }}
       zones={zones}
-      preview={preview}
+      preview={preview && { ...preview, priorities: preview.priorities?.map((l) => ({ ...l, priority: mapping.priorities?.[l.level] ?? l.priority })) }}
+      remapping={remapping}
       busy={busy}
       error={error}
       job={job}
@@ -675,7 +733,7 @@ export function ImportScreen() {
         const f = new File([JSON.stringify(data)], 'todoist.json', { type: 'application/json' })
         setFile(f)
         setFormat('json-items')
-        setColumns({})
+        setMapping({})
         setDetected(null)
         setPreview(null)
         setJob(null)
@@ -683,7 +741,7 @@ export function ImportScreen() {
       })}
       onPickFile={(f) => {
         setFile(f)
-        setColumns({})
+        setMapping({})
         setDetected(null)
         setPreview(null)
         setJob(null)
@@ -695,20 +753,30 @@ export function ImportScreen() {
         setSwitchFrom(app?.guide ?? null)
         setFormat(app?.format ?? '')
         setPreview(null)
-        if (file) void runPreview(file, columns, app?.format ?? '')
+        const next = { columns: mapping.columns }
+        setMapping(next)
+        if (file) void runPreview(file, next, app?.format ?? '')
       }}
       onFormat={(f) => {
         setFormat(f)
         setPreview(null)
         if (f !== switchFormat(switchFrom)) setSwitchFrom(null)
-        if (file && f) void runPreview(file, columns, f)
+        const next = { columns: mapping.columns }
+        setMapping(next)
+        if (file && f) void runPreview(file, next, f)
       }}
       onOption={(key, value) => { setOptions((cur) => ({ ...cur, [key]: value })); setPreview(null) }}
       onPreview={() => void runPreview()}
       onColumn={(role, column) => {
-        const next = { ...columns, [role]: column }
-        setColumns(next)
+        // Another priority column has other levels.
+        const next = { columns: { ...mapping.columns, [role]: column }, priorities: role === 'priority' ? undefined : mapping.priorities }
+        setMapping(next)
         void runPreview(file, next)
+      }}
+      onPriority={(level, priority) => {
+        const next = { ...mapping, priorities: { ...mapping.priorities, [level]: priority } }
+        setMapping(next)
+        void follow(next)
       }}
       onStart={() => void start()}
       onUndo={setUndoing}

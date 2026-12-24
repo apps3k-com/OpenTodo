@@ -613,8 +613,15 @@ Checked in this order:
 | `existing` | `skip`, `overwrite` (own export only) | `skip` |
 | `workspace` | id of one of your workspaces | the default workspace; for an own export, the export's own workspaces |
 | `columns` | for `notion-csv`: `{role: column or null}`, roles `status`, `due`, `labels`, `priority`, `project`, `notes` | the preview's guesses |
+| `priorities` | `{level: 1–4}`, the levels as the preview's `priorities` names them | the preview's proposal, see below |
 
 With `skip_rows`, bad rows are reported and everything else is imported; a bad row never leaves a partial task. With `abort`, any row in error fails the job before anything is written and names the first bad row.
+
+### Priorities
+
+Every app has its own priority scale. The preview lists the levels your file uses, by the name the app shows, and what each becomes; change one under **Priorities** and the preview follows. The sections above give the proposal per app. Linear and Vikunja have one level more than OpenTodo, so their Low starts out as no priority. An iCalendar file has the numbers 1 to 9.
+
+A level OpenTodo does not know, such as an Asana value "Blocker", is listed with **Choose…**. Until you choose, its tasks are imported without a priority and with a warning; in a CSV or a generic JSON file the row is an error. The level that means no priority in the other app, such as Todoist's p4, is not listed, and at most 20 levels are. Things, Google Tasks and Super Productivity have no priority levels, and a Trello priority is a [custom field](#custom-fields).
 
 ### Workspace
 

@@ -439,9 +439,9 @@ func (nr *notionReader) roles2row(row *Row, get func(string) string) {
 	}
 	if v := val(RolePriority); v != "" {
 		if p := notionPriority(v); p > 0 {
-			row.Priority = p
+			row.level(v, p)
 		} else {
-			row.warn("priority %q not understood; imported without it", v)
+			row.unknownLevel(v, "priority %q not understood; imported without it", v)
 		}
 	}
 	if v := val(RoleProject); v != "" {

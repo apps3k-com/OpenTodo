@@ -155,13 +155,16 @@ type Columns struct {
 
 // Plan is a dry run: what each row would do and the entity changes to write.
 type Plan struct {
-	Format    string      `json:"format"`
-	Version   int         `json:"version,omitempty"`
-	Columns   *Columns    `json:"columns,omitempty"`
-	Options   Options     `json:"options"`
-	Totals    Totals      `json:"totals"`
-	Rows      []RowResult `json:"rows"`
-	Truncated bool        `json:"truncated"`
+	Format  string   `json:"format"`
+	Version int      `json:"version,omitempty"`
+	Columns *Columns `json:"columns,omitempty"`
+	// Priorities are the priority levels the file uses and what each becomes
+	// (import-priority-mapping); absent when it uses none.
+	Priorities []PriorityLevel `json:"priorities,omitempty"`
+	Options    Options         `json:"options"`
+	Totals     Totals          `json:"totals"`
+	Rows       []RowResult     `json:"rows"`
+	Truncated  bool            `json:"truncated"`
 	// Notes are file-level remarks, such as records that are not imported.
 	Notes []string `json:"notes"`
 	// ViewHints are projects this import creates that were boards in the source
@@ -353,7 +356,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		}
 	}
 
-	p := &Plan{Format: parsed.Format, Version: parsed.Version, Options: opts, Notes: nonNil(parsed.Notes), Template: parsed.Template}
+	p := &Plan{Format: parsed.Format, Version: parsed.Version, Priorities: parsed.Priorities, Options: opts, Notes: nonNil(parsed.Notes), Template: parsed.Template}
 	if parsed.Format == "csv" {
 		p.Columns = &Columns{Recognised: nonNil(parsed.Recognised), Ignored: nonNil(parsed.Ignored)}
 	}

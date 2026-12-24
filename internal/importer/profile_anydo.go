@@ -116,11 +116,11 @@ func (anydoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 		}
 		switch strings.ToLower(o.str("priority")) {
 		case "high":
-			row.Priority = 1
+			row.level("High", 1)
 		case "normal", "":
 			row.Priority = 4
 		default:
-			row.warn("priority %q not recognised; imported as p4", o.str("priority"))
+			row.unknownLevel(o.str("priority"), "priority %q not recognised; imported as p4", o.str("priority"))
 		}
 		if status == "CHECKED" || status == "DONE" {
 			row.Completed = true

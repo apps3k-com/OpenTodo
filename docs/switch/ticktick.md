@@ -19,7 +19,7 @@ TickTick creates a backup as one CSV file from its settings (look for **Backup**
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the CSV file. The preview shows **TickTick backup (CSV)**.
-3. Check the warnings and select **Import**.
+3. Check the priorities, where you can choose what each one becomes, and the warnings, then select **Import**.
 
 <picture><source srcset="../images/import-ticktick-dark.webp" media="(prefers-color-scheme: dark)"><img src="../images/import-ticktick-light.webp" alt="The import preview of a TickTick backup: the detected format, how many projects, sections and tasks will be created, and the first tasks with their list and dates."></picture>
 

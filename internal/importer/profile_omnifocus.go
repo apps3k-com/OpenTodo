@@ -207,7 +207,7 @@ func (of *ofReader) row(rc ofRecord) {
 		}
 	}
 	if truthy(rc.get("Flagged")) {
-		row.Priority = 1
+		row.level("Flagged", 1)
 	}
 	if status == "dropped" {
 		row.Completed = true

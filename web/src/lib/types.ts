@@ -2363,6 +2363,8 @@ export interface ImportOptions {
    * or null for "not imported"; a role left out keeps the preview's guess.
    */
   columns?: Partial<Record<NotionRole, string | null>>
+  /** Priority levels of the file, as the preview names them, to 1-4; one left out keeps the preview's proposal (import-priority-mapping). */
+  priorities?: Record<string, Priority>
   /**
    * 'device': the file comes without its content, which this device writes
    * itself once the job is done (encrypted-reimport D2). Omitted: the server imports it.
@@ -2433,6 +2435,8 @@ export interface ImportPreview {
   version?: number
   /** CSV columns used and ignored; for a Notion export also the column of each role and every column it can use. */
   columns?: { recognised: string[]; ignored: string[]; roles?: Partial<Record<NotionRole, string | null>>; available?: string[] }
+  /** The priority levels the file uses and what each becomes, null while not recognised (import-priority-mapping). */
+  priorities?: { level: string; priority: Priority | null }[]
   /** The format the file looks like when another one was chosen (migration-everywhere). */
   detected?: ImportFormat
   options: ImportOptions

@@ -195,9 +195,9 @@ func (f asanaFile) row(line int, get func(string) string) Row {
 	}
 	if p := get("Priority"); p != "" {
 		if v, ok := asanaPriority[strings.ToLower(p)]; ok {
-			row.Priority = v
+			row.level(p, v)
 		} else {
-			row.warn("priority %q not recognised; imported as p4", p)
+			row.unknownLevel(p, "priority %q not recognised; imported as p4", p)
 		}
 	}
 	assignee, email := strings.ToLower(get("Assignee")), strings.ToLower(get("Assignee Email"))
