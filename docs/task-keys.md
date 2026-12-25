@@ -25,7 +25,7 @@ The key stands under a task's title and beside its facts, where a click copies i
 If the tasks had numbers in another tool before:
 
 - **Go on counting.** Type a **Start number** beside the key: with 1235, the next task is `OT-1235`. It must be above every number the project gave.
-- **Keep the old keys.** A script can send `key` to [`POST /api/v1/tasks`](api.md#task-keys).
+- **Keep the old keys.** [Import](import.md#task-keys) a file that names each task's key into the project that has this key. `OT-7` stays `OT-7`, and new tasks go on after the highest. A script can send `key` to [`POST /api/v1/tasks`](api.md#task-keys).
 
 ## What a key promises
 

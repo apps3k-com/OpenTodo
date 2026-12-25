@@ -66,6 +66,8 @@ type State struct {
 	TaskPages map[string]string
 	// ProjectKeys maps every project key of the server to its project (task-keys).
 	ProjectKeys map[string]string
+	// KeySpace reads what an existing project's numbers leave open (task-keys D11).
+	KeySpace func(project string) opsync.KeySpace
 	// UserID is the importing account (own-export assignees are kept only for it).
 	UserID string
 	// Partition places the account's entities in its workspaces, and Workspace
@@ -196,6 +198,8 @@ type change struct {
 	fields   []field
 	created  bool
 	sourceID string
+	// numbered: the task brings its number (task-keys D11).
+	numbered bool
 	// file holds the bytes of an own-export attachment from a ZIP (attachments D12).
 	file []byte
 }
@@ -256,6 +260,9 @@ type planner struct {
 	sectionByKey map[string]string    // project id NUL lower name → existing live section id
 	implicitSec  map[string]*implicit // sections to create, by the same key
 	secOrder     []*implicit
+
+	// notes are file-level remarks of the plan (task-keys D11).
+	notes []string
 
 	// exportedBy is the own export's author; foreignEntries counts the time
 	// entries of other accounts the plan drops (time-tracking D11).
@@ -379,7 +386,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 	} else {
 		p.changes = pl.planForeign(parsed.Rows)
 		pl.stampWorkspace(p.changes)
-		p.Notes = pl.withCommentsNote(p.Notes)
+		p.Notes = append(pl.withCommentsNote(p.Notes), pl.notes...)
 	}
 	for i := range pl.results {
 		r := &pl.results[i]

@@ -31,6 +31,7 @@ Vikunja can export all your data as one ZIP. OpenTodo reads that ZIP as it is: y
 - Task titles and descriptions (as text with paragraphs, lists and links), done tasks with when they were done, due dates with their time, start dates.
 - Priority: DO NOW and Urgent become priority 1, High priority 2, Medium priority 3, Low and unset priority 4.
 - Labels.
+- Task identifiers (`OT-12`) as [task keys](../task-keys.md), when you give the project the same key [before the import](../import.md#task-keys).
 - Repeats of a whole number of days ("every 7 days"), monthly repeats, and repeats from the done date ("after completion").
 - Reminders at a fixed time, and reminders before or after the due date or the start date.
 - Subtasks, and "blocked by" relations as [dependencies](../notes-and-subtasks.md#wait-for-another-task).

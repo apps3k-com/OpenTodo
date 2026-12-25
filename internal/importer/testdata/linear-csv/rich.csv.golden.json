@@ -1,6 +1,8 @@
 {
   "format": "linear-csv",
-  "notes": [],
+  "notes": [
+    "9 tasks arrive without the key ENG: no project has it. To keep the numbers, give a project this key before the import"
+  ],
   "totals": {
     "rows": 11,
     "create": 11,

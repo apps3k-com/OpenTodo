@@ -179,6 +179,10 @@ func (vr *vikunjaReader) project(p obj) {
 		return num(a["id"]) < num(b["id"])
 	})
 	board := false
+	identifier := p.str("identifier")
+	if len(identifier) > maxKeyText {
+		identifier = "" // no project's key, and not worth repeating on every row
+	}
 	for ti, t := range tasks {
 		o := asObj(t)
 		vr.line++
@@ -189,6 +193,10 @@ func (vr *vikunjaReader) project(p obj) {
 			continue
 		}
 		row := vr.task(o, source)
+		// Vikunja shows a task as the project's identifier and the task's index, "OT-12".
+		if identifier != "" && num(o["index"]) > 0 {
+			row.setKey(identifier + "-" + o.str("index"))
+		}
 		if source == "" {
 			vr.inboxTasks++
 		}

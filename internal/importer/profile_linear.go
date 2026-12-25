@@ -88,6 +88,7 @@ func (linearProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 			// The identifier is the task's origin (task-origin); the export has no URL.
 			row.Origin = &o
 		}
+		row.setKey(ident)
 		row.Title = get("Title")
 		if row.Title == "" {
 			row.fail("title is required")
