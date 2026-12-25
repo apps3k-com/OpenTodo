@@ -64,6 +64,8 @@ type State struct {
 	// TaskPages maps the ids of the account's task pages to their task
 	// (import-own-comments D5).
 	TaskPages map[string]string
+	// ProjectKeys maps every project key of the server to its project (task-keys).
+	ProjectKeys map[string]string
 	// UserID is the importing account (own-export assignees are kept only for it).
 	UserID string
 	// Partition places the account's entities in its workspaces, and Workspace

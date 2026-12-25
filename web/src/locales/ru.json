@@ -8402,5 +8402,6 @@
   "More actions…": "Другие действия…",
   "Copy as text": "Копировать как текст",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {Скопирована # задача} few {Скопированы # задачи} many {Скопировано # задач} other {Скопировано # задачи}}",
-  "Subtotal": "Промежуточный итог"
+  "Subtotal": "Промежуточный итог",
+  "Another project uses this key.": "Этот ключ использует другой проект."
 }

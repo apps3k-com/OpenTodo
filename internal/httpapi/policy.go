@@ -70,7 +70,12 @@ func (rt *routes) handler(pattern string, p routePolicy, h http.Handler) {
 	}
 	authed := rt.s.requireAuth(func(w http.ResponseWriter, r *http.Request) {
 		if rt.s.admits(w, r, p) {
-			h.ServeHTTP(w, withTokenReach(r))
+			r = withTokenReach(r)
+			if err := rt.s.resolveTaskPath(r); err != nil {
+				rt.s.internal(w, err)
+				return
+			}
+			h.ServeHTTP(w, r)
 		}
 	})
 	if p.SignIn {

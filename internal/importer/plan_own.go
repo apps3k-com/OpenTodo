@@ -52,6 +52,9 @@ func (pl *planner) planOwn(rows []Row) []change {
 			if row.Kind == KindComment && (k == "reactions" || k == "my_reactions") {
 				continue // the folded reactions of the export, read by ownComment
 			}
+			if row.Kind == KindTask && (k == "key" || k == "past_keys") {
+				continue // read from numbers and the project's key (task-keys)
+			}
 			if !opsync.KnownField(row.Kind, k) {
 				res.Warnings = append(res.Warnings, fmt.Sprintf("unknown field %q dropped", k))
 				continue
@@ -59,6 +62,8 @@ func (pl *planner) planOwn(rows []Row) []change {
 			fields = append(fields, field{k, row.Entity[k]})
 		}
 		switch row.Kind {
+		case KindProject:
+			fields = pl.ownProject(row.SourceID, fields, res)
 		case KindTask:
 			fields = pl.ownTask(fields, res)
 		case KindReminder:
@@ -185,6 +190,22 @@ func (pl *planner) ownAttachment(row Row, fields []field, res *RowResult) ([]fie
 		out = append(out, f)
 	}
 	return out, true
+}
+
+// ownProject leaves out a key that belongs to another project of this server
+// (task-keys D11).
+func (pl *planner) ownProject(id string, fields []field, res *RowResult) []field {
+	for i, f := range fields {
+		if f.name != "key_prefix" {
+			continue
+		}
+		key := opsync.StringOf(f.value)
+		if owner := pl.st.ProjectKeys[key]; owner != "" && owner != id {
+			res.Warnings = append(res.Warnings, fmt.Sprintf("key %s dropped (another project of this server has it)", key))
+			return append(fields[:i:i], fields[i+1:]...)
+		}
+	}
+	return fields
 }
 
 // ownTask stores the rule in canonical form, the one 1.0 reads when its due

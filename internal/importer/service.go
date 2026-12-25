@@ -241,6 +241,10 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 			return nil, err
 		}
 	}
+	var err error
+	if st.ProjectKeys, err = s.sync.ProjectKeys(ctx); err != nil {
+		return nil, err
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT i.source_id, i.entity_id FROM import_items i JOIN import_jobs j ON j.id = i.job_id
 		WHERE j.user_id = ? AND j.profile = ? AND j.undone_at IS NULL AND i.source_id != '' AND i.action = 'created'
 		ORDER BY j.created_at DESC, j.id`, uid, profile)

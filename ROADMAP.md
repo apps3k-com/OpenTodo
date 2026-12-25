@@ -74,6 +74,7 @@ Specified or named, not started.
 | [`telegram-channel`](openspec/changes/telegram-channel/) | Telegram as a notification channel (postponed by the owner on 2026-11-10) |  |
 | `desktop-shell` | Desktop app for macOS and Windows: the embedded server plus a window, a tray icon and native notifications | |
 | [`device-calendars`](openspec/changes/device-calendars/) | Calendars from the iPhone: the app uploads the calendars you pick (or only when you are busy), so every device shows calendars only the phone can read | |
+| [`task-keys`](openspec/changes/task-keys/) | A short key per project (`OT`) and a fixed number per task (`OT-12`) for commits, links, search, MCP and `ot`, ready for GitHub autolinks | [#2631](https://github.com/OpenTodoApp/OpenTodo/issues/2631) |
 
 ### [0.17 "Calm constraints"](https://github.com/OpenTodoApp/OpenTodo/milestone/1)
 

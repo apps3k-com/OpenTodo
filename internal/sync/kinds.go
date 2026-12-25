@@ -32,6 +32,8 @@ const (
 	kPriority
 	kDue
 	kStringList
+	// kKeyNumber is null or a number a task key can start at (taskkeys.go).
+	kKeyNumber
 	// kPositiveInt is null or a positive integer no larger than MaxPositiveInt.
 	kPositiveInt
 	// kRecurrence is null or a rule accepted by internal/recurrence (at most
@@ -209,6 +211,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kStringList:      checkStringList,
 	kIDList:          checkIDList,
 	kPositiveInt:     orNull(checkPositiveInt),
+	kKeyNumber:       orNull(checkKeyNumber),
 	kRecurrence:      orNull(checkRecurrence),
 	kID:              checkID,
 	kReminderKind:    checkReminderKind,
@@ -582,6 +585,15 @@ func checkPositiveInt(raw json.RawMessage) error {
 	var n int64
 	if err := json.Unmarshal(raw, &n); err != nil || n < 1 || n > MaxPositiveInt {
 		return fmt.Errorf("must be null or an integer from 1 to %d", MaxPositiveInt)
+	}
+	return nil
+}
+
+// checkKeyNumber is checkPositiveInt with the bound of a project's start number.
+func checkKeyNumber(raw json.RawMessage) error {
+	var n int64
+	if err := json.Unmarshal(raw, &n); err != nil || n < 1 || n > MaxKeyStart {
+		return fmt.Errorf("must be null or an integer from 1 to %d", MaxKeyStart)
 	}
 	return nil
 }

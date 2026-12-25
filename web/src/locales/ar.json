@@ -8402,5 +8402,6 @@
   "More actions…": "مزيد من الإجراءات…",
   "Copy as text": "نسخ كنص",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {نُسخت مهمة واحدة} other {نُسخت # مهام}}",
-  "Subtotal": "المجموع الفرعي"
+  "Subtotal": "المجموع الفرعي",
+  "Another project uses this key.": "يستخدم مشروع آخر هذا المفتاح."
 }

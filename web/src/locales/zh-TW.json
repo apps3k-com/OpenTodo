@@ -8402,5 +8402,6 @@
   "More actions…": "更多動作…",
   "Copy as text": "複製為文字",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已複製 # 個工作}}",
-  "Subtotal": "小計"
+  "Subtotal": "小計",
+  "Another project uses this key.": "另一個專案正在使用此鍵。"
 }

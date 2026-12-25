@@ -8402,5 +8402,6 @@
   "More actions…": "更多操作…",
   "Copy as text": "复制为文本",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, other {已复制 # 个任务}}",
-  "Subtotal": "小计"
+  "Subtotal": "小计",
+  "Another project uses this key.": "另一个项目正在使用此键。"
 }

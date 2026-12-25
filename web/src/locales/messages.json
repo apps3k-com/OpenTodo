@@ -2033,6 +2033,9 @@
   "Another label has this name. Merge them from the menu or the banner on the labels page.": [
     "web/src/app/LabelsView.tsx"
   ],
+  "Another project uses this key.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "Another time": [
     "web/src/app/habits/HabitForm.tsx"
   ],
