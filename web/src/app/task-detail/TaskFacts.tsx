@@ -14,7 +14,7 @@ import { AddFactMenu } from './AddFactMenu'
 import { PartEditor, type PropertiesProps } from './Facets'
 import { type Fact, useTaskFacts } from './useTaskFacts'
 import { RotationLine } from './RotationLine'
-import { TaskKeyFact } from './TaskKey'
+import { LegacyIdFact, TaskKeyFact } from './TaskKey'
 
 export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?: string }) {
   const { task, readOnly, userId } = props
@@ -74,7 +74,7 @@ export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?:
       {scheduled.length > 0 && group(t('Schedule'), 'schedule', scheduled.map(row))}
       {(detailed.length > 0 || shownLocation) && group(t('Details'), 'details', <>{detailed.map(withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />))}<LocationPreview shown={shownLocation} /></>)}
       {labelsShown && group(t('Labels'), 'labels', labelRow)}
-      {placed.length > 0 && group(t('Project'), 'where', <>{ofProject.map(row)}<TaskKeyFact task={task} />{placed.slice(ofProject.length).map(row)}</>)}
+      {(placed.length > 0 || task.legacy_id) && group(t('Project'), 'where', <>{ofProject.map(row)}<TaskKeyFact task={task} /><LegacyIdFact task={task} />{placed.slice(ofProject.length).map(row)}</>)}
       {!readOnly && <div className="-ms-1.5"><AddFactMenu groups={offers} onPick={add} attachTo={attachTo} /></div>}
       {editor}
     </section>

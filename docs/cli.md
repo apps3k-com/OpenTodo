@@ -183,7 +183,7 @@ ot show OT-12
 ot done ot-12
 ```
 
-`--json` output carries `key` and `past_keys`.
+`--json` output carries `key` and `past_keys`. A [legacy ID](legacy-ids.md), the task's ID in another tool, names it too when only one task has it (`ot show WEB-4711`); `--json` has it as `legacy_id`.
 
 ### Add and edit
 
@@ -529,7 +529,7 @@ ot import tasks.csv --duplicates import --time-zone Europe/Rome
 ot import opentodo-export.json --existing overwrite       # restore, keeping the export's workspaces
 ```
 
-`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an OpenTodo export, `--duplicates skip|import` to possible duplicates, and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
+`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an OpenTodo export, `--duplicates skip|import` to possible duplicates, `--task-ids keys|legacy` to the file's own task IDs ([Original IDs](import.md#original-ids)), and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
 
 ## MCP bridge and encryption
 

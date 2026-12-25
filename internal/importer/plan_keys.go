@@ -25,16 +25,10 @@ func (r *Row) setKey(s string) {
 	if s = strings.TrimSpace(s); s == "" {
 		return
 	}
-	// A file may repeat one long text on every row: the warning keeps its start.
-	if len(s) > maxKeyText {
-		s = strings.ToValidUTF8(s[:maxKeyText], "") + "…"
+	r.Original = s
+	if prefix, number, ok := taskkey.Parse(s); ok {
+		r.Key = taskkey.Format(prefix, number)
 	}
-	prefix, number, ok := taskkey.Parse(s)
-	if !ok {
-		r.warn("key %q dropped (expected a project's key and a number, such as OT-12)", s)
-		return
-	}
-	r.Key = taskkey.Format(prefix, number)
 }
 
 // keyGroup is the new tasks of a file whose keys share a prefix.
@@ -48,6 +42,10 @@ func (fp *foreignPlan) keys() {
 	var groups []*keyGroup
 	byPrefix := map[string]*keyGroup{}
 	for i, row := range fp.rows {
+		if row.Kind == KindTask && row.Key == "" && row.Original != "" {
+			res := &fp.pl.results[i]
+			res.Warnings = append(res.Warnings, fmt.Sprintf("key %q dropped (expected a project's key and a number, such as OT-12)", clip(row.Original, maxKeyText)))
+		}
 		prefix, number, ok := taskkey.Parse(row.Key)
 		if !ok || fp.taskChanges == nil || fp.taskChanges[i] == nil {
 			continue
@@ -85,7 +83,7 @@ func (fp *foreignPlan) keyProject(prefix string) (project, why string) {
 	pl := fp.pl
 	owner := pl.st.ProjectKeys[prefix]
 	if owner == "" {
-		return "", "no project has it. To keep the numbers, give a project this key before the import"
+		return "", "no project has it. To keep the numbers, give a project this key before the import, or keep the original IDs as legacy IDs"
 	}
 	e := pl.byKind[KindProject][owner]
 	switch {

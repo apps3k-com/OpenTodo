@@ -33,8 +33,9 @@ var csvColumns = map[string]string{
 	"parent":  "parent", "parent_id": "parent",
 	"id": "id", "source_id": "id",
 	"key": "key", "task_key": "key",
-	"priority": "priority",
-	"due_date": "due_date", "due": "due_date",
+	"legacy_id": "legacy_id",
+	"priority":  "priority",
+	"due_date":  "due_date", "due": "due_date",
 	"due_time": "due_time",
 	"labels":   "labels", "tags": "labels", "label": "labels",
 	"completed_at": "completed_at",
@@ -162,6 +163,7 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 		}
 	}
 	row.setKey(get("key"))
+	row.Legacy = strings.TrimSpace(get("legacy_id"))
 	if row.Title == "" {
 		row.fail("title is required")
 	}
@@ -257,7 +259,7 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 	// created: the id column when present, then the task's key, otherwise a hash of
 	// the row's content.
 	if id := get("id"); id != "" {
-		row.SourceID = "id:" + id
+		row.SourceID, row.StoredID = "id:"+id, id
 	} else if row.Key != "" {
 		row.SourceID = "key:" + row.Key
 	} else {

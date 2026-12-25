@@ -6,6 +6,7 @@
   "already_member",
   "already_undone",
   "already_uploaded",
+  "ambiguous_id",
   "assistant_busy",
   "assistant_disabled",
   "assistant_edits_off",

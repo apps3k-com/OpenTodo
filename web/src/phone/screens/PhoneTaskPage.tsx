@@ -10,7 +10,7 @@ import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
 import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
-import { Icon, IconButton, setPageBar } from '../../ui'
+import { Icon, IconButton, setPageBar, useCopy } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
@@ -102,6 +102,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const f = useTaskFacts(props)
   const [dating, setDating] = useState(false)
   const [arrows, setArrows] = useTaskBarArrows()
+  const legacy = useCopy({ resetMs: 1500 })
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
@@ -118,9 +119,12 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
       value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
   details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
+  // The ID from another tool (legacy-ids D6): a tap copies it.
+  if (task.legacy_id) details.push({ id: 'legacy_id', label: t('Legacy ID'), icon: 'copy', plain: true, value: legacy.copied ? t('Copied') : task.legacy_id })
   const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => !ALWAYS.has(o.id)) }))
 
   const openFact = (id: string) => {
+    if (id === 'legacy_id') { void legacy.copy(task.legacy_id!); return }
     if (id === 'due' && !readOnly) { setDating(true); return }
     f.pe.activate(id)
   }

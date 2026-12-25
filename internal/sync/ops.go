@@ -263,6 +263,10 @@ var Schema = map[string]map[string]Field{
 		// The task this one replaces after a move to another sharing scope, whose
 		// numbers it takes over (task-keys D4). Never set by Duplicate.
 		"copied_from": {Kind: kNullableString, Default: `null`},
+		// The ID the task had in another tool (OpenSpec change legacy-ids, design
+		// D1-D3): written once, never changed (checkLegacyID), not unique. The
+		// server looks tasks up by it, so not content. Never copied by Duplicate.
+		"legacy_id": {Kind: kLegacyID, Default: `null`},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;

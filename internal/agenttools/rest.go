@@ -102,7 +102,7 @@ func (r *Registry) planWrite(ctx context.Context, c Caller, name string, rawArgs
 	if !ok || d.Kind != KindWrite {
 		return Plan{}, argErr("unknown write tool: " + name)
 	}
-	a, err := r.taskArgs(ctx, c.UserID, rawArgs)
+	a, err := r.taskArgs(ctx, c.UserID, name, rawArgs)
 	if err != nil {
 		return Plan{}, err
 	}

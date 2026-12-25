@@ -400,6 +400,8 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 			// And energy, null when none (task-energy D7).
 			presentOptional(e, "energy")
 			presentOptional(e, "sector")
+			// And the ID it had in another tool, null when none (legacy-ids).
+			presentOptional(e, "legacy_id")
 			// And the people who take turns, [] when none (chore-rotation D6).
 			presentRotation(e)
 		}

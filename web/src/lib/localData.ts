@@ -22,7 +22,8 @@ import { db, getMeta, localEpoch, setMeta, type AttachmentBlob } from './db'
 import { rememberFieldNames } from './fieldNames'
 import { applicableFieldsLookup, fieldPlace, type FieldPlacement } from './fieldTree'
 import { t } from './i18n'
-import { parseEntry, parseKey, prefixesOf, taskByKey, taskKeyOf } from './taskKey'
+import { taskNamed } from './legacyId'
+import { parseEntry, parseKey, prefixesOf, taskKeyOf } from './taskKey'
 import { activeLabels } from './labels'
 import { lineageRows } from './lineageRows'
 import { derived, liveSnapshot } from './liveSnapshot'
@@ -403,15 +404,16 @@ export function useTask(id: string | null | undefined): Task | null | undefined 
 
 /**
  * The task id an address names (task-keys): the id itself, or the id behind a task
- * key, current or earlier, in any case. Undefined while it looks, null when nothing
- * the user can see has it. A key this device does not know is asked of the server.
+ * key, current or earlier, or a legacy ID of that shape that one task has, in any
+ * case. Undefined while it looks, null when nothing the user can see has it. One
+ * this device does not know is asked of the server.
  */
 export function useTaskRef(ref: string): string | null | undefined {
   const isKey = parseKey(ref) !== null
   const read = useLiveQuery(async () => {
     if (!isKey) return undefined
     // A task from before the project's key may have this very id: it is its own, as on the server.
-    const found = (await db.tasks.get(ref)) ?? taskByKey(ref, await db.tasks.filter((x) => !!x.numbers?.length).toArray(), await db.projects.toArray())
+    const found = (await db.tasks.get(ref)) ?? taskNamed(ref, await db.tasks.filter((x) => !!x.numbers?.length || !!x.legacy_id).toArray(), await db.projects.toArray())
     return { ref, id: found?.id ?? null }
   }, [ref, isKey])
   const local = read?.ref === ref ? read.id : undefined

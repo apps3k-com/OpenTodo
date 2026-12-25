@@ -290,11 +290,13 @@ type due struct {
 type task struct {
 	ID string `json:"id"`
 	// Key is the task's key, OT-12; PastKeys still name it (task-keys).
-	Key         string   `json:"key"`
-	PastKeys    []string `json:"past_keys"`
-	Title       string   `json:"title"`
-	Description string   `json:"description"`
-	ProjectID   *string  `json:"project_id"`
+	Key      string   `json:"key"`
+	PastKeys []string `json:"past_keys"`
+	// LegacyID is the ID the task had in another tool (legacy-ids).
+	LegacyID    string  `json:"legacy_id"`
+	Title       string  `json:"title"`
+	Description string  `json:"description"`
+	ProjectID   *string `json:"project_id"`
 	// ParentID is the parent task for a subtask; it decides Inbox membership too.
 	ParentID *string `json:"parent_id"`
 	Priority int     `json:"priority"`

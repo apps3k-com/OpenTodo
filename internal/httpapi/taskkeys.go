@@ -14,19 +14,26 @@ import (
 // in the path of every task route, and a task's representation carries its key
 // and earlier keys, read from its numbers and the projects the caller sees.
 
-// resolveTaskPath replaces a task key in the path of a task route by the id of
-// the task it names for the caller. A key that names nothing they can see stays
-// as it is, so the route answers as for any unknown id.
-func (s *Server) resolveTaskPath(r *http.Request) error {
+// resolveTaskPath replaces a task key or a legacy ID in the path of a task route
+// by the id of the task it names for the caller. One that names nothing they can
+// see stays as it is, so the route answers as for any unknown id. Tasks that
+// hidden reports (nil: none) are neither found nor named in a refusal. It
+// answers a legacy ID of several tasks itself; false means it has answered.
+func (s *Server) resolveTaskPath(w http.ResponseWriter, r *http.Request, hidden func(opsync.Entity) bool) bool {
 	ref := r.PathValue("id")
 	if ref == "" || !strings.HasPrefix(r.URL.Path, "/api/v1/tasks/") {
-		return nil
+		return true
 	}
-	id, err := s.sync.ResolveTaskKey(r.Context(), userFrom(r.Context()).ID, ref)
-	if id != "" {
+	id, err := s.sync.ResolveTaskRef(r.Context(), userFrom(r.Context()).ID, ref, hidden)
+	switch {
+	case opsync.IsAmbiguousID(err):
+		writeError(w, http.StatusConflict, "ambiguous_id", err.Error())
+	case err != nil:
+		s.internal(w, err)
+	case id != "":
 		r.SetPathValue("id", id)
 	}
-	return err
+	return err == nil
 }
 
 // presentKeys gives every task representation key (null: none) and past_keys.

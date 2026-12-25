@@ -91,14 +91,14 @@ func init() {
 		def: readDef("get_task", "Get a task",
 			"Get one task with its description, project, section, labels, subtasks and comments."+linkDescription,
 			object([]string{"id"}, map[string]any{
-				"id":       map[string]any{"type": "string", "description": "Task id or key (OT-12)."},
+				"id":       map[string]any{"type": "string", "description": "Task id, key (OT-12) or legacy ID."},
 				"timezone": timezoneProp,
 			})),
 		readC: (*Registry).getTask,
 	})
 	register(tool{
 		def: readDef("search_tasks", "Search tasks",
-			"Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) lists that task first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
+			"Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) or legacy ID (the ID from another tool, WEB-4711) lists its tasks first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
 			object([]string{"query"}, map[string]any{
 				"query":             map[string]any{"type": "string", "minLength": 1, "description": "Text to look for."},
 				"workspace":         workspaceProp,

@@ -56,6 +56,7 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | task | `position`, `created_at` | number |
 | task | `numbers` | array of `"<project id>:<n>"`: the task's number in each project it was in, the latest last; given by the server, see [Task keys](#task-keys) |
 | task | `copied_from` | string (task id) or null: the task this one replaces, written in the batch that moves a task into another sharing scope as a copy, so the copy answers to the original's keys |
+| task | `legacy_id` | string or null: the ID the task had in another tool, 1–200 characters without spaces, control characters or `"`, `\`, `<`, `>`, `&`; not unique, see [Legacy IDs](#legacy-ids) |
 | task | `completed_at`, `deleted_at` | number or null |
 | task | `completed_by` | string (account id) or null: who completed the task, written in the same batch as `completed_at` (the signed-in account when completing, null when reopening); null when unknown. Meaningful only while `completed_at` is set. Server-side completions (REST, assistant tools, CalDAV) add it when the batch does not; public link ticks write null (completed-date-filters) |
 | task | `created_by` | string (account id) or null: who created the task, written in the batch that creates it (the signed-in account) and refused with `created_by_set` when it would change once set, or be given to a task the scope already holds without one unless the batch also writes its `created_at` (a copy into another sharing scope keeps the original's). Occurrence records and split pieces carry their series' value. Server-side creations (REST, assistant tools, CalDAV, email, rules) add it when the batch does not; the sync path never adds it (task-created-by) |
@@ -329,6 +330,10 @@ A project's `key_prefix` and a task's number in that project make its key, `OT-1
 - **Old keys keep naming their task.** Earlier entries stay in `numbers`, and earlier prefixes in `past_prefixes`. To resolve a key, find the project that has or had the prefix, then the live task with that project's number. A new task whose id reads as a key of a project on the server (`OT-12` while a project is `OT`) is refused as `invalid`; UUIDs never do.
 - **`numbers` and `past_prefixes` from a device are claims**, for the re-send after a [log generation](#log-generation) change and for tasks that bring a number from another tool. The server keeps the entries that are free or already the entity's, up to 100,000,000 from the project's owner and admins and 10,000 above the count of the project's numbers or its `key_start` from editors, 100 numbers for a task and 20 keys for a project, and only in projects whose tasks the author may write, drops the rest, and answers with its own list.
 - **A taken `key_prefix`** is refused in `rejected` with `key_taken`, and the answer carries the server's value.
+
+### Legacy IDs
+
+A task's `legacy_id` (OpenSpec `legacy-ids`) is written once: an op with another value for a task that has one, null included, comes back in `rejected` with `legacy_id_set`. It is plaintext on encrypted accounts too. A move to another sharing scope carries it to the copy; a duplicate, an occurrence record and a split series leave it out. To resolve a name, take the task with that id, then a key, then the one live task with that legacy ID, ignoring the case of A–Z.
 
 ### Sections
 
