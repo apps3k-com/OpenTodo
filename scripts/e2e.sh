@@ -7,7 +7,7 @@
 set -euo pipefail
 unset OPENTODO_URL # every script needs a fresh server of its own
 
-for s in e2e-smoke e2e-views e2e-offline e2e-sidebar e2e-language e2e-revoked e2e-mcp-decrypt e2e-habits e2e-phone e2e-network; do
+for s in e2e-smoke e2e-views e2e-offline e2e-task-keys e2e-sidebar e2e-language e2e-revoked e2e-mcp-decrypt e2e-habits e2e-phone e2e-network; do
   echo "== $s"
   node "scripts/$s.mjs"
 done

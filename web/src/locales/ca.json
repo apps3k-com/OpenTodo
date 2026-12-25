@@ -8403,5 +8403,22 @@
   "Copy as text": "Copia com a text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tasca copiada} other {# tasques copiades}}",
   "Subtotal": "Subtotal",
-  "Another project uses this key.": "Un altre projecte fa servir aquesta clau."
+  "(another project uses this key)": "(un altre projecte fa servir aquesta clau)",
+  "Another project uses this key.": "Un altre projecte fa servir aquesta clau.",
+  "Copy task key": "Copia la clau de la tasca",
+  "Copy {key}": "Copia {key}",
+  "GitHub autolink": "Enllaç automàtic de GitHub",
+  "GitHub uses GH for its own issues.": "GitHub fa servir GH per a les seves incidències.",
+  "Reference prefix": "Prefix de referència",
+  "Task key": "Clau de les tasques",
+  "Task key…": "Clau de les tasques…",
+  "Use 2 to 10 letters and digits, a letter first.": "De 2 a 10 lletres i xifres, començant per una lletra.",
+  "Your server can read the key.": "El teu servidor pot llegir la clau.",
+  "key": "clau",
+  "the key": "la clau",
+  "Key|project": "Clau",
+  "Start number": "Número inicial",
+  "start number": "número inicial",
+  "the start number": "el número inicial",
+  "Start after {key}.": "Comença després de {key}."
 }

@@ -5,7 +5,7 @@
 // the user may only view, gets Close alone; one already done asks nothing (its page shows it).
 // Loaded when a link asks.
 import { useEffect } from 'react'
-import { useMembershipMap, useTask } from '../lib/localData'
+import { useMembershipMap, useTask, useTaskRef } from '../lib/localData'
 import { pendingCompleteLink } from '../lib/shellActions'
 import { canEditTasks, roleOf } from '../lib/sharing'
 import { t } from '../lib/i18n'
@@ -13,8 +13,11 @@ import { Button, Dialog, DialogFooter } from '../ui'
 import { act } from './actionError'
 import { completeWithUndo } from './undoable'
 
-export default function CompleteLinkConfirm({ id }: { id: string }) {
-  const task = useTask(id)
+export default function CompleteLinkConfirm({ id: ref }: { id: string }) {
+  // The address may name the task by its key (task-keys).
+  const id = useTaskRef(ref)
+  const found = useTask(id)
+  const task = id === null ? null : found
   const editable = canEditTasks(roleOf(task?.project_id, useMembershipMap()))
   const close = () => pendingCompleteLink.set(null)
   const done = !!task && !task.deleted_at && task.completed_at != null

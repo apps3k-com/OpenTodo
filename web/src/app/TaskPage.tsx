@@ -5,7 +5,7 @@
 import { Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useSubtasks, useTask } from '../lib/localData'
+import { useSubtasks, useTask, useTaskRef } from '../lib/localData'
 import type { Task, User } from '../lib/types'
 import { PageBody, Skeleton } from '../ui'
 import { closePanel } from './panel'
@@ -21,11 +21,29 @@ const TaskPageView = preloadable(() => import('./task-detail/TaskPageView').then
 export const preloadTaskPage = TaskPageView.preload
 const HabitPage = lazy(() => import('./habits/HabitPage').then((m) => ({ default: m.HabitPage })))
 
-export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
+interface TaskPageProps {
   id: string; user?: Pick<User, 'id'>; asTask?: boolean
   /** What draws the page: the desktop page, or the phone's while the phone UI is on (phone-ui-trial D2). */
   View?: ComponentType<TaskPageViewProps> | LazyExoticComponent<ComponentType<TaskPageViewProps>>
-}) {
+}
+
+const Loading = () => <PageBody width="list"><div className="py-6"><Skeleton shape="line" count={4} label={t('Loading task')} /></div></PageBody>
+
+/** The page of the task an address names. A task key (task-keys D8) gives way to the task's own address, so the trail, Copy link and the history hold one address per task. */
+export function TaskPage(props: TaskPageProps) {
+  const id = useTaskRef(props.id)
+  const moved = !!id && id !== props.id
+  useEffect(() => {
+    if (!moved) return
+    const { hash } = location
+    navigate({ view: 'task', id, ...(props.asTask ? { asTask: true } : {}) }, { replace: true })
+    // A link to a comment keeps its anchor.
+    if (hash) history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`)
+  }, [moved, id, props.asTask])
+  return id === undefined || moved ? <Loading /> : <TaskPageOf {...props} />
+}
+
+function TaskPageOf({ id, user, asTask = false, View = TaskPageView }: TaskPageProps) {
   const habitsOn = useHabitsEnabled()
   // Whether the task was a habit when it opened: one made a habit here (Track as a habit) stays on its task page.
   const [openedAs, setOpenedAs] = useState<{ id: string; habit: boolean } | null>(null)
@@ -48,7 +66,7 @@ export function TaskPage({ id, user, asTask = false, View = TaskPageView }: {
   const fromRoute = trail ? parseRoute(trail.from) : null
   const fromProject = !!task?.project_id && fromRoute?.view === 'project' && fromRoute.id === task.project_id
 
-  if (task === undefined) return <PageBody width="list"><div className="py-6"><Skeleton shape="line" count={4} label={t('Loading task')} /></div></PageBody>
+  if (task === undefined) return <Loading />
   if (task === null || task.deleted_at) {
     return (
       <PageBody width="list">

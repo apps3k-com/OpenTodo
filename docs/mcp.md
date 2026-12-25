@@ -200,7 +200,7 @@ Errors: a missing or malformed argument (for example `priority: 7`) is a JSON-RP
 
 ### Task keys
 
-In a project with a [key](sync.md#task-keys), tasks in results carry `key` (`OT-12`), and every argument that takes a task's id takes the key too, also one the task had before. `search_tasks` with a key lists that task first, open or completed. `list_projects` shows each project's `key_prefix`; `create_project` and `update_project` set it. A key in a project [kept away from assistants](api.md#keeping-a-project-away-from-assistants) names nothing.
+In a project with a [key](task-keys.md), tasks in results carry `key` (`OT-12`), and every argument that takes a task's id takes the key too, also one the task had before. `search_tasks` with a key lists that task first, open or completed. `list_projects` shows each project's `key_prefix`; `create_project` and `update_project` set it. A key in a project [kept away from assistants](api.md#keeping-a-project-away-from-assistants) names nothing.
 
 ## Letting an assistant make changes
 

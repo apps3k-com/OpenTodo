@@ -879,7 +879,7 @@ Errors: `400 invalid_input` for a body that is not an object, a missing `line`, 
 
 ### Task keys
 
-A project with a `key_prefix` numbers its tasks ([how it works](sync.md#task-keys)). A task then has `key` (string, `OT-12`) and, after a move or a changed prefix, `past_keys` (array of strings), which name it too. A task without them has `null` and `[]`; neither can be changed. A task created over REST has its key in the 201 answer.
+A project with a `key_prefix` numbers its tasks ([guide](task-keys.md)). A task then has `key` (string, `OT-12`) and, after a move or a changed prefix, `past_keys` (array of strings), which name it too. A task without them has `null` and `[]`; neither can be changed. A task created over REST has its key in the 201 answer.
 
 Every `/api/v1/tasks/{id}` route takes a key, current or past and in any case, in place of the id. A key that names nothing you can see answers `404 not_found`, whether or not it exists.
 

@@ -8403,5 +8403,22 @@
   "Copy as text": "Kopiëren als tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# taak gekopieerd} other {# taken gekopieerd}}",
   "Subtotal": "Subtotaal",
-  "Another project uses this key.": "Een ander project gebruikt deze sleutel."
+  "(another project uses this key)": "(een ander project gebruikt deze sleutel)",
+  "Another project uses this key.": "Een ander project gebruikt deze sleutel.",
+  "Copy task key": "Taaksleutel kopiëren",
+  "Copy {key}": "{key} kopiëren",
+  "GitHub autolink": "GitHub-autolink",
+  "GitHub uses GH for its own issues.": "GitHub gebruikt GH voor eigen issues.",
+  "Reference prefix": "Referentievoorvoegsel",
+  "Task key": "Taaksleutel",
+  "Task key…": "Taaksleutel…",
+  "Use 2 to 10 letters and digits, a letter first.": "2 tot 10 letters en cijfers, te beginnen met een letter.",
+  "Your server can read the key.": "Je server kan de sleutel lezen.",
+  "key": "sleutel",
+  "the key": "de sleutel",
+  "Key|project": "Sleutel",
+  "Start number": "Startnummer",
+  "start number": "startnummer",
+  "the start number": "het startnummer",
+  "Start after {key}.": "Begin na {key}."
 }

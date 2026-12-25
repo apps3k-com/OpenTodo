@@ -15,6 +15,7 @@ import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
 import { useShortcutScope } from '../../app/shortcuts'
+import { TaskKey } from '../../app/task-detail/TaskKey'
 import { TitleField } from '../../app/TitleField'
 import { AddFactMenu } from '../../app/task-detail/AddFactMenu'
 import { AttachmentsRow } from '../../app/task-detail/AttachmentsRow'
@@ -134,6 +135,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             className="block w-full resize-none overflow-hidden rounded-control bg-transparent text-h1 font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30"
             ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
         )}
+        taskKey={<TaskKey task={task} className="-my-3" />}
         done={!!task.completed_at} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}

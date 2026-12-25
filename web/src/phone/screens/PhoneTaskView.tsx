@@ -13,6 +13,8 @@ import { PhoneHeader } from '../components/PhoneHeader'
 export interface PhoneTaskViewProps {
   /** The title: the screen passes its field, a story a heading. */
   title: ReactNode
+  /** The task's key under the title (task-keys). */
+  taskKey?: ReactNode
   done: boolean
   priority: 1 | 2 | 3 | 4
   /** A task the person may not change: the check is off. */
@@ -78,6 +80,7 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
           </button>
           <div className="min-w-0 flex-1 pt-1.5" data-task-content>
             {p.title}
+            {p.taskKey}
             <div className="mt-2 text-prose text-default" data-phone-notes>{p.notes}</div>
           </div>
         </div>

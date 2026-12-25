@@ -1,6 +1,7 @@
 import { Button, ErrorText, Icon, Skeleton, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useReferenceNames } from '../lib/localData'
+import { SERVER_KEPT } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { canRestoreField, deviceLabel, fetchHistory, fieldLabel, formatValue, parentRefs, restoreValue } from '../lib/history'
 import { firstDailyNoteVersion } from '../lib/historyVersions'
@@ -49,7 +50,7 @@ export function HistoryPanel({ entity, id, readOnly = false, onRestored, embedde
     setState('loading')
     try {
       const page = await fetchHistory(entity, id, older)
-      const newest = [...page.changeSets].reverse()
+      const newest = page.changeSets.map((s) => ({ ...s, changes: s.changes.filter((c) => !SERVER_KEPT.has(`${entity}.${c.field}`)) })).filter((s) => s.changes.length > 0).reverse()
       setSets((prev) => (older ? [...prev, ...newest] : newest))
       setBefore(page.more ? page.before : undefined)
       setState('idle')

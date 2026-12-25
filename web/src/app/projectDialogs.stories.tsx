@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { createField } from '../lib/fields'
 import { useProjects } from '../lib/localData'
+import { updateProject } from '../lib/ops'
 import type { Project } from '../lib/types'
 import { FieldsDialog } from './FieldsDialog'
+import { ProjectKeyDialog } from './ProjectKeyDialog'
 import { seedProjectWithSections, seeded, withSeed } from './stories/fixtures'
 import { DuplicateProjectDialog } from './TemplateDialogs'
 
@@ -29,6 +31,15 @@ export const Fields: StoryObj = {
     await createField(seeded.website, { name: 'Launch date', type: 'date' })
   }),
   render: () => <WithProject>{(p) => <FieldsDialog project={p} onClose={noop} />}</WithProject>,
+}
+
+/** Task key: the project's key and the two values of a GitHub autolink. */
+export const TaskKey: StoryObj = {
+  ...withSeed(async () => {
+    await seedProjectWithSections(false)
+    await updateProject(seeded.website, { key_prefix: 'WEB' })
+  }),
+  render: () => <WithProject>{(p) => <ProjectKeyDialog project={p} onClose={noop} />}</WithProject>,
 }
 
 /** Duplicate project: the copy's name and what it keeps. */

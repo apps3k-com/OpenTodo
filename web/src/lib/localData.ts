@@ -14,13 +14,15 @@
 //   statistics, which must name or exclude what is in the Trash.
 // Snapshots are shared and read-only: sort a copy, never the array itself.
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { request } from './api'
 import { CALENDAR_COMPLETED_META_KEY, GRID_PREFS_META_KEY, normalizeGridPrefs, type GridPrefs } from './calendar'
 import { archivedIds } from './dayLists'
 import { db, getMeta, localEpoch, setMeta, type AttachmentBlob } from './db'
 import { rememberFieldNames } from './fieldNames'
 import { applicableFieldsLookup, fieldPlace, type FieldPlacement } from './fieldTree'
 import { t } from './i18n'
+import { parseEntry, parseKey, prefixesOf, taskByKey, taskKeyOf } from './taskKey'
 import { activeLabels } from './labels'
 import { lineageRows } from './lineageRows'
 import { derived, liveSnapshot } from './liveSnapshot'
@@ -145,6 +147,23 @@ export function useWorkspaceStateLoaded(): WorkspaceState | undefined {
 export function useProjectsOfEveryWorkspace(): Project[] {
   const all = everyProjectRow.use()
   return all ? liveOf(all) : NO_PROJECTS
+}
+
+const prefixes = derived(prefixesOf)
+const NO_PREFIXES: ReadonlyMap<string, string> = new Map()
+
+type Keyed = Pick<Task, 'project_id' | 'numbers'>
+
+/** Reads a task's key, "OT-12" (task-keys), or null: its project has none, or the server has not numbered it yet. */
+export function useTaskKeys(): (task: Keyed) => string | null {
+  const all = everyProjectRow.use()
+  return (task) => taskKeyOf(task, all ? prefixes(all) : NO_PREFIXES)
+}
+
+/** One task's key (useTaskKeys). */
+export function useTaskKey(task: Keyed | null | undefined): string | null {
+  const keyOf = useTaskKeys()
+  return task ? keyOf(task) : null
 }
 
 /** Every label row of every workspace (moving a project re-matches labels by name). */
@@ -382,6 +401,31 @@ export function useTask(id: string | null | undefined): Task | null | undefined 
   return id && read?.id === id ? read.task : undefined
 }
 
+/**
+ * The task id an address names (task-keys): the id itself, or the id behind a task
+ * key, current or earlier, in any case. Undefined while it looks, null when nothing
+ * the user can see has it. A key this device does not know is asked of the server.
+ */
+export function useTaskRef(ref: string): string | null | undefined {
+  const isKey = parseKey(ref) !== null
+  const read = useLiveQuery(async () => {
+    if (!isKey) return undefined
+    // A task from before the project's key may have this very id: it is its own, as on the server.
+    const found = (await db.tasks.get(ref)) ?? taskByKey(ref, await db.tasks.filter((x) => !!x.numbers?.length).toArray(), await db.projects.toArray())
+    return { ref, id: found?.id ?? null }
+  }, [ref, isKey])
+  const local = read?.ref === ref ? read.id : undefined
+  const [asked, setAsked] = useState<{ ref: string; id: string | null } | null>(null)
+  useEffect(() => {
+    if (!isKey || local !== null) return
+    let live = true
+    void request<{ id: string }>('GET', `/api/v1/tasks/${encodeURIComponent(ref)}`).then((x) => x.id, () => null).then((id) => { if (live) setAsked({ ref, id }) })
+    return () => { live = false }
+  }, [ref, isKey, local])
+  if (!isKey) return ref
+  return local === null ? (asked?.ref === ref ? asked.id : undefined) : local
+}
+
 /** The live (not deleted) subtasks of a task, in position order. */
 export function useSubtasks(parentId: string): Task[] {
   return useLiveQuery(() => db.tasks.where('parent_id').equals(parentId).filter((tk) => !tk.deleted_at).sortBy('position'), [parentId], NO_TASK_ROWS)
@@ -454,6 +498,20 @@ export function useHasTask(): boolean | undefined {
 /** One task row, read once (deleted rows included). */
 export function getTask(id: string): Promise<Task | undefined> {
   return db.tasks.get(id)
+}
+
+/** The highest number this device knows a task has or had in the project, 0 for none (task-keys). */
+export function useHighestKeyNumber(projectId: string): number {
+  return useLiveQuery(async () => {
+    let highest = 0
+    await db.tasks.each((task) => {
+      for (const n of task.numbers ?? []) {
+        const e = parseEntry(n)
+        if (e?.project === projectId) highest = Math.max(highest, e.number)
+      }
+    })
+    return highest
+  }, [projectId], 0)
 }
 
 /** One project row, read once (deleted rows included). */

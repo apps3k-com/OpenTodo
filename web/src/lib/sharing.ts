@@ -203,6 +203,8 @@ export interface RejectedNotice {
   assignments?: number
   /** How many were values this server will never accept (invalid-op-ends D2). */
   invalid?: number
+  /** How many were project keys another project has (task-keys). */
+  keysTaken?: number
 }
 
 /**
@@ -220,6 +222,7 @@ export async function forgetRejected(sent: Op[], rejected: Rejection[]): Promise
   let count = 0
   let assignments = 0
   let invalid = 0
+  let keysTaken = 0
   await db.transaction('rw', entityTables(), async () => {
     for (const r of rejected) {
       const op = byId.get(r.id)
@@ -227,6 +230,7 @@ export async function forgetRejected(sent: Op[], rejected: Rejection[]): Promise
       count++
       if (r.reason === 'not_a_member') assignments++
       if (r.reason === 'invalid') invalid++
+      if (r.reason === 'key_taken') keysTaken++
       const table = tableOf(op.entity)
       const row = await table.get(op.entityId)
       if (!row) continue
@@ -253,7 +257,8 @@ export async function forgetRejected(sent: Op[], rejected: Rejection[]): Promise
         const defaults = (OP_DEFAULTS as Record<string, Record<string, unknown>>)[op.entity] ?? {}
         const reset = op.entity === 'task' && op.field === 'assignee_id' ? { assignee_id: null }
           : op.entity === 'task' && op.field === 'blocked_by' ? { blocked_by: [] }
-            : r.reason === 'invalid' && op.field in defaults ? { [op.field]: defaults[op.field] } : {}
+            // A project key goes back to none (task-keys); the key the project had, when it had one, follows.
+            : (r.reason === 'invalid' || op.field === 'key_prefix') && op.field in defaults ? { [op.field]: defaults[op.field] } : {}
         await table.put({ ...row, ...reset, _clock: clock })
       }
     }
@@ -261,6 +266,7 @@ export async function forgetRejected(sent: Op[], rejected: Rejection[]): Promise
   const notice: RejectedNotice | null = count ? { count, projects: [...projects], tasks: [...tasks] } : null
   if (notice && assignments) notice.assignments = assignments
   if (notice && invalid) notice.invalid = invalid
+  if (notice && keysTaken) notice.keysTaken = keysTaken
   return { keys: [...keys], notice }
 }
 
@@ -288,6 +294,7 @@ export function describeRejected(n: RejectedNotice): string {
   const what = t('{n, plural, one {# change was not accepted} other {# changes were not accepted}}', { n: n.count })
   const place = n.projects.join(', ')
   const where = n.invalid === n.count ? ` ${t('(this server could not accept the value)')}`
+    : n.keysTaken === n.count ? ` ${t('(another project uses this key)')}`
     : !n.projects.length ? ''
     : n.assignments === n.count ? ` ${t('(the assignee is no longer a member of {place})', { place })}`
       : ` ${t('(your role in {place} changed)', { place })}`

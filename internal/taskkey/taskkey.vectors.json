@@ -1,0 +1,17 @@
+{
+  "prefixes": [
+    {"in": "OT", "ok": true}, {"in": "A1", "ok": true}, {"in": "ABCDEFGHIJ", "ok": true},
+    {"in": "O", "ok": false}, {"in": "1OT", "ok": false}, {"in": "O-T", "ok": false}, {"in": "ot", "ok": false},
+    {"in": "GH", "ok": false}, {"in": "ABCDEFGHIJK", "ok": false}, {"in": "ÖT", "ok": false}, {"in": "", "ok": false}
+  ],
+  "keys": [
+    {"in": "OT-12", "prefix": "OT", "number": 12}, {"in": "ot-12", "prefix": "OT", "number": 12},
+    {"in": "A1-999999999", "prefix": "A1", "number": 999999999},
+    {"in": "OT-0"}, {"in": "OT-012"}, {"in": "OT12"}, {"in": "OT-1234567890"}, {"in": "GH-12"}, {"in": "OT-12a"},
+    {"in": " OT-12"}, {"in": "O-1"}, {"in": "45dbeb40-787f-4d04-9123-d271413aae0d"}
+  ],
+  "entries": [
+    {"in": "p1:12", "project": "p1", "number": 12}, {"in": "a:b:3", "project": "a:b", "number": 3},
+    {"in": "p1:0"}, {"in": "p1:01"}, {"in": ":3"}, {"in": "p1"}, {"in": "p1:-3"}, {"in": "p1:1234567890"}
+  ]
+}

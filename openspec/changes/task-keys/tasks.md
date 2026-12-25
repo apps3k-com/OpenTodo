@@ -7,7 +7,7 @@
 ## 2. Sync
 
 - [x] 2.1 Fields `project.key_prefix`, `project.past_prefixes`, `task.numbers`, `task.copied_from` in `internal/sync/ops.go`; `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`
-- [ ] 2.2 `internal/taskkey` (parse, format, prefix rule) with vectors shared with the web; `go test ./internal/taskkey`
+- [x] 2.2 `internal/taskkey` (parse, format, prefix rule) with vectors shared with the web; `go test ./internal/taskkey`
 - [x] 2.3 Migration with `task_numbers` and `project_prefixes`, cleared with the account and the project; `go test ./internal/store ./internal/sync -run 'Migration|DeleteAccount|Purge'`
 - [x] 2.4 Numbering at the end of `Apply`: creation, move, restore, occurrence records, purge without reuse, two devices; `go test ./internal/sync -run TestTaskNumbers`
 - [x] 2.5 Back-fill when a key is first set, with a benchmark of 10,000 tasks (design D3); `go test ./internal/sync -run TestKeyBackfill -bench KeyBackfill`
@@ -24,22 +24,22 @@
 
 ## 4. App
 
-- [ ] 4.1 `lib/taskKey.ts` against the shared vectors, local lookup with the server as fallback; `npx vitest run src/lib/taskKey.test.ts`
-- [ ] 4.2 `copied_from` on cross-scope moves, never on Duplicate; History hides the server's fields; `npx vitest run src/lib/ops`
-- [ ] 4.3 `/task/<key>`, the palette's first result and **Copy task key**; `npx vitest run src/app/router.test.ts src/app/palette`
-- [ ] 4.4 The chosen design on the task page (and rows), and the project's Key setting with the GitHub values; `npm test`, `make shots` at 1280 and 390 px, light and dark
-- [ ] 4.5 Every new string in every catalog; `make i18n-check`
+- [x] 4.1 `lib/taskKey.ts` against the shared vectors, local lookup with the server as fallback; `npx vitest run src/lib/taskKey.test.ts`
+- [x] 4.2 `copied_from` on cross-scope moves, never on Duplicate; History hides the server's fields; `npx vitest run src/lib/ops`
+- [x] 4.3 `/task/<key>`, the palette's first result and **Copy task key**; `npx vitest run src/app/router.test.ts src/app/palette`
+- [x] 4.4 The chosen design on the task page (and rows), and the project's Key setting with the GitHub values; `npm test`, `make shots` at 1280 and 390 px, light and dark
+- [x] 4.5 Every new string in every catalog; `make i18n-check`
 
 ## 5. Two devices
 
-- [ ] 5.1 End to end: a task added offline on two devices gets two keys, a moved task opens by both keys, a link opens offline; `make e2e`
+- [x] 5.1 End to end: a task added offline on two devices gets two keys, a moved task opens by both keys, a link opens offline; `make e2e`
 
 ## 6. Projects numbered elsewhere
 
 - [x] 6.1 `project.key_start`: next number, back-fill, bounds and who may set it, the further reach of owners' claims; `go test ./internal/sync -run 'TestKeyStart|TestNumberClaims'`
 - [x] 6.2 `POST /api/v1/tasks` with `key`, `key_start` on projects; `go test ./internal/httpapi -run TestTaskKey`
 - [ ] 6.3 Imports (design D11): CSV, generic JSON, Linear and Vikunja; `go test ./internal/importer -run Keys`
-- [ ] 6.4 Start number in the project's Key setting; the key in the task page's facts column and in the timeline; `npx vitest run src/app/taskKeys.test.tsx src/app/timelineView.test.tsx`
+- [x] 6.4 Start number in the project's Key setting; the key in the task page's facts column and in the timeline; `npx vitest run src/app/taskKeys.test.tsx src/app/timelineView.test.tsx`
 
 ## 7. Docs and release
 

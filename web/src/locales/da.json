@@ -8403,5 +8403,22 @@
   "Copy as text": "Kopiér som tekst",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# opgave kopieret} other {# opgaver kopieret}}",
   "Subtotal": "Subtotal",
-  "Another project uses this key.": "Et andet projekt bruger denne nøgle."
+  "(another project uses this key)": "(et andet projekt bruger denne nøgle)",
+  "Another project uses this key.": "Et andet projekt bruger denne nøgle.",
+  "Copy task key": "Kopiér opgavenøgle",
+  "Copy {key}": "Kopiér {key}",
+  "GitHub autolink": "GitHub-autolink",
+  "GitHub uses GH for its own issues.": "GitHub bruger GH til sine egne issues.",
+  "Reference prefix": "Referencepræfiks",
+  "Task key": "Opgavenøgle",
+  "Task key…": "Opgavenøgle…",
+  "Use 2 to 10 letters and digits, a letter first.": "2 til 10 bogstaver og cifre, først et bogstav.",
+  "Your server can read the key.": "Din server kan læse nøglen.",
+  "key": "nøgle",
+  "the key": "nøglen",
+  "Key|project": "Nøgle",
+  "Start number": "Startnummer",
+  "start number": "startnummer",
+  "the start number": "startnummeret",
+  "Start after {key}.": "Start efter {key}."
 }

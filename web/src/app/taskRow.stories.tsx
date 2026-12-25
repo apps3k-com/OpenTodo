@@ -3,6 +3,7 @@ import { InlineEditor } from './task-list/InlineEditor'
 import { AddLine } from './task-list/TaskListRow'
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { setDateTime } from '../lib/dates'
+import { db } from '../lib/db'
 import { applyFullTitles } from '../lib/fullTitles'
 import type { HabitStats } from '../lib/habits'
 import { rowTimeWidth } from '../lib/rowTime'
@@ -40,6 +41,24 @@ export const Plain: StoryObj = {
       <TaskRow {...base} groupSeparator task={task({ id: 't4', title: 'Read the sync protocol draft', priority: 3 })} />
     </List>
   ),
+}
+
+/** Task keys (task-keys): a list row says the key beside its title, a card and a detailed row first in their facts; a task not numbered yet has none. */
+export const Keyed: StoryObj = {
+  ...withSeed(async () => { await db.projects.put(project({ id: 'p-home', name: 'Home', color: HEX.green, key_prefix: 'HOME' })) }),
+  render: () => {
+    const keyed = task({ id: 't1', title: 'Fix the boiler thermostat', project_id: 'p-home', priority: 2, numbers: ['p-home:12'], due: { date: TODAY } })
+    return (
+      <div className="space-y-4">
+        <List wide>
+          <TaskRow {...base} project={home} task={keyed} />
+          <TaskRow {...base} groupSeparator project={home} task={task({ id: 't2', title: 'Added a moment ago', project_id: 'p-home' })} />
+        </List>
+        <List wide><TaskRow {...base} layout="detailed" project={home} task={keyed} /></List>
+        <ul className="max-w-xs"><TaskCard {...base} project={home} task={keyed} /></ul>
+      </div>
+    )
+  },
 }
 
 /** Moves keyboard focus to the open control of the list's selected row, as `j` does (the visual gate cannot press keys). */
