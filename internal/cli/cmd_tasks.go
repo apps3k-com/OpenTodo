@@ -341,13 +341,14 @@ func byDueThenPriority(a, b task) bool {
 
 // ---- reference resolution ----
 
-// resolveTask matches a key (OT-12) or a full id, then a unique id prefix, among
-// the given (non-deleted) tasks. A key a task had before still names it.
+// resolveTask matches a key (OT-12) or a full id, then a legacy ID one task has,
+// then a unique id prefix, among the given (non-deleted) tasks. A key a task had
+// before still names it.
 func resolveTask(all []task, ref string) (*task, error) {
 	if ref == "" {
 		return nil, usageErr("empty task reference")
 	}
-	var matches []*task
+	var matches, legacy []*task
 	key := strings.ToUpper(ref)
 	for i := range all {
 		t := &all[i]
@@ -357,9 +358,15 @@ func resolveTask(all []task, ref string) (*task, error) {
 		if t.ID == ref || t.Key != "" && t.Key == key || slices.Contains(t.PastKeys, key) {
 			return t, nil
 		}
+		if t.LegacyID != "" && strings.EqualFold(t.LegacyID, ref) {
+			legacy = append(legacy, t)
+		}
 		if strings.HasPrefix(t.ID, ref) {
 			matches = append(matches, t)
 		}
+	}
+	if len(legacy) > 0 {
+		matches = legacy
 	}
 	switch len(matches) {
 	case 0:
@@ -371,7 +378,7 @@ func resolveTask(all []task, ref string) (*task, error) {
 	for _, m := range matches {
 		lines = append(lines, fmt.Sprintf("  %s  %s", m.ID, m.Title))
 	}
-	return nil, usageErr("%q is ambiguous; it matches %d tasks:\n%s\nUse a longer prefix or the full id.", ref, len(matches), strings.Join(lines, "\n"))
+	return nil, usageErr("%q is ambiguous; it matches %d tasks:\n%s\nUse the key, a longer prefix or the full id.", ref, len(matches), strings.Join(lines, "\n"))
 }
 
 // resolveTaskRefs resolves every ref before anything changes, so an ambiguous

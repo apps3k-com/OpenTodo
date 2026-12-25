@@ -39,7 +39,7 @@ func init() {
 		return writeDef("start_timer", "Start a timer",
 			"Start tracking time on a task for the user now. When another of the user's timers runs (a Focus session, say), the call is refused with timer_running: ask the person first, and only then call again with stop_running true, which ends that timer at this start.",
 			object([]string{"task_id"}, map[string]any{
-				"task_id":           map[string]any{"type": "string", "description": "Task id or key (OT-12)."},
+				"task_id":           map[string]any{"type": "string", "description": "Task id, key (OT-12) or legacy ID."},
 				"stop_running":      map[string]any{"type": "boolean", "default": false, "description": "End the user's running timer at this start. Only after the person agreed."},
 				"note":              entryNoteProp,
 				"id":                chosenIDProp,
@@ -54,7 +54,7 @@ func init() {
 
 	register(tool{def: func(Caller) Definition {
 		item := object([]string{"task_id", "started_at", "ended_at"}, map[string]any{
-			"task_id": map[string]any{"type": "string", "description": "Task id or key (OT-12)."}, "started_at": entryTimeProp, "ended_at": entryTimeProp, "note": entryNoteProp, "id": chosenIDProp,
+			"task_id": map[string]any{"type": "string", "description": "Task id, key (OT-12) or legacy ID."}, "started_at": entryTimeProp, "ended_at": entryTimeProp, "note": entryNoteProp, "id": chosenIDProp,
 		})
 		return writeDef("log_time", "Log time",
 			fmt.Sprintf("Log finished stretches of work on tasks for the user, up to %d per call: the end after the start, at most 24 hours each, not in the future.", PerCall),

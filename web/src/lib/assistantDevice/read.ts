@@ -5,9 +5,12 @@ import { isInboxTask, type InboxFields } from '../inbox'
 import { localDate } from '../dates'
 import { isCiphertext, PREFIX as CIPHERTEXT_PREFIX } from '../crypto'
 import { db } from '../db'
-import type { Due } from '../types'
+import type { Due, Task } from '../types'
 import { ArgError, ToolError, bool, date, int, limit, only, str, zone, type Args } from './args'
 import { isOpen, list, num, str as field, type Row, type Snapshot } from './data'
+import { tasksNamed } from '../legacyId'
+import { prefixesOf, taskKeyOf } from '../taskKey'
+import { projectsOf, tasksOf } from './refs'
 import { labelFilterMatches, labelSearchMatches } from './labelMatch'
 import { keptIds, type KeptRow } from '../subtasks'
 
@@ -50,13 +53,16 @@ function render(snap: Snapshot, t: Row, tz: string, today: string, withDescripti
   }
   const text: Record<string, unknown> = { title: field(t, 'title'), project: projectName(snap, pid), labels }
   if (withDescription) text.description = field(t, 'description')
+  if (field(t, 'legacy_id')) text.legacy_id = field(t, 'legacy_id')
   const sid = field(t, 'section_id')
+  const key = taskKeyOf(t as unknown as Task, prefixesOf(projectsOf(snap)))
   const out: Record<string, unknown> = {
     id: field(t, 'id'), untrusted_text: text, project_id: pid || null, priority: [1, 2, 3, 4].includes(num(t, 'priority')) ? num(t, 'priority') : 4,
     due: null, label_ids: labelIds, completed: !isOpen(t),
     deadline: (t.deadline as string | null | undefined) ?? null, start: (t.start as string | null | undefined) ?? null, evening: t.evening === true,
     blocked_by: list(t, 'blocked_by'), blocked: blockedNow(snap, t),
   }
+  if (key) out.key = key
   if (sid && snap.sections.has(sid)) { out.section_id = sid; text.section = field(snap.sections.get(sid), 'name') }
   if (t.span === true) out.span = true
   if (field(t, 'parent_id')) out.parent_id = field(t, 'parent_id')
@@ -213,8 +219,10 @@ export function searchTasks(snap: Snapshot, a: Args, now: number, maxItems: numb
   }
   const labels = new Set(snap.labelList.filter((l) => labelSearchMatches(field(l, 'name'), query)).map((l) => field(l, 'id')))
   const kept = keptOf(snap)
-  const out = snap.tasks.filter((t) => visible(snap, t, false, kept) && (completed || isOpen(t))
-    && (plain(t.title).includes(needle) || plain(t.description).includes(needle) || list(t, 'labels').some((l) => labels.has(l)))).sort(byKey(tz))
+  // The tasks the query names by key or legacy ID come first, open or not.
+  const named = tasksNamed(query, tasksOf(snap), projectsOf(snap)) as unknown as Row[]
+  const out = [...named, ...snap.tasks.filter((t) => !named.includes(t) && visible(snap, t, false, kept) && (completed || isOpen(t))
+    && (plain(t.title).includes(needle) || plain(t.description).includes(needle) || list(t, 'labels').some((l) => labels.has(l)))).sort(byKey(tz))]
   return { tasks: out.slice(0, max).map((t) => render(snap, t, tz, today, true)), ...(out.length > max ? { truncated: true } : {}), timezone: tz, today }
 }
 

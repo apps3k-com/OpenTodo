@@ -895,6 +895,12 @@ curl -H "Authorization: Bearer $T" $BASE/api/v1/tasks/OT-12
 # 200 {"id":"8c2a…","key":"OT-12","title":"Pay rent",…}
 ```
 
+### Legacy IDs
+
+A task's `legacy_id` (string or null, [guide](legacy-ids.md)) is the ID it had in another tool: 1 to 200 characters without spaces, control characters or `"`, `\`, `<`, `>`, `&`. `POST` sets it, and `PATCH` does for a task that has none; it never changes after, so another value is `400 invalid_input`. An `agent` token cannot set it.
+
+Every `/api/v1/tasks/{id}` route takes it in place of the id, URL-encoded and in any case of A–Z, after the ids and keys. Legacy IDs are not unique: when several tasks you can see have it, the answer is `409 ambiguous_id` with their ids, and nothing changes.
+
 ### Project fields
 
 `name` (string), `color` (string, CSS colour), `position` (number, sort order among siblings: projects with the same `parent_id`, ascending; to move a project, `PATCH` the midpoint between its new neighbours' positions, as for [tasks](sync.md#manual-order)), `archived` (boolean), `parent_id` (string or null, see [Sub-projects](#sub-projects)), `created_at`, `deleted_at`, and the project's note: `description` (Markdown) and `notes_doc` (its mergeable document), exactly as on tasks (see [Mergeable documents](sync.md#mergeable-documents)). A `PATCH` of `description` alone is folded into the document by the next device that opens the note. Editors of a shared project may write the two note fields; every other project field needs an admin or the owner.
@@ -2028,7 +2034,7 @@ Without credentials the route answers `401 unauthorized`; a workspace you do not
 
 Import tasks and projects from the app's own export, CSV, or JSON exports of other task managers. Formats, the CSV columns, mapping rules and limits are documented in [import.md](import.md). Every imported field is written to the operation log with server time and the device id `import`, so devices receive imports like any other write.
 
-Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`), `content` (`device`: see below), `clientToken` (1 to 64 letters, digits, `-` or `_`, stored with the job so a client finds its job again). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
+Uploads are `multipart/form-data` with a `file` part. Options go either in one `options` part holding JSON or in individual fields of the same names: `format`, `targetProject`, `timeZone`, `sections` (`section`|`label`|`ignore`, default `section`), `duplicates` (`skip`|`import`), `errors` (`skip_rows`|`abort`), `existing` (`skip`|`overwrite`), `taskIds` (`keys`|`legacy`: what the file's own task IDs become, see [Original IDs](import.md#original-ids)), `content` (`device`: see below), `clientToken` (1 to 64 letters, digits, `-` or `_`, stored with the job so a client finds its job again). The file may be at most `OPENTODO_IMPORT_MAX_MB` (default 20 MB) and 50,000 rows; these routes do not use the 4 MB JSON body limit.
 
 **Preview** — `POST /api/v1/import/preview` writes nothing and returns:
 
@@ -2036,7 +2042,7 @@ Uploads are `multipart/form-data` with a `file` part. Options go either in one `
 {
   "format": "csv",
   "columns": { "recognised": ["title", "project", "priority"], "ignored": ["color"] },
-  "options": { "timeZone": "Europe/Rome", "sections": "section", "duplicates": "skip", "errors": "skip_rows", "existing": "skip" },
+  "options": { "timeZone": "Europe/Rome", "sections": "section", "duplicates": "skip", "errors": "skip_rows", "existing": "skip", "taskIds": "keys" },
   "totals": { "rows": 100, "create": 97, "update": 0, "skip": 0, "error": 3, "possibleDuplicates": 0,
               "warnings": 1, "newProjects": 1, "newLabels": 2, "newSections": 2, "recurring": 4, "reminders": 3, "comments": 0,
               "entities": 104, "written": 0, "ops": 0 },
@@ -2913,6 +2919,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | --- | --- | --- |
 | `bad_request` | 400 | malformed JSON, an unknown field, data after the JSON value, or a missing required parameter (for example `device` on `/sync` or `/sync/events`); an import upload that is not multipart or has no `file` part |
 | `invalid_input` | 400/422 | validation failure naming the field or parameter (422 on `/api/v1/frames` and `/api/v1/slots`) |
+| `ambiguous_id` | 409 | a `/api/v1/tasks/{id}` route named by a [legacy ID](#legacy-ids) that several tasks you can see have; the message names their ids |
 | `invalid_op` | 400 | `/api/v1/sync` batch with an op that fails schema validation (unknown entity or field, wrong type, an `entityId` outside the allowed characters), or a reserved device id (`server` and `server:<suffix>`, `agent:`, `caldav:`, `issues:`, `rule:`, `calsync:`, `public:`, `page:`; `assistant:` is accepted), see [device ids](sync.md#device-ids); nothing in the batch is applied |
 | `unauthorized` | 401 | any protected route without a valid session or token |
 | `demo_expired` | 401 | demo instance: a session cookie that no longer resolves, because its sandbox was deleted (inactivity, maximum age or the nightly reset). Clients drop their local data and offer a new sandbox |

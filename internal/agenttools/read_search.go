@@ -43,11 +43,11 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 		return nil, err
 	}
 	needle := strings.ToLower(query)
-	byKey, err := r.TaskByKey(ctx, userID, query)
+	named, err := r.tasksNamed(ctx, userID, query)
 	if err != nil {
 		return nil, err
 	}
-	snap, err := r.loadWith(ctx, userID, r.searchReader(userID, needle, wsArg, byKey))
+	snap, err := r.loadWith(ctx, userID, r.searchReader(userID, needle, wsArg, named))
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 		return nil, err
 	}
 	today := r.today(loc)
-	items := snap.searchItems(needle, ws, byKey, includeCompleted, loc, today)
+	items := snap.searchItems(needle, ws, named, includeCompleted, loc, today)
 	list, next, err := page(items, cursor, limit)
 	if err != nil {
 		return nil, err
@@ -64,14 +64,17 @@ func (r *Registry) searchTasks(ctx context.Context, userID string, a args) (map[
 	return map[string]any{"tasks": list, "next_cursor": nullable(next), "timezone": loc.String(), "today": today, "server_time": r.serverTime()}, nil
 }
 
-// searchItems renders the snapshot's tasks that match a search. byKey is the task
-// the query names by its key ("": none): it comes first, completed or not.
-func (snap *snapshot) searchItems(needle, ws, byKey string, includeCompleted bool, loc *time.Location, today string) []keyed[taskOut] {
+// searchItems renders the snapshot's tasks that match a search. named are the
+// tasks the query names by key or legacy ID (tasksNamed): they come first,
+// completed or not.
+func (snap *snapshot) searchItems(needle, ws string, named map[string]int, includeCompleted bool, loc *time.Location, today string) []keyed[taskOut] {
 	items := []keyed[taskOut]{}
 	labels := searchLabels(snap.labelList, needle)
 	for _, t := range snap.tasks {
-		if id := str(t, "id"); id == byKey && (ws == "" || snap.partition().Task(id) == ws) {
-			items = append(items, keyed[taskOut]{id: id, v: snap.render(t, loc, today, true)})
+		id := str(t, "id")
+		if rank, ok := named[id]; ok && (ws == "" || snap.partition().Task(id) == ws) {
+			// Both sort before a date, which starts taskKey.
+			items = append(items, keyed[taskOut]{key: strings.Repeat(" ", rank), id: id, v: snap.render(t, loc, today, true)})
 			continue
 		}
 		if !snap.listed(t, false) || (!includeCompleted && !isOpen(t)) {
@@ -113,8 +116,8 @@ var searchFields = []string{"title", "description", "labels", "blocked_by", "ser
 // It reads every task instead when the answer can depend on more of them (a
 // workspace filter walks parents, a split series reads every task), when a
 // relayed call marks content (markers are matched as text), or when too many
-// tasks match for the narrowing to pay. byKey is read whatever its text says.
-func (r *Registry) searchReader(userID, needle, workspace, byKey string) taskReader {
+// tasks match for the narrowing to pay. named are read whatever their text says.
+func (r *Registry) searchReader(userID, needle, workspace string, named map[string]int) taskReader {
 	if workspace != "" || r.mark != nil {
 		return nil
 	}
@@ -129,8 +132,8 @@ func (r *Registry) searchReader(userID, needle, workspace, byKey string) taskRea
 			return nil, false, err
 		}
 		matched := map[string]bool{}
-		if byKey != "" {
-			matched[byKey] = true
+		for id := range named {
+			matched[id] = true
 		}
 		for _, v := range vals {
 			switch v.Field {

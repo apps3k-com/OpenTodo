@@ -16,6 +16,7 @@ var kindNames = map[kind]string{
 	kStringList:      "string_list",
 	kPositiveInt:     "positive_int",
 	kKeyNumber:       "key_number",
+	kLegacyID:        "legacy_id",
 	kRecurrence:      "recurrence",
 	kID:              "id",
 	kReminderKind:    "reminder_kind",

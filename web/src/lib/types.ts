@@ -129,6 +129,8 @@ export interface Task extends TaskFields {
   numbers?: string[]
   /** On the copy a move to another sharing scope makes: the original's id, whose numbers the server gives it. */
   copied_from?: string | null
+  /** The ID the task had in another tool (legacy-ids): written once, not unique. */
+  legacy_id?: string | null
   /**
    * Recurrence rule in canonical form (docs/recurrence.md) or null. A task with a
    * rule is a series: completing it records an occurrence and moves `due` forward.
@@ -2366,6 +2368,8 @@ export interface ImportOptions {
   duplicates?: 'skip' | 'import'
   errors?: 'skip_rows' | 'abort'
   existing?: 'skip' | 'overwrite'
+  /** The file's own task IDs: `keys` (default) uses them as task keys, `legacy` keeps them as legacy IDs (legacy-ids). */
+  taskIds?: 'keys' | 'legacy'
   /** Workspace id that receives what the import creates (import-workspace); omitted = default, or an own export's own mapping. */
   workspace?: string
   /**

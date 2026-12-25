@@ -107,6 +107,10 @@ type Row struct {
 	Title    string
 	// Key is the task's key in the other tool, "OT-12", or "" (task-keys D11).
 	Key string
+	// Original is the ID the source shows people for the task, a key or not;
+	// StoredID the one it stores, for profiles without an origin; Legacy the one
+	// the file itself calls a legacy ID (legacy-ids D5). Each may be "".
+	Original, StoredID, Legacy string
 	// deviceSkip is the reason a device-content import skips the row
 	// (encrypted-reimport D2); empty otherwise.
 	deviceSkip string
@@ -463,6 +467,9 @@ type Options struct {
 	Sections string `json:"sections,omitempty"`
 	// Duplicates is "skip" (default) or "import" for possible duplicates.
 	Duplicates string `json:"duplicates,omitempty"`
+	// TaskIDs is what happens to the file's own task IDs: "keys" (default) uses
+	// them as task keys, "legacy" keeps them as legacy IDs (legacy-ids D5).
+	TaskIDs string `json:"taskIds,omitempty"`
 	// Errors is "skip_rows" (default) or "abort".
 	Errors string `json:"errors,omitempty"`
 	// Existing applies to own-export rows whose id exists: "skip" (default) or "overwrite".
@@ -538,6 +545,9 @@ func (o *Options) Normalize() error {
 		return err
 	}
 	if err := oneOf(&o.Duplicates, "duplicates", "skip", "import"); err != nil {
+		return err
+	}
+	if err := oneOf(&o.TaskIDs, "taskIds", "keys", TaskIDsLegacy); err != nil {
 		return err
 	}
 	if err := oneOf(&o.Errors, "errors", "skip_rows", "abort"); err != nil {

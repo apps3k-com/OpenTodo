@@ -96,6 +96,7 @@
                   "already_member",
                   "already_undone",
                   "already_uploaded",
+                  "ambiguous_id",
                   "assistant_busy",
                   "assistant_disabled",
                   "assistant_edits_off",
@@ -1183,6 +1184,15 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "legacy_id": {
+            "description": "The ID the task had in another tool (OpenSpec change legacy-ids, design D1-D3): written once, never changed (checkLegacyID), not unique. The server looks tasks up by it, so not content. Never copied by Duplicate.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "location": {
             "anyOf": [
@@ -15421,6 +15431,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -15534,6 +15545,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -15749,6 +15763,7 @@
                         "format": "example",
                         "sections": "example",
                         "targetProject": "example",
+                        "taskIds": "example",
                         "timeZone": "Europe/Rome",
                         "workspace": "example"
                       },
@@ -15864,6 +15879,9 @@
                                 "type": "string"
                               },
                               "targetProject": {
+                                "type": "string"
+                              },
+                              "taskIds": {
                                 "type": "string"
                               },
                               "timeZone": {
@@ -16087,6 +16105,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -16200,6 +16219,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -16507,6 +16529,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -16620,6 +16643,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -16840,6 +16866,7 @@
                     "format": "example",
                     "sections": "example",
                     "targetProject": "example",
+                    "taskIds": "example",
                     "timeZone": "Europe/Rome",
                     "workspace": "example"
                   },
@@ -16981,6 +17008,9 @@
                           "type": "string"
                         },
                         "targetProject": {
+                          "type": "string"
+                        },
+                        "taskIds": {
                           "type": "string"
                         },
                         "timeZone": {
@@ -28534,6 +28564,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
                   "key": null,
+                  "legacy_id": null,
                   "origin": null,
                   "past_keys": [],
                   "position": 1794906000114,
@@ -47452,6 +47483,7 @@
                       "labels": [
                         "00000000-0000-4000-8000-000000000004"
                       ],
+                      "legacy_id": null,
                       "origin": null,
                       "past_keys": [],
                       "position": 1794906000033,
@@ -47705,6 +47737,15 @@
                     },
                     "type": "array"
                   },
+                  "legacy_id": {
+                    "description": "The ID the task had in another tool. Written once.",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "location": {
                     "anyOf": [
                       {
@@ -47900,6 +47941,7 @@
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
                   "past_keys": [],
                   "position": 1794906000033,
@@ -48039,6 +48081,7 @@
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
                   "past_keys": [],
                   "position": 1794906000033,
@@ -48279,6 +48322,15 @@
                     },
                     "type": "array"
                   },
+                  "legacy_id": {
+                    "description": "The ID the task had in another tool. Written once.",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "location": {
                     "anyOf": [
                       {
@@ -48475,6 +48527,7 @@
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
                   "past_keys": [],
                   "position": 1794906000033,
@@ -49440,6 +49493,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000014",
                   "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-11-27",
                   "origin": null,
                   "past_keys": [],
@@ -49515,6 +49569,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000017",
                   "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-11-20",
                   "origin": null,
                   "past_keys": [],
@@ -49590,6 +49645,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000016",
                   "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-12-04",
                   "origin": null,
                   "past_keys": [],
@@ -50312,6 +50368,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000018",
                   "key": null,
+                  "legacy_id": null,
                   "origin": null,
                   "past_keys": [],
                   "position": 1794906000155,
@@ -53212,6 +53269,7 @@
                       "labels": [
                         "00000000-0000-4000-8000-000000000004"
                       ],
+                      "legacy_id": null,
                       "origin": null,
                       "past_keys": [],
                       "position": 1794906000033,

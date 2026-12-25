@@ -151,7 +151,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {
-            "description": "Task id or key (OT-12).",
+            "description": "Task id, key (OT-12) or legacy ID.",
             "type": "string"
           },
           "timezone": {
@@ -175,7 +175,7 @@
     {
       "name": "search_tasks",
       "title": "Search tasks",
-      "description": "Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) lists that task first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
+      "description": "Find tasks whose title or description contains the query (case-insensitive), or that carry a label named like it (the name holds the query, or the query is the name with a plural s or es: errands finds errand). A task key (OT-12) or legacy ID (the ID from another tool, WEB-4711) lists its tasks first, open or not. Open tasks only unless include_completed is true. Paged like list_tasks.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1363,7 +1363,7 @@
                   "type": "string"
                 },
                 "id": {
-                  "description": "Task id or key (OT-12).",
+                  "description": "Task id, key (OT-12) or legacy ID.",
                   "type": "string"
                 },
                 "labels": {
@@ -1511,7 +1511,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks), keys (OT-12) or legacy IDs, at most 50.",
             "items": {
               "type": "string"
             },
@@ -1545,7 +1545,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks), keys (OT-12) or legacy IDs, at most 50.",
             "items": {
               "type": "string"
             },
@@ -1575,7 +1575,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks), keys (OT-12) or legacy IDs, at most 50.",
             "items": {
               "type": "string"
             },
@@ -1646,7 +1646,7 @@
             ]
           },
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks), keys (OT-12) or legacy IDs, at most 50.",
             "items": {
               "type": "string"
             },
@@ -1819,7 +1819,7 @@
             "type": "string"
           },
           "task_id": {
-            "description": "Task id or key (OT-12).",
+            "description": "Task id, key (OT-12) or legacy ID.",
             "type": "string"
           }
         },
@@ -1845,7 +1845,7 @@
         "additionalProperties": false,
         "properties": {
           "ids": {
-            "description": "Task ids (see list_tasks or search_tasks) or keys (OT-12), at most 50.",
+            "description": "Task ids (see list_tasks or search_tasks), keys (OT-12) or legacy IDs, at most 50.",
             "items": {
               "type": "string"
             },
@@ -2224,7 +2224,7 @@
             "type": "string"
           },
           "task_id": {
-            "description": "Task id or key (OT-12).",
+            "description": "Task id, key (OT-12) or legacy ID.",
             "type": "string"
           },
           "text": {
@@ -2392,7 +2392,7 @@
                   "type": "integer"
                 },
                 "task_id": {
-                  "description": "Task id or key (OT-12).",
+                  "description": "Task id, key (OT-12) or legacy ID.",
                   "type": "string"
                 },
                 "urgent": {
@@ -3097,7 +3097,7 @@
             "type": "boolean"
           },
           "task_id": {
-            "description": "Task id or key (OT-12).",
+            "description": "Task id, key (OT-12) or legacy ID.",
             "type": "string"
           }
         },
@@ -3165,7 +3165,7 @@
                   "type": "string"
                 },
                 "task_id": {
-                  "description": "Task id or key (OT-12).",
+                  "description": "Task id, key (OT-12) or legacy ID.",
                   "type": "string"
                 }
               },

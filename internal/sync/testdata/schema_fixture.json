@@ -312,6 +312,7 @@
       "habit_unit",
       "ical_extra",
       "labels",
+      "legacy_id",
       "location",
       "note_mentions",
       "notes_doc",

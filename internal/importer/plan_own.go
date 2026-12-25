@@ -142,6 +142,9 @@ func (pl *planner) planOwn(rows []Row) []change {
 				if _, isAppend := opsync.AppendID(f.name); isAppend && existing[f.name] != nil {
 					continue // an append id takes one text; a folded one stays folded
 				}
+				if f.name == "legacy_id" && !opsync.IsNull(existing[f.name]) {
+					continue // it never changes (legacy-ids D2)
+				}
 				if !jsonEqual(existing[f.name], f.value) {
 					diff = append(diff, f)
 				}

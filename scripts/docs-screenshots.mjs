@@ -1103,6 +1103,17 @@ const shots = [
     const d = p.getByTestId('project-key'); await d.waitFor(); await settle(p, 400)
     return clipOf(p, d, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
+  // Legacy IDs (legacy-ids): the import screen's fields, with the original IDs kept beside new keys.
+  { name: 'legacy-ids', server: P, async run(p) {
+    await go(p, plainBase, '/settings/import', () => p.getByRole('heading', { level: 1 }).first().waitFor())
+    await p.waitForFunction(() => document.querySelector('#import-file') && !document.querySelector('#import-file').disabled, null, { timeout: 20000 })
+    await p.locator('#import-file').setInputFiles('internal/importer/testdata/linear-csv/export.csv')
+    await p.getByRole('heading', { level: 2, name: /^Preview · / }).waitFor({ timeout: 20000 })
+    await p.locator('[data-import-task-ids]').selectOption('legacy'); await settle(p, 400)
+    const grid = p.locator('[data-import-task-ids]').locator('xpath=ancestor::section[1]')
+    await grid.evaluate((el) => el.scrollIntoView({ block: 'center' })); await settle(p, 400)
+    return clipOf(p, grid, 16)
+  } },
   // Habits (habits-home): the Habits screen, and a habit's page with its numbers and month.
   { name: 'habits', server: P, async run(p, { ctx }) {
     await habitsScene(ctx)

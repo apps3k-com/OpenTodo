@@ -348,6 +348,7 @@ func (s *Server) dispatch(ctx context.Context, c agenttools.Caller, cl Client, m
 const Instructions = "Read-only access to this user's OpenTodo projects and tasks. " +
 	"Due dates are floating calendar dates (and optional wall-clock times) unless they name a time zone; " +
 	"pass the user's IANA time zone as `timezone` to tools that evaluate today or upcoming dates (default UTC). " +
+	"A task can be named by its id, by its key (OT-12) or by its legacy ID, the ID it had in another tool (WEB-4711); a key wins over a legacy ID that reads the same. " +
 	"Results carry server_time; changes made offline on a device appear only after it syncs. Nothing can be modified through this server. " +
 	agenttools.Notice
 
@@ -355,6 +356,7 @@ const Instructions = "Read-only access to this user's OpenTodo projects and task
 const WriteInstructions = "Access to this user's OpenTodo projects and tasks, with write tools the user allowed. " +
 	"Due dates are floating calendar dates (and optional wall-clock times) unless they name a time zone; " +
 	"pass the user's IANA time zone as `timezone` (default UTC). Results carry server_time; changes made offline on a device appear only after it syncs. " +
+	"A task can be named by its id, by its key (OT-12) or by its legacy ID, the ID it had in another tool (WEB-4711); a key wins over a legacy ID that reads the same. " +
 	"Every change goes into the task's history, labelled as made by an AI assistant, and can be undone by the user; nothing is ever deleted permanently. " +
 	"Make only the changes the user asked for, and confirm before changing many items. " + agenttools.Notice
 

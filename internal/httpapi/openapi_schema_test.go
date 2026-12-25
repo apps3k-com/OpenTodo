@@ -62,6 +62,7 @@ var kindSchemas = map[string]schema{
 	"focus_session":    {"type": "number"},
 	"nullable_number":  {"type": []any{"number", "null"}},
 	"positive_int":     {"type": []any{"integer", "null"}, "minimum": 1},
+	"legacy_id":        {"type": []any{"string", "null"}, "minLength": 1, "maxLength": opsync.MaxLegacyID, "description": "The ID the task had in another tool. Written once."},
 	"key_number":       {"type": []any{"integer", "null"}, "minimum": 1, "maximum": opsync.MaxKeyStart},
 	"offset_minutes":   {"type": []any{"integer", "null"}, "description": "Minutes relative to the due time (negative: before)."},
 	"instant":          {"type": []any{"integer", "null"}, "description": "A point in time in Unix milliseconds."},
