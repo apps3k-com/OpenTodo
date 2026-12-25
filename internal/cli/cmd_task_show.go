@@ -88,7 +88,7 @@ func taskShow(a *App, ctx context.Context, g *globalFlags, args []string) error 
 	} else if len(t.Location) > 0 && string(t.Location) != "null" {
 		place = "(encrypted)"
 	}
-	fmt.Fprintf(a.Stdout, "%s  %s\n", shortID(t.ID), t.Title)
+	fmt.Fprintf(a.Stdout, "%s  %s\n", t.ref(), t.Title)
 	if t.Due != nil {
 		d := t.Due.Date
 		if t.Due.Time != nil {

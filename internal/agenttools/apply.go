@@ -77,6 +77,8 @@ func applyError(err error) error {
 			msg = "your role does not allow this change; nothing was applied"
 		case opsync.ReasonScopeChange:
 			msg = "a task cannot move between projects that are shared differently; nothing was applied"
+		case opsync.ReasonKeyTaken:
+			msg = "another project has or had this key; choose a different key_prefix; nothing was applied"
 		case opsync.ReasonTooManyAppends:
 			msg = fmt.Sprintf("this note already holds %d appended texts that no device has merged yet; open it on a device first; nothing was applied", opsync.MaxPendingAppends)
 		case opsync.ReasonAppendTaken:

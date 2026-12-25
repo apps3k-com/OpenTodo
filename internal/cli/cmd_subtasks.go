@@ -142,6 +142,6 @@ func (a *App) printTree(all []task, t *task, kids []task) {
 		if k.CompletedAt != nil {
 			mark = "[x]"
 		}
-		fmt.Fprintf(a.Stdout, "  %s %s  %s\n", mark, shortID(k.ID), k.Title)
+		fmt.Fprintf(a.Stdout, "  %s %s  %s\n", mark, k.ref(), k.Title)
 	}
 }

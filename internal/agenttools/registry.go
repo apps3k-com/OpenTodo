@@ -367,7 +367,7 @@ func (r *Registry) Plan(ctx context.Context, c Caller, name string, rawArgs json
 	if !ok {
 		return Plan{}, argErr("unknown tool: " + name)
 	}
-	a, err := parseArgs(rawArgs)
+	a, err := r.taskArgs(ctx, c.UserID, rawArgs)
 	if err != nil {
 		return Plan{}, err
 	}
@@ -478,6 +478,9 @@ func (r *Registry) write(ctx context.Context, c Caller, name string, rawArgs jso
 	}
 	*count = p.Count
 	out := p.Result
+	if err := r.addKeys(ctx, c.UserID, p.Changes, out); err != nil {
+		return nil, err
+	}
 	out["server_time"] = r.serverTime()
 	out["_notice"] = Notice
 	return out, nil

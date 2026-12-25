@@ -43,6 +43,7 @@ func init() {
 				"position":           positionProp,
 				"workspace_id":       map[string]any{"type": []string{"string", "null"}, "description": "Move the project to this workspace (see list_workspaces), or null for the default workspace. Only the project's owner may."},
 				"flow_mode":          projectFlowProp,
+				"key_prefix":         keyPrefixProp,
 				"status":             projectStatusProp,
 				"reusable":           map[string]any{"type": "boolean", "description": "A reusable list (shopping, packing): adding an item already there reopens it instead of duplicating it."},
 				"aisles":             map[string]any{"type": "boolean", "description": "In a reusable list, sort new items into aisle sections (produce, dairy, …) in the app."},
@@ -179,7 +180,7 @@ func (r *Registry) claimIDs(ctx context.Context, c Caller, cs ChangeSet, chosen 
 // ---- update_project ----
 
 func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
-	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "status", "reusable", "aisles", "no_next_action", "description", "append_description"); err != nil {
+	if err := a.only("", "id", "name", "color", "icon", "parent_id", "position", "workspace_id", "flow_mode", "key_prefix", "status", "reusable", "aisles", "no_next_action", "description", "append_description"); err != nil {
 		return Plan{}, err
 	}
 	if a.present("description") && a.present("append_description") {
@@ -219,6 +220,11 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 		return Plan{}, err
 	} else if has {
 		patch["flow_mode"] = v
+	}
+	if v, has, err := a.keyPrefix(); err != nil {
+		return Plan{}, err
+	} else if has {
+		patch["key_prefix"] = v
 	}
 	if v, has, err := a.projectStatus(); err != nil {
 		return Plan{}, err
@@ -266,7 +272,7 @@ func (r *Registry) planUpdateProject(ctx context.Context, c Caller, a args, over
 		}
 	}
 	if len(patch) == 0 {
-		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, status, reusable, aisles, no_next_action, description or append_description")
+		return Plan{}, argErr("nothing to change: give name, color, icon, parent_id, position, workspace_id, flow_mode, key_prefix, status, reusable, aisles, no_next_action, description or append_description")
 	}
 	role := snap.role(id)
 	for f := range patch {

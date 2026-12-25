@@ -550,6 +550,7 @@
         "flags": {
           "color": "string",
           "idempotency-key": "string",
+          "key": "string",
           "parent": "string"
         },
         "output": {
@@ -573,6 +574,7 @@
         },
         "flags": {
           "aisles": "bool",
+          "key": "string",
           "no-aisles": "bool",
           "no-reusable": "bool",
           "parent": "string",
@@ -1437,6 +1439,7 @@
         "created_at": "number",
         "deleted_at": "number|null",
         "id": "string",
+        "key_prefix": "string|null",
         "name": "string",
         "owner_id": "string",
         "parent_id": "string|null",
@@ -1568,6 +1571,7 @@
         "estimate_minutes": "integer|null",
         "evening": "boolean",
         "id": "string",
+        "key": "string|null",
         "labels": "array",
         "location": "object|string|null",
         "location.address": "string",
@@ -1582,6 +1586,7 @@
         "origin.title": "string",
         "origin.url": "string",
         "parent_id": "string|null",
+        "past_keys": "array",
         "position": "number",
         "priority": "integer",
         "project_id": "string|null",
@@ -3047,6 +3052,7 @@
         "flow_mode": "string?",
         "icon": "string|null?",
         "id": "string?",
+        "key_prefix": "string|null?",
         "name": "string",
         "parent_id": "string?",
         "workspace_id": "string|null?"
@@ -3663,6 +3669,7 @@
         "flow_mode": "string?",
         "icon": "string|null?",
         "id": "string",
+        "key_prefix": "string|null?",
         "name": "string?",
         "no_next_action": "boolean?",
         "parent_id": "string|null?",
