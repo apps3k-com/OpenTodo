@@ -105,6 +105,8 @@ const COUNTED = new Set(['task', 'project', 'comment', 'time_entry'])
  * Same list as `Opaque` in internal/activity.
  */
 export const OPAQUE = new Set(['task.notes_doc', 'project.notes_doc', 'note.notes_doc'])
+/** The fields behind task keys that nobody writes by hand (task-keys). Same as `serverKept` in internal/activity. */
+export const SERVER_KEPT = new Set(['task.numbers', 'task.copied_from', 'project.past_prefixes'])
 /**
  * Ops that never form or join an event (editor-everywhere): a comment's reactions,
  * a task's note_mentions, which travel with the note edit, and a time entry's
@@ -112,7 +114,7 @@ export const OPAQUE = new Set(['task.notes_doc', 'project.notes_doc', 'note.note
  * internal/activity.
  */
 const quiet = (op: { entity: string; field: string }) =>
-  OPAQUE.has(`${op.entity}.${op.field}`) || (op.entity === 'task' && op.field === 'note_mentions') || (op.entity === 'comment' && op.field.startsWith('reactions.')) || op.field.startsWith('appends.') ||
+  OPAQUE.has(`${op.entity}.${op.field}`) || SERVER_KEPT.has(`${op.entity}.${op.field}`) || (op.entity === 'task' && op.field === 'note_mentions') || (op.entity === 'comment' && op.field.startsWith('reactions.')) || op.field.startsWith('appends.') ||
   (op.entity === 'time_entry' && op.field === 'note') ||
   (op.entity === 'comment' && (op.field === 'note_id' || op.field === 'anchor' || op.field === 'resolved_at'))
 const counts = (op: { entity: string; field: string }) => COUNTED.has(op.entity) && !quiet(op)
@@ -569,7 +571,7 @@ const FIELD_LABELS = translatedMap<string>({
   position: msg('the order'), estimate_minutes: msg('the estimate'), recurrence: msg('the repeat rule'), name: msg('the name'), color: msg('the colour'),
   series_id: msg('the series'), deadline: msg('the deadline'),
   start: msg('when it starts'), start_time: msg('when it starts'), evening: () => t('This Evening', { context: 'activity' }), origin: msg('the origin'),
-  day_part: msg('the part of the day'), sector: msg('the time sector'),
+  day_part: msg('the part of the day'), sector: msg('the time sector'), key_prefix: msg('the key'), key_start: msg('the start number'),
 })
 
 /** The event kinds a project activity view can filter by, with labels. */

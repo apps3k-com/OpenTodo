@@ -61,6 +61,12 @@ export interface Project extends ProjectFields {
   flow_mode?: string
   /** The stored status (project-review-cadence), kept as received; read it with `projectStatusOf` from lib/reviewCadence.ts. */
   status?: string
+  /** The project's key (task-keys), the OT of OT-12, or null. */
+  key_prefix?: string | null
+  /** The number its tasks start at, or null for 1. */
+  key_start?: number | null
+  /** Its earlier keys, which keep opening its tasks; the server keeps the list. */
+  past_prefixes?: string[]
   _clock: Clock
 }
 
@@ -119,6 +125,10 @@ export interface Task extends TaskFields {
    * the task's shared project, plaintext. Optional on older rows; read with `?? []`.
    */
   note_mentions?: string[]
+  /** The numbers the server gave the task, "<project id>:<n>" each (task-keys). Read the key with `useTaskKey`. */
+  numbers?: string[]
+  /** On the copy a move to another sharing scope makes: the original's id, whose numbers the server gives it. */
+  copied_from?: string | null
   /**
    * Recurrence rule in canonical form (docs/recurrence.md) or null. A task with a
    * rule is a series: completing it records an occurrence and moves `due` forward.

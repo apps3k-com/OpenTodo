@@ -313,7 +313,7 @@ after the backup therefore come back, and when two devices disagree the newer
 edit wins, exactly as in normal sync. No task is duplicated. Devices that are
 offline do this when they reconnect. See [docs/sync.md](sync.md#log-generation).
 
-[Task keys](sync.md#task-keys) come back the same way. One case differs: a task made
+[Task keys](task-keys.md) come back the same way. One case differs: a task made
 after the backup can find its number already given to a task made after the
 restore, before its device synced. It then gets a new number.
 

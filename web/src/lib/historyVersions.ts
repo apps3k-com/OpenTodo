@@ -35,9 +35,10 @@ export interface Version {
 /**
  * Fields that are bookkeeping, never a change a person reads: the list order, the
  * creation time (which marks the creating version), who completed a task (it rides
- * with completed_at, completed-date-filters D5) and who created it (task-created-by).
+ * with completed_at, completed-date-filters D5), who created it (task-created-by) and
+ * the numbers behind its keys (task-keys).
  */
-const HIDDEN = new Set(['position', 'created_at', 'completed_by', 'created_by'])
+const HIDDEN = new Set(['position', 'created_at', 'completed_by', 'created_by', 'numbers', 'copied_from'])
 
 /**
  * Change sets in any order → versions, newest first. Sets merge when they share

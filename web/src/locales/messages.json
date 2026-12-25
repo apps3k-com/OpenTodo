@@ -13,6 +13,9 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/assistant/blocks/ProposalShapes.tsx"
   ],
+  "(another project uses this key)": [
+    "web/src/lib/sharing.ts"
+  ],
   "(archived)": [
     "web/src/lib/facets.ts"
   ],
@@ -2034,6 +2037,7 @@
     "web/src/app/LabelsView.tsx"
   ],
   "Another project uses this key.": [
+    "web/src/app/ProjectKeyDialog.tsx",
     "web/src/lib/i18n/errors.ts"
   ],
   "Another time": [
@@ -4492,6 +4496,7 @@
     "web/src/app/assistant/MessageActions.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
+    "web/src/app/task-detail/TaskKey.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
   "Copied {subtasks} to {target}": [
@@ -4511,6 +4516,7 @@
     "web/src/app/ConnectApp.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/OAuthClients.tsx",
+    "web/src/app/ProjectKeyDialog.tsx",
     "web/src/app/SyncDetails.tsx",
     "web/src/app/TokensSection.tsx",
     "web/src/app/WorkspaceInvites.tsx",
@@ -4579,6 +4585,10 @@
   "Copy subtasks to project": [
     "web/src/app/bulk/BulkActions.tsx"
   ],
+  "Copy task key": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx",
+    "web/src/app/task-detail/TaskKey.tsx"
+  ],
   "Copy this code and paste it as a bookmark's address:": [
     "web/src/app/CaptureSettings.tsx"
   ],
@@ -4591,6 +4601,11 @@
   ],
   "Copy this {what} now. It will not be shown again.": [
     "web/src/app/TokensSection.tsx"
+  ],
+  "Copy {key}": [
+    "web/src/app/ProjectKeyDialog.tsx",
+    "web/src/app/palette/registry.ts",
+    "web/src/app/task-detail/TaskKey.tsx"
   ],
   "Copy {label}": [
     "web/src/app/CaldavPanel.tsx"
@@ -8041,6 +8056,12 @@
   "Get whatever is on your mind into the Inbox the moment it appears.": [
     "web/src/lib/method/vocabulary.json"
   ],
+  "GitHub autolink": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
+  "GitHub uses GH for its own issues.": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "GitHub’s public service.": [
     "web/src/app/IssueEditor.tsx"
   ],
@@ -9791,6 +9812,9 @@
   ],
   "Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.": [
     "web/src/app/SettingsView.tsx"
+  ],
+  "Key|project": [
+    "web/src/app/ProjectKeyDialog.tsx"
   ],
   "Kind": [
     "web/src/app/FeedView.tsx",
@@ -15759,6 +15783,9 @@
   "Redone: {step}.": [
     "web/src/app/bulk/UndoToast.tsx"
   ],
+  "Reference prefix": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Refresh": [
     "web/src/app/WebhooksPanel.tsx"
   ],
@@ -16925,6 +16952,7 @@
     "web/src/app/NamePrompt.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/PlanView.tsx",
+    "web/src/app/ProjectKeyDialog.tsx",
     "web/src/app/RemindersField.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/SavedViewView.tsx",
@@ -18702,6 +18730,9 @@
   "Start a timer": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Start after {key}.": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Start again: choose a passphrase.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -18742,6 +18773,9 @@
   ],
   "Start guide · {n} of 3 done": [
     "web/src/app/FirstDay.tsx"
+  ],
+  "Start number": [
+    "web/src/app/ProjectKeyDialog.tsx"
   ],
   "Start on": [
     "web/src/app/TemplateDialogs.tsx",
@@ -19301,6 +19335,7 @@
     "web/src/app/goals/GoalPage.tsx"
   ],
   "Target URL": [
+    "web/src/app/ProjectKeyDialog.tsx",
     "web/src/app/WebhooksPanel.tsx"
   ],
   "Target date": [
@@ -19339,6 +19374,13 @@
     "web/src/app/PanelHost.tsx",
     "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Task key": [
+    "web/src/app/ProjectKeyDialog.tsx",
+    "web/src/app/task-detail/TaskKey.tsx"
+  ],
+  "Task key…": [
+    "web/src/app/menus/projectMenu.tsx"
   ],
   "Task lists": [
     "web/src/lib/settingsCopy.ts"
@@ -23133,6 +23175,9 @@
   "Use 1 to 64 letters, digits, - or _.": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
+  "Use 2 to 10 letters and digits, a letter first.": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Use Invite someone to give them an account on this server.": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -24433,6 +24478,9 @@
   "Your sentence and the names of your projects, sections, labels, views and webhooks go to the assistant’s provider. Nothing is saved until you save the routine.": [
     "web/src/app/routines/DescribeIt.tsx"
   ],
+  "Your server can read the key.": [
+    "web/src/app/ProjectKeyDialog.tsx"
+  ],
   "Your server cannot be reached. Try again when you are online.": [
     "web/src/app/ReauthDialog.tsx",
     "web/src/app/ServerArchivePanel.tsx"
@@ -25505,6 +25553,9 @@
   "keep, where, only, select": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "key": [
+    "web/src/lib/history.ts"
+  ],
   "kind must be light or dark.": [
     "web/src/lib/theme/files.ts"
   ],
@@ -26292,6 +26343,9 @@
   "start date": [
     "web/src/lib/rules/summary.ts"
   ],
+  "start number": [
+    "web/src/lib/history.ts"
+  ],
   "stopped waiting for other tasks": [
     "web/src/lib/activity.ts"
   ],
@@ -26391,6 +26445,9 @@
   ],
   "the joined text": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "the key": [
+    "web/src/lib/activity.ts"
   ],
   "the labels": [
     "web/src/lib/activity.ts"
@@ -26542,6 +26599,9 @@
   ],
   "the start": [
     "web/src/app/routines/words.tsx"
+  ],
+  "the start number": [
+    "web/src/lib/activity.ts"
   ],
   "the summary": [
     "web/src/lib/rules/sentence.ts"

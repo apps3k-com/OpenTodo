@@ -6,6 +6,7 @@ import type { Project } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Button, Icon, Tooltip } from '../../ui'
 import { TitleField } from '../TitleField'
+import { TaskKey } from './TaskKey'
 import { Suspense } from 'react'
 import { lazy } from '../../lib/lazy'
 
@@ -40,11 +41,14 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
           </span>
         </button>
       </span>
+      <div className="min-w-0 flex-1">
       {/* The title grows with its text, up to eight lines (issue 859); Enter commits. */}
       <TitleField multiline title={task.title} due={task.due} value={m.title} onChange={m.setTitle} onCommit={m.commitTitle}
         projects={projects} labels={m.labelList} readOnly={readOnly} fieldRef={m.titleField}
         className={`block w-full resize-none overflow-hidden rounded-control bg-transparent font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 ${page ? 'text-h1' : 'text-title'} ${done ? 'text-faint line-through' : ''}`}
         ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
+      <TaskKey task={task} />
+      </div>
       {m.copied && <span role="status" className="text-meta text-muted">{t('Link copied')}</span>}
       {m.pageStatus && (
         <Tooltip label={t('This task has a page anyone with its link can open')}>

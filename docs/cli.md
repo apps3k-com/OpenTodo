@@ -175,7 +175,7 @@ With a [Today limit](today-limit.md) on, `ot today` prints the tasks in the slot
 
 ### Task keys
 
-In a project with a [key](sync.md#task-keys), lists show it in place of the short id, and every command that takes a task takes the key, in any case:
+In a project with a [key](task-keys.md), lists show it in place of the short id, and every command that takes a task takes the key, in any case:
 
 ```bash
 ot project edit OpenTodo --key OT   # its tasks become OT-1, OT-2, …; --key none hides them

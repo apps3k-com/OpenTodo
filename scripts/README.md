@@ -96,6 +96,15 @@ node scripts/e2e-offline.mjs
 
 The unit tests of the built service worker and manifest (`web/src/lib/serviceWorker.test.ts`, `web/src/ui/workbench.test.ts`) skip without a build; `npm run test:built` (in `web/`, after `npm run build`) runs them with `REQUIRE_BUILT=1`, which fails instead of skipping. CI runs it after the web build.
 
+## `e2e-task-keys.mjs`
+
+Task keys on two devices (`task-keys`), run by `make e2e`: one account in two browsers, both offline, each adds a task to a project with the key `OT`. Back online the two tasks have two numbers, the same on both; `/task/ot-1` opens without a network; and a task moved to another project opens by its old key and its new one.
+
+```bash
+make build
+node scripts/e2e-task-keys.mjs
+```
+
 ## `e2e-language.mjs`
 
 The device's language only (OpenSpec change `precache-device-language`), run by `make e2e`: a browser set to German registers the owner on a **fresh** server and opens the app. Once the built service worker controls the page, its caches must hold the German interface catalogue and no other, and an offline reload must still show German.
