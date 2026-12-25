@@ -885,7 +885,7 @@ Every `/api/v1/tasks/{id}` route takes a key, current or past and in any case, i
 
 `key_prefix` (string or null, project's owner and admins) takes 2 to 10 letters and digits, a letter first, stored in upper case; `GH` and other shapes are `400 invalid_input`, and one another project has or had is `409 key_taken`. A project can have at most 20 keys over time. `past_prefixes` lists the project's earlier keys.
 
-To go on from another tool's numbers, the owner and admins set `key_start` (a whole number from 1 to 100,000,000, or null): the next task gets that number, or the one after the highest given if that is higher. `POST /api/v1/tasks` takes a `key` (`OT-7`) with the `project_id` of the project that has this key now; the task then has exactly that number. `409 key_taken` when a task has or had the number, or when it is higher than you may give: 100,000,000 for the owner and admins, 10,000 above the project's count or `key_start` for editors.
+To go on from another tool's numbers, the owner and admins set `key_start` (a whole number from 1 to 100,000,000, or null): the next task gets that number, or the one after the highest given if that is higher. `POST /api/v1/tasks` takes a `key` (`OT-7`) with the `project_id` of the project that has this key now; the task then has exactly that number. `409 key_taken` when a task has or had the number, or when it is higher than you may give: 100,000,000 for the owner and admins, 10,000 above the project's count or `key_start` for editors. Whole files go through the [import](import.md#task-keys).
 
 ```sh
 curl -X PATCH -H "Authorization: Bearer $T" -d '{"key_prefix":"OT"}' $BASE/api/v1/projects/$PROJECT

@@ -213,7 +213,18 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 	if err := s.targetWorkspace(ctx, uid, opts, st); err != nil {
 		return nil, err
 	}
+	spaces := map[string]opsync.KeySpace{}
+	var spaceErr error
+	st.KeySpace = func(project string) opsync.KeySpace {
+		if _, ok := spaces[project]; !ok && spaceErr == nil {
+			spaces[project], spaceErr = s.sync.KeySpace(ctx, uid, project)
+		}
+		return spaces[project]
+	}
 	plan := BuildPlan(parsed, opts, st, s.now(), s.newID)
+	if spaceErr != nil {
+		return nil, spaceErr
+	}
 	if opts.Format != "" && !write {
 		if d := DetectedFormat(data, opts.maxBytesOrDefault()); d != "" && d != plan.Format {
 			plan.Detected = d

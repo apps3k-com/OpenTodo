@@ -38,11 +38,11 @@
 
 - [x] 6.1 `project.key_start`: next number, back-fill, bounds and who may set it, the further reach of owners' claims; `go test ./internal/sync -run 'TestKeyStart|TestNumberClaims'`
 - [x] 6.2 `POST /api/v1/tasks` with `key`, `key_start` on projects; `go test ./internal/httpapi -run TestTaskKey`
-- [ ] 6.3 Imports (design D11): CSV, generic JSON, Linear and Vikunja; `go test ./internal/importer -run Keys`
+- [x] 6.3 Imports (design D11): CSV, generic JSON, Linear and Vikunja; `go test ./internal/importer -run Keys`
 - [x] 6.4 Start number in the project's Key setting; the key in the task page's facts column and in the timeline; `npx vitest run src/app/taskKeys.test.tsx src/app/timelineView.test.tsx`
 
 ## 7. Docs and release
 
-- [ ] 7.1 `docs/task-keys.md`, `docs/sync.md`, `docs/api.md`, `docs/mcp.md`, `docs/cli.md`, `docs/e2ee.md`, `docs/backups.md`; `make docs && make docs-check`
+- [x] 7.1 `docs/task-keys.md`, `docs/sync.md`, `docs/api.md`, `docs/mcp.md`, `docs/cli.md`, `docs/e2ee.md`, `docs/backups.md`; `make docs && make docs-check`
 - [ ] 7.2 A numeric autolink on a real GitHub repository: a commit, a pull request and an issue link `OT-12`; note what `BOT-12` and `ot-12` do and say it in the guide
-- [ ] 7.3 `changelog.d/Added/task-keys.md`, `make bundle-budget`, security review of the diff, `make check`
+- [x] 7.3 `changelog.d/Added/task-keys.md`, `make bundle-budget`, security review of the diff, `make check`
