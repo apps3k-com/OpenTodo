@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import vectors from '../../../internal/taskkey/taskkey.vectors.json'
 import { autolinkOf, parseEntry, parseKey, prefixesOf, taskByKey, taskKeyOf, validPrefix } from './taskKey'
+
+type Case<T> = { in: string } & Partial<T>
+// Read, not imported: the image build type-checks the web app without this file.
+const vectors = JSON.parse(readFileSync(new URL('../../../internal/taskkey/taskkey.vectors.json', import.meta.url), 'utf8')) as {
+  prefixes: Case<{ ok: boolean }>[]; keys: Case<{ prefix: string; number: number }>[]; entries: Case<{ project: string; number: number }>[]
+}
 
 describe('task keys', () => {
   it('reads the shared vectors as the server does', () => {
