@@ -87,7 +87,7 @@ func TestSearchAndFilterFindPluralLabels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	narrow, err := f.reg.loadWith(ctx, "u1", f.reg.searchReader("u1", "errands", ""))
+	narrow, err := f.reg.loadWith(ctx, "u1", f.reg.searchReader("u1", "errands", "", nil))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -84,6 +84,9 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 	if err := b.checkSeriesMoves(); err != nil {
 		return b.res, err
 	}
+	if err := b.giveNumbers(); err != nil {
+		return b.res, err
+	}
 	b.refused = append(b.refused, pre...)
 	return b.finish(guard)
 }
@@ -140,6 +143,7 @@ type applyBatch struct {
 	// NUL id); a projection written without one is a plain-text replacement.
 	docs     map[string]bool
 	splits   map[string]map[string]string // per scope: piece -> the series it continues
+	ceilings map[string]int64             // per project: the highest number the author may claim (taskkeys.go)
 	newestTS int64                        // the newest stored timestamp, for the server clock
 	res      ApplyResult
 }
@@ -297,6 +301,17 @@ func (b *applyBatch) store(op Op, scope string) error {
 			return err
 		}
 	}
+	if op.Field == "numbers" || op.Field == "past_prefixes" {
+		var err error
+		sent := op
+		if op.Value, filtered, err = b.claimKeys(op); err != nil {
+			return err
+		}
+		if filtered && b.strict {
+			// A caller that names a task's number gets that one or none (task-keys D12).
+			return b.reject(sent, ReasonKeyTaken, "", Rejection{})
+		}
+	}
 	if err := b.noteDueWrite(op, scope); err != nil {
 		return err
 	}
@@ -309,6 +324,17 @@ func (b *applyBatch) store(op Op, scope string) error {
 		return nil
 	}
 	b.rs.noteBlockedBy(op, scope)
+	switch op.Field {
+	case "key_prefix":
+		if err := b.registerPrefix(op.EntityID, scope); err != nil {
+			return err
+		}
+	case "numbers", "past_prefixes":
+		// The claim holds also when the op lost to a newer value.
+		if err := b.writeHeldRaw(scope, op.Entity, op.EntityID, op.Field, op.Value); err != nil {
+			return err
+		}
+	}
 	if filtered {
 		op.Actor = b.userID
 		b.rewritten = append(b.rewritten, op)

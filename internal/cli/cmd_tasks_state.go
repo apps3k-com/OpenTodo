@@ -65,7 +65,7 @@ func setCompleted(a *App, ctx context.Context, g *globalFlags, args []string, na
 			a.target(refOf[t.ID], t.ID, t.Title, "unchanged")
 			results = append(results, withStatus(t.Raw, refOf[t.ID], "unchanged"))
 			if !g.json {
-				fmt.Fprintf(a.Stdout, "%-8s %s  %s\n", "unchanged", shortID(t.ID), t.Title)
+				fmt.Fprintf(a.Stdout, "%-8s %s  %s\n", "unchanged", t.ref(), t.Title)
 			}
 			continue
 		}
@@ -76,7 +76,7 @@ func setCompleted(a *App, ctx context.Context, g *globalFlags, args []string, na
 		}
 		results = append(results, withStatus(raw, refOf[t.ID], status))
 		if !g.json {
-			fmt.Fprintf(a.Stdout, "%-8s %s  %s\n", name, shortID(t.ID), t.Title)
+			fmt.Fprintf(a.Stdout, "%-8s %s  %s\n", name, t.ref(), t.Title)
 		}
 	}
 	if g.json {
@@ -118,7 +118,7 @@ func cmdRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	// Off a terminal or with --json, a.parse already refused without --yes.
 	if !*yes && !a.dryRun() {
 		for _, t := range targets {
-			fmt.Fprintf(a.Stderr, "  %s  %s\n", shortID(t.ID), t.Title)
+			fmt.Fprintf(a.Stderr, "  %s  %s\n", t.ref(), t.Title)
 		}
 		ok, err := a.confirm(fmt.Sprintf("Delete %d task(s)?", len(targets)))
 		if err != nil {
@@ -136,7 +136,7 @@ func cmdRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		}
 		results = append(results, withStatus(t.Raw, refOf[t.ID], "deleted"))
 		if !g.json {
-			fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(t.ID), t.Title)
+			fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", t.ref(), t.Title)
 		}
 	}
 	if g.json {

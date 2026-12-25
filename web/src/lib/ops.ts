@@ -122,10 +122,11 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
 
 /**
  * Fields the server may store with a different value than the device sent, keeping
- * the op's clock (comments-and-activity D2: mentions are filtered to members). When
+ * the op's clock (comments-and-activity D2: mentions are filtered to members;
+ * task-keys: a number another task has is dropped). When
  * the server's copy arrives with the clock the row already has, its value is adopted.
  */
-const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
+const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions', 'task.numbers', 'project.past_prefixes'])
 
 /**
  * Apply ops to the local store using per-field last-writer-wins. Safe to call with
@@ -1098,7 +1099,7 @@ export async function planTaskParent(id: string, parentId: string | null): Promi
  * different project, and changing a task's project clears its section (board-view).
  */
 // blocked_by stays behind: blockers live in one sharing scope (task-dependencies D5).
-const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
+const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin', 'legacy_id'] as const
 
 /**
  * Copy tasks into `projectId` under new ids, keeping parent links between copied
@@ -1128,6 +1129,8 @@ function copyTasks(
     if (typeof patch.sector !== 'string' || !patch.sector) delete patch.sector
     // The copy keeps where the task came from (task-origin); none needs no op.
     if (!patch.origin || typeof patch.origin !== 'object') delete patch.origin
+    // And the ID it had in another tool (legacy-ids D2); none needs no op.
+    if (!patch.legacy_id) delete patch.legacy_id
     // Custom field values travel with the copy (custom-fields), one op each.
     if (tk.fields && Object.keys(tk.fields).length) patch.fields = { ...tk.fields }
     // The copy keeps who completed it (completed-date-filters D5); unknown stays null.
@@ -1139,6 +1142,8 @@ function copyTasks(
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
+    // The copy answers to the original's keys (task-keys D4), which this device may not know yet.
+    patch.copied_from = tk.id
     patch.deleted_at = null
     changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch })
   }

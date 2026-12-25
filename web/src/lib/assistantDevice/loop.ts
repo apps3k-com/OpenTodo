@@ -17,6 +17,7 @@ import { getTask, listProjects, listTasks, searchTasks, todaySummary } from './r
 import { getNote, listNotes, searchNotes } from './readNotes'
 import { listFrames, listSlots, listTimeEntries } from './readTime'
 import { findFreeTime } from './readFreeTime'
+import { resolveRefs } from './refs'
 import { DISPLAY_TOOLS, runDisplay, type DisplayTurn } from './blocks'
 import { checkOpen, dropFromDraft } from './open'
 import { checkOpenMemory, planRemember } from './memory'
@@ -109,6 +110,7 @@ async function runTool(call: ToolCall, tools: ManifestTool[], draft: ProposedCha
   }
   try {
     const snap = await loadSnapshot(draft)
+    args = resolveRefs(snap, def.name, args)
     const max = manifest.limits.max_items
     if (def.kind === 'read') {
       const out = (await READERS[def.name](snap, args, now, max)) as Record<string, unknown>

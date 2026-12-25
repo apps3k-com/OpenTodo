@@ -149,6 +149,9 @@ func (s *Service) DeleteAccountData(ctx context.Context, tx *sql.Tx, userID stri
 // deleteScope removes every op, scope label and materialized field of a scope.
 func deleteScope(ctx context.Context, tx *sql.Tx, scope string) error {
 	for _, q := range []string{
+		// The keys of its projects are free again (task-keys D2).
+		`DELETE FROM project_prefixes WHERE project_id IN (SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'project')`,
+		`DELETE FROM task_numbers WHERE project_id IN (SELECT entity_id FROM scope_fields WHERE scope_id = ? AND entity = 'project')`,
 		`DELETE FROM ops WHERE seq IN (SELECT seq FROM op_scopes WHERE scope_id = ?)`,
 		`DELETE FROM op_scopes WHERE scope_id = ?`,
 		`DELETE FROM scope_fields WHERE scope_id = ?`,

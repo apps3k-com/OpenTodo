@@ -14,7 +14,8 @@ import { useWorkspaceFilter } from '../useWorkspaceFilter'
 import { useAgentExclusions } from '../../lib/agentAccess'
 import { useFieldDefs } from '../useFields'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type SetStateAction } from 'react'
-import { useLabels, useLiveSections, useProjects, useReviewRow, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery } from '../../lib/localData'
+import { useLabels, useLiveSections, useProjects, useReviewRow, useSectionPlace, useUserPrefsRow, useWorkspaceState, useMembershipMapOrLoading, useReviewEvery, useTaskKey } from '../../lib/localData'
+import { tasksNamed } from '../../lib/legacyId'
 import { focusMenuState } from '../focus/focusRequest'
 import { dayPartsOn } from '../../lib/dayParts'
 import { timeSectorsOn } from '../../lib/sectorNames'
@@ -87,6 +88,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const memberships = useMembershipMapOrLoading()
   const scores = usePickScores('palette')
   const task = useMemo(() => tasks.find((tk) => tk.id === taskId), [tasks, taskId])
+  const taskKey = useTaskKey(task)
   const place = useSectionPlace(task?.section_id, task?.project_id)
   const viewMode = useViewMode(task?.project_id)
   const sectionInfo = useMemo(() => (place ? { ...place, layout: viewMode === 'board' ? 'board' as const : 'list' as const } : undefined), [place, viewMode])
@@ -117,7 +119,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
     const label = route.view === 'label' ? labels.find((l) => l.id === route.id) : undefined
     const sorted = [...views].sort((a, b) => a.position - b.position)
     return {
-      route, user, today, list, task, filterQuery: route.view === 'filter' ? currentFilter() : null, query, vimEnabled, showShortcuts,
+      route, user, today, list, task, taskKey, filterQuery: route.view === 'filter' ? currentFilter() : null, query, vimEnabled, showShortcuts,
       workspaces: { list: workspaceState.list, current: workspaceState.current, all: workspaceState.all },
       focusQuickAdd: () => list?.focusQuickAdd(null) ?? false,
       project: project && canEditProject(role) ? {
@@ -144,7 +146,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       history,
       features,
     }
-  }, [route, user, today, list, task, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features, review])
+  }, [route, user, today, list, task, taskKey, query, vimEnabled, showShortcuts, projects, memberships, views, labels, tasks, startView, sectionInfo, prefs, agentExclusions, reviewEvery, workspaceState, missedBlocks, earlier, habitsOn, history, features, review])
 
   const taskEntry = useMemo(() => makeTaskEntry(projects, today), [projects, today])
   const entities = usePaletteEntities(user, today, projects, labels, views, tasks)
@@ -162,7 +164,10 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   }, [ctx, scores, source])
   const fieldDefs = useFieldDefs()
   const wsFilter = useWorkspaceFilter()
-  const prefix = useMemo(() => filterEntries(query, tasks, { today, labels, projects, sections, fields: fieldDefs, ...wsFilter }, taskEntry), [query, tasks, today, labels, projects, sections, fieldDefs, wsFilter, taskEntry])
+  // The tasks the text names by key or legacy ID come first (task-keys, legacy-ids), whatever else it matches.
+  const named = useMemo(() => tasksNamed(query.trim(), tasks, projects), [query, tasks, projects])
+  const filtered = useMemo(() => filterEntries(query, tasks, { today, labels, projects, sections, fields: fieldDefs, ...wsFilter }, taskEntry), [query, tasks, today, labels, projects, sections, fieldDefs, wsFilter, taskEntry])
+  const prefix = useMemo(() => (named.length ? [...named.map(taskEntry), ...filtered] : filtered), [named, filtered, taskEntry])
 
   const trailing = useMemo(() => trailingEntries(ctx), [ctx])
   // Notes (notes-overview D5): after the text matches, before the trailing commands.

@@ -106,6 +106,6 @@ func taskOccurrence(a *App, ctx context.Context, g *globalFlags, args []string) 
 		return fmt.Errorf("read the occurrence: %w", err)
 	}
 	verb := map[string]string{"complete": "completed", "skip": "skipped", "edit": "updated"}[action]
-	fmt.Fprintf(a.Stdout, "%s  %s  %s (%s)\n", verb, shortID(rec.ID), rec.Title, date)
+	fmt.Fprintf(a.Stdout, "%s  %s  %s (%s)\n", verb, rec.ref(), rec.Title, date)
 	return nil
 }

@@ -213,7 +213,18 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 	if err := s.targetWorkspace(ctx, uid, opts, st); err != nil {
 		return nil, err
 	}
+	spaces := map[string]opsync.KeySpace{}
+	var spaceErr error
+	st.KeySpace = func(project string) opsync.KeySpace {
+		if _, ok := spaces[project]; !ok && spaceErr == nil {
+			spaces[project], spaceErr = s.sync.KeySpace(ctx, uid, project)
+		}
+		return spaces[project]
+	}
 	plan := BuildPlan(parsed, opts, st, s.now(), s.newID)
+	if spaceErr != nil {
+		return nil, spaceErr
+	}
 	if opts.Format != "" && !write {
 		if d := DetectedFormat(data, opts.maxBytesOrDefault()); d != "" && d != plan.Format {
 			plan.Detected = d
@@ -240,6 +251,10 @@ func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, e
 		if st.TaskPages, err = s.taskPages(ctx, uid); err != nil {
 			return nil, err
 		}
+	}
+	var err error
+	if st.ProjectKeys, err = s.sync.ProjectKeys(ctx); err != nil {
+		return nil, err
 	}
 	rows, err := s.db.QueryContext(ctx, `SELECT i.source_id, i.entity_id FROM import_items i JOIN import_jobs j ON j.id = i.job_id
 		WHERE j.user_id = ? AND j.profile = ? AND j.undone_at IS NULL AND i.source_id != '' AND i.action = 'created'

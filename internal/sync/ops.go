@@ -76,6 +76,15 @@ var Schema = map[string]map[string]Field{
 		// requests, its forms take new ones. Owner and admins write it; REST refuses it
 		// while desks.enabled is off or the account is end-to-end encrypted. Not content.
 		"desk": {Kind: kBool, Default: `false`},
+		// The project's key (OpenSpec change task-keys, design D2): "OT" makes its
+		// tasks OT-1, OT-2, ...; null: none. One project of the server per key
+		// (taskkeys.go). key_start is the lowest number for a task that has none
+		// yet, for projects numbered elsewhere before; null: 1. Written by the owner
+		// and admins. past_prefixes are its earlier keys, kept by the server. The
+		// server reads all three, so not content.
+		"key_prefix":    {Kind: kNullableString, Default: `null`},
+		"key_start":     {Kind: kKeyNumber, Default: `null`},
+		"past_prefixes": {Kind: kStringList, Default: `[]`},
 	},
 	"task": {
 		"title":        {Kind: kString, Default: `""`, Content: true},
@@ -246,6 +255,18 @@ var Schema = map[string]map[string]Field{
 		// Who opened the request (desk-forms D1): one whole value {name, email},
 		// or null. Set when a form creates the request; user text, so content.
 		"requester": {Kind: kRequester, Default: `null`, Content: true},
+		// The numbers the server gave the task, "<project id>:<n>" each, one per
+		// keyed project it has been in (OpenSpec change task-keys, design D2). Its
+		// key is the last one of its current project behind that project's
+		// key_prefix. Devices only repeat what the server gave (taskkeys.go).
+		"numbers": {Kind: kStringList, Default: `[]`},
+		// The task this one replaces after a move to another sharing scope, whose
+		// numbers it takes over (task-keys D4). Never set by Duplicate.
+		"copied_from": {Kind: kNullableString, Default: `null`},
+		// The ID the task had in another tool (OpenSpec change legacy-ids, design
+		// D1-D3): written once, never changed (checkLegacyID), not unique. The
+		// server looks tasks up by it, so not content. Never copied by Duplicate.
+		"legacy_id": {Kind: kLegacyID, Default: `null`},
 	},
 	// section: a named, ordered container inside one project (OpenSpec change
 	// board-view). It lives in the sharing scope of its project like a task does;

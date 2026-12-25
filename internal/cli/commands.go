@@ -67,7 +67,7 @@ var (
 	limitFlag  = flagSpec{Name: "limit", Type: "int", Description: "print at most n tasks"}
 	taskFields = []flagSpec{
 		{Name: "project", Type: "string", Description: "project name or id (edit: none moves to the Inbox)"},
-		{Name: "parent", Type: "string", Description: "the parent task, an open task: id or unique id prefix; without --project the task takes the parent's project (edit: none moves to the top level)"},
+		{Name: "parent", Type: "string", Description: "the parent task, an open task: key (OT-12), id or unique id prefix; without --project the task takes the parent's project (edit: none moves to the top level)"},
 		{Name: "due", Type: "string", Description: "YYYY-MM-DD, today, tomorrow or a weekday (edit: none clears)"},
 		{Name: "time", Type: "string", Description: "due time HH:MM"},
 		{Name: "priority", Type: "int", Enum: []string{"1", "2", "3", "4"}, Description: "1 (highest) to 4 (lowest)"},
@@ -83,7 +83,7 @@ var (
 		{Name: "part", Type: "string", Enum: []string{"morning", "afternoon", "evening", "none"}, Description: "the part of the day; sets This Evening too (evening) or clears it"},
 		{Name: "energy", Type: "string", Enum: []string{"deep", "medium", "low", "none"}, Description: "the energy the task asks for (edit: none clears)"},
 		{Name: "sector", Type: "string", Description: "the time sector: this-week, next-week, this-month, next-month, this-quarter, next-quarter (weeks from Monday) or a period such as 2026-W45, 2026-11 or 2026-Q4; written as sent, the due date is kept (edit: none clears)"},
-		{Name: "blocked-by", Type: "string_list", Description: "a task this one waits for: id or unique id prefix, repeatable (edit replaces the list; none clears)"},
+		{Name: "blocked-by", Type: "string_list", Description: "a task this one waits for: key (OT-12), id or unique id prefix, repeatable (edit replaces the list; none clears)"},
 		{Name: "location", Type: "string", Description: "a saved location's name or id, or lat,lon (edit: none clears)"},
 		{Name: "no-default-reminder", Type: "bool", Description: "add no default reminder when the task gets a due date (--remind also leaves it out)"},
 	}
@@ -119,7 +119,7 @@ var cmdSpecs = []cmdSpec{
 		{Name: "completed", Type: "bool", Description: "completed tasks, most recent first"},
 		{Name: "all", Type: "bool", Description: "open and completed tasks"},
 		{Name: "project", Type: "string", Description: "tasks of one project (name or id)"},
-		{Name: "parent", Type: "string", Description: "only the direct subtasks of this task: id or unique id prefix (combines with the other flags)"},
+		{Name: "parent", Type: "string", Description: "only the direct subtasks of this task: key (OT-12), id or unique id prefix (combines with the other flags)"},
 		{Name: "someday", Type: "bool", Description: "open tasks parked in Someday (combines with --project)"},
 		{Name: "anytime", Type: "bool", Description: "open tasks with no due date, deadline or start (combines with --project)"},
 		{Name: "blocked", Type: "bool", Description: "open tasks waiting for an open task (combines with --project)"},
@@ -149,12 +149,13 @@ var cmdSpecs = []cmdSpec{
 		{Name: "subtasks", Type: "bool", Description: "also delete each task's subtasks at every depth, before the task (one request each)"}}, Writes: true, Destructive: true, DryRun: true, Output: oneOrMany("task_result")},
 	{Name: "project list", Aliases: []string{"project ls"}, Summary: "list projects", Flags: []flagSpec{{Name: "all", Type: "bool", Description: "include archived projects"}}, Output: arrayOf("project")},
 	{Name: "project add", Aliases: []string{"project create"}, Summary: "create a project and print its id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
-		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb (default: derived from the name)"}, projectParentFlag(false), idemFlag}, Writes: true, DryRun: true, IdempotencyKey: true, Output: ref("project")},
+		Flags: []flagSpec{{Name: "color", Type: "string", Description: "colour as #rrggbb (default: derived from the name)"}, projectParentFlag(false), projectKeyFlag(false), idemFlag}, Writes: true, DryRun: true, IdempotencyKey: true, Output: ref("project")},
 	{Name: "project move", Summary: "move a project to the workspace named by --workspace (only its owner)", Args: []argSpec{{Name: "ref", Required: true}}, Writes: true, DryRun: true, Output: ref("project")},
 	{Name: "project rename", Summary: "rename a project", Args: []argSpec{{Name: "ref", Required: true}, {Name: "new-name", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("project")},
-	{Name: "project edit", Summary: "change a project's parent or its reusable-list mode", Args: []argSpec{{Name: "ref", Required: true}},
+	{Name: "project edit", Summary: "change a project's parent, its key or its reusable-list mode", Args: []argSpec{{Name: "ref", Required: true}},
 		Flags: []flagSpec{
 			projectParentFlag(true),
+			projectKeyFlag(true),
 			{Name: "reusable", Type: "bool", Description: "make it a reusable list: adding an item already there reopens it"},
 			{Name: "no-reusable", Type: "bool", Description: "make it an ordinary project again"},
 			{Name: "aisles", Type: "bool", Description: "sort new items of the reusable list into aisle sections"},
@@ -421,6 +422,7 @@ var cmdSpecs = []cmdSpec{
 			{Name: "format", Type: "string", Description: "force a format instead of detecting it (the names `ot import` errors list, such as csv, opentodo or todoist-backup)"},
 			{Name: "existing", Type: "string", Enum: []string{"skip", "overwrite"}, Description: "own export: keep or overwrite items that already exist (default skip)"},
 			{Name: "duplicates", Type: "string", Enum: []string{"skip", "import"}, Description: "possible duplicates of open tasks: skip them or import them anyway (default skip)"},
+			{Name: "task-ids", Type: "string", Enum: []string{"keys", "legacy"}, Description: "the file's task IDs: use them as task keys, or keep them as legacy IDs while the project gives its own numbers (default keys)"},
 			{Name: "time-zone", Type: "string", Description: "IANA time zone for date-times with a zone (default: this machine's)"},
 		}, Writes: true, DryRun: true, Output: ref("import_job")},
 	{Name: "schema", Summary: "print every command, flag, exit code and output schema as JSON (works offline)", Output: map[string]any{"type": "object", "description": "this document"}},
@@ -496,4 +498,13 @@ func projectParentFlag(edit bool) flagSpec {
 		d += " (none moves it to the top level)"
 	}
 	return flagSpec{Name: "parent", Type: "string", Description: d}
+}
+
+// projectKeyFlag is --key of project add and project edit (task-keys).
+func projectKeyFlag(edit bool) flagSpec {
+	d := "the project's key: OT makes its tasks OT-1, OT-2, ... (2 to 10 letters and digits, a letter first)"
+	if edit {
+		d += "; none removes it"
+	}
+	return flagSpec{Name: "key", Type: "string", Description: d}
 }

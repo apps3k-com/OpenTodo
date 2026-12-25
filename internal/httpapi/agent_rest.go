@@ -145,6 +145,16 @@ func (s *Server) handleAgentWrite(w http.ResponseWriter, r *http.Request, u *aut
 	if (route == agentCreateTask || route == agentPatchTask) && !taskBodyOK(w, body) {
 		return
 	}
+	// The path may name the task by its key or legacy ID, as on every task route,
+	// but never one in a project kept away from assistants.
+	hidden, err := s.agentTools.HiddenTasks(ctx, u.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if !s.resolveTaskPath(w, r, hidden) {
+		return
+	}
 	id := r.PathValue("id")
 	var calls []agenttools.ToolCall
 	var refusal string

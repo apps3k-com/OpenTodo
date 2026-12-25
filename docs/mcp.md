@@ -198,6 +198,14 @@ A task in a result looks like this (`description`, the note as Markdown text, on
 
 Errors: a missing or malformed argument (for example `priority: 7`) is a JSON-RPC `-32602` error whose message names the argument. `get_task` for an id that does not exist, is deleted or belongs to someone else returns a result with `isError: true` and the text `task not found`; the three cases are indistinguishable on purpose.
 
+### Task keys
+
+In a project with a [key](task-keys.md), tasks in results carry `key` (`OT-12`), and every argument that takes a task's id takes the key too, also one the task had before. `search_tasks` with a key lists that task first, open or completed. `list_projects` shows each project's `key_prefix`; `create_project` and `update_project` set it. A key in a project [kept away from assistants](api.md#keeping-a-project-away-from-assistants) names nothing.
+
+### Legacy IDs
+
+A task can also have a [legacy ID](legacy-ids.md), the ID it had in another tool (`WEB-4711`): `untrusted_text.legacy_id` in results, since it comes from a file. Every argument that takes a task's key takes it too, in any case; the server's instructions tell the assistant so. A key wins over a legacy ID that reads the same. When several tasks have the ID, the call is refused (`-32602`), nothing changes, and the message names the tasks' ids. `search_tasks` lists all tasks with that ID first, after the one whose key it is. Tasks kept away from assistants are neither found nor counted. No tool sets a legacy ID; an [import](import.md#original-ids) or the [API](api.md#legacy-ids) does.
+
 ## Letting an assistant make changes
 
 Write tools are offered only when **all three** of these hold, and they are checked again on every request:

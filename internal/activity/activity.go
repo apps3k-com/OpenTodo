@@ -133,12 +133,16 @@ var counted = map[string]bool{"task": true, "project": true, "comment": true, "t
 // documents (internal/sync DocFields). Kept here because sync imports activity.
 var Opaque = map[string]bool{"task.notes_doc": true, "project.notes_doc": true, "note.notes_doc": true}
 
+// serverKept lists the fields behind task keys that nobody writes by hand: they
+// follow from a creation, a move or a new project key, which is the event.
+var serverKept = map[string]bool{"task.numbers": true, "task.copied_from": true, "project.past_prefixes": true}
+
 // quiet reports ops that never form or join an event (editor-everywhere): a
 // comment's reactions, a pending append (notes-overview D13: the folded
 // description is the readable change) and a task's note_mentions, which travel with the note
 // edit whose description projection already makes the event.
 func quiet(op Op) bool {
-	return Opaque[op.Entity+"."+op.Field] || (op.Entity == "task" && op.Field == "note_mentions") ||
+	return Opaque[op.Entity+"."+op.Field] || serverKept[op.Entity+"."+op.Field] || (op.Entity == "task" && op.Field == "note_mentions") ||
 		(op.Entity == "comment" && strings.HasPrefix(op.Field, "reactions.")) || strings.HasPrefix(op.Field, "appends.") ||
 		(op.Entity == "time_entry" && op.Field == "note") ||
 		(op.Entity == "comment" && (op.Field == "note_id" || op.Field == "anchor" || op.Field == "resolved_at"))

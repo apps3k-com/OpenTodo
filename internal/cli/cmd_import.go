@@ -68,13 +68,14 @@ func cmdImport(a *App, ctx context.Context, g *globalFlags, args []string) error
 	format := fs.String("format", "", "force a format instead of detecting it: "+strings.Join(importFormats, ", "))
 	existing := fs.String("existing", "", "own export: skip or overwrite items that already exist")
 	duplicates := fs.String("duplicates", "", "skip or import possible duplicates")
+	taskIDs := fs.String("task-ids", "", "keys or legacy: use the file's task IDs as task keys or keep them as legacy IDs")
 	zone := fs.String("time-zone", "", "IANA time zone for date-times with a zone (default: this machine's)")
 	pos, err := a.parse(g, fs, "import", args)
 	if err != nil {
 		return a.helpOr("import", err)
 	}
 	if len(pos) != 1 {
-		return usageErr("usage: ot import <file> [--format <f>] [--existing skip|overwrite] [--duplicates skip|import] [--time-zone <zone>]")
+		return usageErr("usage: ot import <file> [--format <f>] [--existing skip|overwrite] [--duplicates skip|import] [--task-ids keys|legacy] [--time-zone <zone>]")
 	}
 	data, err := os.ReadFile(pos[0])
 	if err != nil {
@@ -88,7 +89,7 @@ func cmdImport(a *App, ctx context.Context, g *globalFlags, args []string) error
 	if *zone == "" {
 		opts["timeZone"] = a.localZone()
 	}
-	for k, v := range map[string]string{"format": *format, "existing": *existing, "duplicates": *duplicates} {
+	for k, v := range map[string]string{"format": *format, "existing": *existing, "duplicates": *duplicates, "taskIds": *taskIDs} {
 		if v != "" {
 			opts[k] = v
 		}

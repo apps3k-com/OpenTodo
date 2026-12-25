@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/OpenTodoApp/opentodo/internal/kept"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -50,7 +51,7 @@ func (o *listOptions) bind(fs *flag.FlagSet) {
 	fs.BoolVar(&o.completed, "completed", false, "completed tasks, most recent first")
 	fs.BoolVar(&o.all, "all", false, "open and completed tasks")
 	fs.StringVar(&o.project, "project", "", "tasks of one project (name or id)")
-	fs.StringVar(&o.parent, "parent", "", "only the direct subtasks of this task (id or unique id prefix)")
+	fs.StringVar(&o.parent, "parent", "", "only the direct subtasks of this task (key, id or unique id prefix)")
 	fs.BoolVar(&o.someday, "someday", false, "open tasks parked in Someday")
 	fs.BoolVar(&o.anytime, "anytime", false, "open tasks with no due date, deadline or start")
 	fs.BoolVar(&o.blocked, "blocked", false, "open tasks waiting for an open task")
@@ -340,23 +341,32 @@ func byDueThenPriority(a, b task) bool {
 
 // ---- reference resolution ----
 
-// resolveTask matches a full id, then a unique prefix, among the given (non-deleted) tasks.
+// resolveTask matches a key (OT-12) or a full id, then a legacy ID one task has,
+// then a unique id prefix, among the given (non-deleted) tasks. A key a task had
+// before still names it.
 func resolveTask(all []task, ref string) (*task, error) {
 	if ref == "" {
 		return nil, usageErr("empty task reference")
 	}
-	var matches []*task
+	var matches, legacy []*task
+	key := strings.ToUpper(ref)
 	for i := range all {
 		t := &all[i]
 		if t.DeletedAt != nil {
 			continue
 		}
-		if t.ID == ref {
+		if t.ID == ref || t.Key != "" && t.Key == key || slices.Contains(t.PastKeys, key) {
 			return t, nil
+		}
+		if t.LegacyID != "" && strings.EqualFold(t.LegacyID, ref) {
+			legacy = append(legacy, t)
 		}
 		if strings.HasPrefix(t.ID, ref) {
 			matches = append(matches, t)
 		}
+	}
+	if len(legacy) > 0 {
+		matches = legacy
 	}
 	switch len(matches) {
 	case 0:
@@ -368,7 +378,7 @@ func resolveTask(all []task, ref string) (*task, error) {
 	for _, m := range matches {
 		lines = append(lines, fmt.Sprintf("  %s  %s", m.ID, m.Title))
 	}
-	return nil, usageErr("%q is ambiguous; it matches %d tasks:\n%s\nUse a longer prefix or the full id.", ref, len(matches), strings.Join(lines, "\n"))
+	return nil, usageErr("%q is ambiguous; it matches %d tasks:\n%s\nUse the key, a longer prefix or the full id.", ref, len(matches), strings.Join(lines, "\n"))
 }
 
 // resolveTaskRefs resolves every ref before anything changes, so an ambiguous
@@ -465,7 +475,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 		fs.BoolVar(&f.noRotate, "no-rotate", false, "stop taking turns")
 		fs.BoolVar(&f.subtasks, "subtasks", false, "when the project changes, move the task's subtasks too")
 	}
-	fs.StringVar(&f.parent, "parent", "", "parent task: id or unique id prefix (edit: `none` moves to the top level)")
+	fs.StringVar(&f.parent, "parent", "", "parent task: key, id or unique id prefix (edit: `none` moves to the top level)")
 	fs.StringVar(&f.project, "project", "", "project name or id (edit: `none` moves to Inbox)")
 	fs.StringVar(&f.dueWord, "due", "", "YYYY-MM-DD, today, tomorrow or a weekday (edit: `none` clears)")
 	fs.StringVar(&f.clock, "time", "", "due time HH:MM")
@@ -883,7 +893,7 @@ func cmdEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 			}
 		}
 		if d.Date == "" {
-			return usageErr("task %s has no due date; pass --due together with --time", shortID(t.ID))
+			return usageErr("task %s has no due date; pass --due together with --time", t.ref())
 		}
 		patch["due"] = d.rezone(a.Now().Location())
 	}
@@ -905,7 +915,7 @@ func (a *App) writeEdit(ctx context.Context, c *client, g *globalFlags, ref stri
 		if g.json {
 			return a.printJSON(t.Raw)
 		}
-		fmt.Fprintf(a.Stdout, "unchanged  %s  %s\n", shortID(t.ID), t.Title)
+		fmt.Fprintf(a.Stdout, "unchanged  %s  %s\n", t.ref(), t.Title)
 		return nil
 	}
 	raw := t.Raw
@@ -931,9 +941,9 @@ func (a *App) writeEdit(ctx context.Context, c *client, g *globalFlags, ref stri
 	if noop {
 		verb = "unchanged"
 	}
-	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", verb, shortID(updated.ID), updated.Title)
+	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", verb, updated.ref(), updated.Title)
 	for _, m := range moved {
-		fmt.Fprintf(a.Stdout, "moved  %s  %s\n", shortID(m.ID), m.Title)
+		fmt.Fprintf(a.Stdout, "moved  %s  %s\n", m.ref(), m.Title)
 	}
 	if rotated {
 		a.printTurns(ctx, c, a.Stdout, raw)

@@ -288,7 +288,12 @@ type due struct {
 }
 
 type task struct {
-	ID          string  `json:"id"`
+	ID string `json:"id"`
+	// Key is the task's key, OT-12; PastKeys still name it (task-keys).
+	Key      string   `json:"key"`
+	PastKeys []string `json:"past_keys"`
+	// LegacyID is the ID the task had in another tool (legacy-ids).
+	LegacyID    string  `json:"legacy_id"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
 	ProjectID   *string `json:"project_id"`
@@ -326,6 +331,14 @@ type task struct {
 	Raw        json.RawMessage `json:"-"`
 }
 
+// ref is how the output names the task: its key, else the short id.
+func (t task) ref() string {
+	if t.Key != "" {
+		return t.Key
+	}
+	return shortID(t.ID)
+}
+
 // assignedToSomeoneElse reports a task assigned to an account other than me
 // (personal-views-assignee): Today and Upcoming leave it out. Without me nothing is.
 func (t task) assignedToSomeoneElse(me string) bool {
@@ -341,8 +354,10 @@ func (t task) originLabel() string {
 }
 
 type project struct {
-	ID        string   `json:"id"`
-	Name      string   `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// KeyPrefix is the project's key: OT makes its tasks OT-1, OT-2, ... (task-keys).
+	KeyPrefix string   `json:"key_prefix"`
 	Color     string   `json:"color"`
 	Archived  bool     `json:"archived"`
 	Position  float64  `json:"position"`

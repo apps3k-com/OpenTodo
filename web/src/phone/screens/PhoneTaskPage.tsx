@@ -10,11 +10,12 @@ import { isSample } from '../../lib/sampleTasks'
 import { roleOf } from '../../lib/sharing'
 import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
-import { Icon, IconButton, setPageBar } from '../../ui'
+import { Icon, IconButton, setPageBar, useCopy } from '../../ui'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
 import { useShortcutScope } from '../../app/shortcuts'
+import { TaskKey } from '../../app/task-detail/TaskKey'
 import { TitleField } from '../../app/TitleField'
 import { AddFactMenu } from '../../app/task-detail/AddFactMenu'
 import { AttachmentsRow } from '../../app/task-detail/AttachmentsRow'
@@ -101,6 +102,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const f = useTaskFacts(props)
   const [dating, setDating] = useState(false)
   const [arrows, setArrows] = useTaskBarArrows()
+  const legacy = useCopy({ resetMs: 1500 })
   // The pinned end of the page: the comment composer renders here while Comments is shown.
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
 
@@ -117,9 +119,12 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
       value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
   details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
+  // The ID from another tool (legacy-ids D6): a tap copies it.
+  if (task.legacy_id) details.push({ id: 'legacy_id', label: t('Legacy ID'), icon: 'copy', plain: true, value: legacy.copied ? t('Copied') : task.legacy_id })
   const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => !ALWAYS.has(o.id)) }))
 
   const openFact = (id: string) => {
+    if (id === 'legacy_id') { void legacy.copy(task.legacy_id!); return }
     if (id === 'due' && !readOnly) { setDating(true); return }
     f.pe.activate(id)
   }
@@ -134,6 +139,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             className="block w-full resize-none overflow-hidden rounded-control bg-transparent text-h1 font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30"
             ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
         )}
+        taskKey={<TaskKey task={task} className="-my-3" />}
         done={!!task.completed_at} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}

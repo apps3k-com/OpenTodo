@@ -45,12 +45,18 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | project | `deleted_at` | number or null |
 | project | `description` | string: the project's note as Markdown, the projection of `notes_doc` (OpenSpec `project-notes`) |
 | project | `notes_doc` | document: the project's note as a mergeable document, like the task field below |
+| project | `key_prefix` | string or null: the project's key, `^[A-Z][A-Z0-9]{1,9}$` and not `GH`, unique on the server; owner and admins, see [Task keys](#task-keys) |
+| project | `key_start` | whole number from 1 to 100,000,000 or null: the number its tasks start at; owner and admins |
+| project | `past_prefixes` | array of strings: keys the project had, still its own; kept by the server |
 | task | `title`, `description` | string |
 | task | `project_id`, `parent_id` | string or null |
 | task | `priority` | integer 1–4 (1 highest) |
 | task | `due` | `{"date":"YYYY-MM-DD","time":"HH:MM"?,"tz":"Area/City"?}` or null; the date must exist and the time be 00:00–23:59; `tz` (a known IANA zone, at most 64 characters) only together with `time`, see [Zoned due values](#zoned-due-values) |
 | task | `labels` | array of strings (label ids, see below) |
 | task | `position`, `created_at` | number |
+| task | `numbers` | array of `"<project id>:<n>"`: the task's number in each project it was in, the latest last; given by the server, see [Task keys](#task-keys) |
+| task | `copied_from` | string (task id) or null: the task this one replaces, written in the batch that moves a task into another sharing scope as a copy, so the copy answers to the original's keys |
+| task | `legacy_id` | string or null: the ID the task had in another tool, 1–200 characters without spaces, control characters or `"`, `\`, `<`, `>`, `&`; not unique, see [Legacy IDs](#legacy-ids) |
 | task | `completed_at`, `deleted_at` | number or null |
 | task | `completed_by` | string (account id) or null: who completed the task, written in the same batch as `completed_at` (the signed-in account when completing, null when reopening); null when unknown. Meaningful only while `completed_at` is set. Server-side completions (REST, assistant tools, CalDAV) add it when the batch does not; public link ticks write null (completed-date-filters) |
 | task | `created_by` | string (account id) or null: who created the task, written in the batch that creates it (the signed-in account) and refused with `created_by_set` when it would change once set, or be given to a task the scope already holds without one unless the batch also writes its `created_at` (a copy into another sharing scope keeps the original's). Occurrence records and split pieces carry their series' value. Server-side creations (REST, assistant tools, CalDAV, email, rules) add it when the batch does not; the sync path never adds it (task-created-by) |
@@ -315,6 +321,19 @@ Unread counts are computed locally: events of a shared project by another actor 
 The array is a single LWW register: every write replaces the whole value, and when two devices write different arrays for the same task offline, every replica ends with the array that carries the greater `(ts, device)`. Concretely, if device A adds `errand` and device B adds `call` to the same task while both are offline, only one of the two labels survives on every device. To keep the common case safe the client reads the task's current array in the same transaction as the write, so sequential edits on one device never lose a label, and remote ops are applied live so the window is only the offline period. Deleting a label removes its id from every carrying task with one op per task; a concurrent array write elsewhere can resurrect the id, which is why deleted ids are hidden rather than trusted to be absent. Merging a label rewrites each carrying task's array once (source id → target id, de-duplicated) and tombstones the source.
 
 The path to per-element semantics is recorded in `openspec/changes/archive/2026-10-10-labels/design.md`: an add-wins set encoded as additional per-element fields would be additive to this schema.
+
+### Task keys
+
+A project's `key_prefix` and a task's number in that project make its key, `OT-12` (OpenSpec `task-keys`). The key itself is never stored: a client takes the last entry of `numbers` that starts with the task's current `project_id` and the project's `key_prefix`, and shows no key when either is missing. So a task moved offline shows none until the server has numbered it, and never the wrong one.
+
+- **The server gives the numbers.** After applying a batch, in the same transaction, it numbers every live task the batch touched that is in a project with a key and has no number there, as an op of its own device, so the device that created the task receives it too. The next number is one above the highest the project ever gave, and at least the project's `key_start`; a purge does not free a number. Setting a key on a project numbers its tasks by `created_at`, then id. Occurrence records (`series_id` set) get none.
+- **Old keys keep naming their task.** Earlier entries stay in `numbers`, and earlier prefixes in `past_prefixes`. To resolve a key, find the project that has or had the prefix, then the live task with that project's number. A new task whose id reads as a key of a project on the server (`OT-12` while a project is `OT`) is refused as `invalid`; UUIDs never do.
+- **`numbers` and `past_prefixes` from a device are claims**, for the re-send after a [log generation](#log-generation) change and for tasks that bring a number from another tool. The server keeps the entries that are free or already the entity's, up to 100,000,000 from the project's owner and admins and 10,000 above the count of the project's numbers or its `key_start` from editors, 100 numbers for a task and 20 keys for a project, and only in projects whose tasks the author may write, drops the rest, and answers with its own list.
+- **A taken `key_prefix`** is refused in `rejected` with `key_taken`, and the answer carries the server's value.
+
+### Legacy IDs
+
+A task's `legacy_id` (OpenSpec `legacy-ids`) is written once: an op with another value for a task that has one, null included, comes back in `rejected` with `legacy_id_set`. It is plaintext on encrypted accounts too. A move to another sharing scope carries it to the copy; a duplicate, an occurrence record and a split series leave it out. To resolve a name, take the task with that id, then a key, then the one live task with that legacy ID, ignoring the case of A–Z.
 
 ### Sections
 

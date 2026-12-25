@@ -62,6 +62,8 @@ var kindSchemas = map[string]schema{
 	"focus_session":    {"type": "number"},
 	"nullable_number":  {"type": []any{"number", "null"}},
 	"positive_int":     {"type": []any{"integer", "null"}, "minimum": 1},
+	"legacy_id":        {"type": []any{"string", "null"}, "minLength": 1, "maxLength": opsync.MaxLegacyID, "description": "The ID the task had in another tool. Written once."},
+	"key_number":       {"type": []any{"integer", "null"}, "minimum": 1, "maximum": opsync.MaxKeyStart},
 	"offset_minutes":   {"type": []any{"integer", "null"}, "description": "Minutes relative to the due time (negative: before)."},
 	"instant":          {"type": []any{"integer", "null"}, "description": "A point in time in Unix milliseconds."},
 	"radius":           {"type": []any{"number", "null"}, "description": "A radius in metres."},
@@ -129,6 +131,8 @@ var fieldSchemas = map[string]schema{
 	}}},
 	// opsync.Op.Value: a json.RawMessage, which the analysis sees as a string.
 	"op_value": {"description": "The field's value: any JSON value of the field's kind (docs/sync.md \"Schema (v1)\")."},
+	// presentKeys (task-keys).
+	"past_keys": {"type": "array", "description": "Keys that still name the task, newest first: from the projects it was in before, or from its project's key before.", "items": schema{"type": "string"}},
 	// opsync.PendingAppend.
 	"pending_appends": {"type": "array", "description": "Appends not yet merged into the body, oldest first.", "items": schema{"type": "object", "properties": schema{
 		"id": schema{"type": "string"}, "text": schema{"type": "string"},
@@ -154,7 +158,8 @@ var fieldTypes = map[string]struct{ when, typ string }{
 	"lastUsedAt": {"any", "number|null"},
 	"preview":    {"any", "step_preview"},
 	// A task's or note's row (observedRowMembers sees an empty list).
-	"appends": {"array", "pending_appends"},
+	"appends":   {"array", "pending_appends"},
+	"past_keys": {"array", "past_keys"},
 	// An op's value (sync), a json.RawMessage the analysis sees as a string.
 	"value": {"string", "op_value"},
 }

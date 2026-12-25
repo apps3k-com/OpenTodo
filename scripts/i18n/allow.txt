@@ -39,3 +39,5 @@ web/src/app/desk/FormBuilder.tsx: https://
 web/src/app/desk/FormShareDialog.tsx: https://example.com
 # Goals → a measured goal (goals): a sample unit symbol as the Unit placeholder.
 web/src/app/goals/GoalForm.tsx: kg
+# Project menu → Task key (task-keys): a sample key as the placeholder.
+web/src/app/ProjectKeyDialog.tsx: OT

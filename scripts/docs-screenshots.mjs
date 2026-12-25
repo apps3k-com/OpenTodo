@@ -35,6 +35,7 @@ let completedCalendarFixture = null
 let repeatingCalendarFixture = null
 let spansCalendarFixture = null
 let locationReminderFixture = null
+let taskKeysProject = null
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
 const want = (name) => !only || only.has(name)
@@ -1094,6 +1095,25 @@ const shots = [
     await editor.getByRole('tab', { name: /^Reminders/ }).click(); await editor.locator('[data-location-chip]').first().waitFor(); await settle(p, 400)
     return clipOf(p, editor, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
+  // Task keys (task-keys): the project's Task key dialog with its GitHub autolink.
+  { name: 'task-keys', server: P, async run(p, { ctx }) {
+    const post = async (path, body) => (await ctx.request.fetch(plainBase + path, { method: 'POST', headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify(body) })).json()
+    taskKeysProject ??= (await post('/api/v1/projects', { name: 'App', key_prefix: 'OT' })).id
+    await go(p, plainBase, `/project/${taskKeysProject}`); await p.getByRole('button', { name: 'Project menu' }).click(); await p.getByRole('menuitem', { name: 'Task key…' }).click()
+    const d = p.getByTestId('project-key'); await d.waitFor(); await settle(p, 400)
+    return clipOf(p, d, 16)
+  }, async after(p) { await p.keyboard.press('Escape') } },
+  // Legacy IDs (legacy-ids): the import screen's fields, with the original IDs kept beside new keys.
+  { name: 'legacy-ids', server: P, async run(p) {
+    await go(p, plainBase, '/settings/import', () => p.getByRole('heading', { level: 1 }).first().waitFor())
+    await p.waitForFunction(() => document.querySelector('#import-file') && !document.querySelector('#import-file').disabled, null, { timeout: 20000 })
+    await p.locator('#import-file').setInputFiles('internal/importer/testdata/linear-csv/export.csv')
+    await p.getByRole('heading', { level: 2, name: /^Preview · / }).waitFor({ timeout: 20000 })
+    await p.locator('[data-import-task-ids]').selectOption('legacy'); await settle(p, 400)
+    const grid = p.locator('[data-import-task-ids]').locator('xpath=ancestor::section[1]')
+    await grid.evaluate((el) => el.scrollIntoView({ block: 'center' })); await settle(p, 400)
+    return clipOf(p, grid, 16)
+  } },
   // Habits (habits-home): the Habits screen, and a habit's page with its numbers and month.
   { name: 'habits', server: P, async run(p, { ctx }) {
     await habitsScene(ctx)

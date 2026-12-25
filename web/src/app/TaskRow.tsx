@@ -24,6 +24,7 @@
 // its width allows; the rules are in index.css, "The property column".
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
+import { useTaskKey } from '../lib/localData'
 import { slotName, useSlotOf } from '../lib/slots'
 import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { lazy } from '../lib/lazy'
@@ -216,6 +217,8 @@ function FieldBadgeText({ b, rowItem = false }: { b: FieldBadge; rowItem?: boole
 
 /** The values of the metadata line, computed once by the row. */
 interface MetaValues {
+  /** The task's key (task-keys): beside the title of a list row, first on a card and a detailed row. */
+  taskKey: string | null
   /** A start guide sample (moments-and-onboarding D4): the muted word, a fact rather than a chip. */
   sample?: boolean
   breadcrumb?: string | null
@@ -257,7 +260,7 @@ interface MetaValues {
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.taskKey, m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
 }
 
 /**
@@ -274,6 +277,11 @@ function BlockMark({ m, rowItem = false }: { m: MetaValues; rowItem?: boolean })
       {t('After {title}', { title: m.waitsFor })}
     </ToneText>
   )
+}
+
+/** The task's key, quiet: people and agents name the task by it (task-keys D9). */
+function KeyText({ m }: { m: MetaValues }) {
+  return m.taskKey ? <ToneText tone="faint" data-row-key="" className="shrink-0 normal-nums">{m.taskKey}</ToneText> : null
 }
 
 /** The date slot: the do-on date, or a time sector in the same place (time-sectors D4), carried over in the faint tone. */
@@ -308,6 +316,7 @@ function CardMeta({ m }: { m: MetaValues }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1" data-row-meta="card">
+      <KeyText m={m} />
       {m.date && <DateText m={m} />}
       {m.estimate && <ToneText icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>}
       {m.progress && <ToneText leading={m.progress.share !== undefined && <ProgressRing value={m.progress.share} size={12} className="" />} data-progress="" label={m.progress.label}>{m.progress.text}</ToneText>}
@@ -366,6 +375,7 @@ export function PriorityMark({ priority, text = false }: { priority: number; tex
 function DetailedMeta({ m, priority, projectMark, labels, collapseEmpty }: { m: MetaValues; priority: number | null; projectMark: ReactNode; labels: ReactNode; collapseEmpty: boolean }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const facts = [
+    m.taskKey && <KeyText key="key" m={m} />,
     (m.date || m.hint) && (
       <span key="date" data-row-cell="date" className="inline-flex min-w-0 items-center gap-1">
         {m.date && <DateText m={m} />}
@@ -423,7 +433,7 @@ export function phoneCell(c: { date: boolean; deadline: boolean; assignee: boole
  * is one line that keeps a single cell (`data-row-phone`, precision-phone D2). The
  * deadline is never a slot: it is in the time column, else in the facts.
  */
-function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
+function RowLine({ m, keyed, projectMark, projectColumn, slotsOff }: { m: MetaValues; keyed: boolean; projectMark: ReactNode; projectColumn: boolean; slotsOff?: string }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   const phone = phoneCell({ date: !!(m.date || m.hint), deadline: !!m.deadline, assignee: !!m.assignee, project: !!m.project })
   const keep = (cell: Exclude<PhoneCell, null>) => (phone === cell ? { 'data-row-phone': '' } : {})
@@ -444,6 +454,7 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   ].filter(Boolean)
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
+      {keyed && <span data-row-item="" className="inline-flex"><KeyText m={m} /></span>}
       <span className="contents" data-row-props={projectColumn ? 'project' : ''} data-slots-off={slotsOff || undefined}>
         {(m.date || m.hint) && (
           <span data-row-cell="date" data-row-item="" {...keep('date')} className="inline-flex min-w-0 items-center gap-1">
@@ -750,13 +761,14 @@ function useShortTitle(title: string, undecryptable: boolean) {
 }
 
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */
-function RowMarks({ priority, hiddenPriority, m, counts }: { priority: number | null; hiddenPriority: number | null; m: MetaValues; counts: RowCount[] }) {
+function RowMarks({ priority, hiddenPriority, m, counts, keyed }: { priority: number | null; hiddenPriority: number | null; m: MetaValues; counts: RowCount[]; keyed: boolean }) {
   const spoken = hiddenPriority && <span className="sr-only">{priorityAccessibleName(hiddenPriority)}</span>
-  if (!priority && !m.repeat && counts.length === 0) return spoken
+  if (!priority && !m.repeat && counts.length === 0 && !keyed) return spoken
   return (
     <span data-row-marks="" className="row-marks">
       {priority && <PriorityMark priority={priority} />}
       {spoken}
+      {keyed && <span className="me-1 flex"><KeyText m={m} /></span>}
       {m.repeat && <ToneText tone="faint" icon="repeat" data-repeat="" data-recurring={m.recurring ? '' : undefined} label={m.repeatLabel ?? m.repeat} className="shrink-0">{null}</ToneText>}
       {counts.length > 0 && <RowCounts counts={counts} />}
     </span>
@@ -860,7 +872,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
   const sector = !task.due && !hides('date') ? sectorLabel(task.sector, logicalToday(), dt.resolved) : null
   const m: MetaValues = {
-    sample: isSample(task),
+    taskKey: useTaskKey(task), sample: isSample(task),
     breadcrumb,
     date: hides('date') ? null : sector ? sector.text : span ? formatSpan(span) : rowDateText(due, dueDay, partInColumn ? null : part, implied, timeInColumn),
     dateTone: dueDay ? ladderTone(dueDay, logicalToday()) : sector?.carried ? 'faint' : 'muted',
@@ -892,7 +904,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
     : detailed ? <DetailedMeta m={m} priority={hides('priority_details') ? null : priority} projectMark={projectMark} collapseEmpty={priority !== null && hides('priority_details')}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
-    : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
+    : (metaItems({ ...m, repeat: null, taskKey: hideFieldBadges ? m.taskKey : null }) > 0 || m.project) && <RowLine m={m} keyed={!!hideFieldBadges} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
   // Expanded rows (row-expand D2): a list row may show its details under it; never a card, the row edited in place or a departing row.
   const canExpand = !!onExpand && !card && !inline && motion !== 'leave'
   const showDetails = canExpand && expanded
@@ -1015,7 +1027,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
         <div className={card ? '' : 'flex min-w-0 items-baseline gap-2'} data-row-head>
         <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
           undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
-        {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} />}
+        {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} keyed={!detailed && !hideFieldBadges && !!m.taskKey} />}
         </div>
         {task.description && (card ? notes : detailed && !hides('notes')) && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}
         {meta}

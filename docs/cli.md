@@ -173,6 +173,18 @@ ID        P   DUE                 PROJECT  TITLE
 
 With a [Today limit](today-limit.md) on, `ot today` prints the tasks in the slots, then a **Waiting for a slot** heading and the waiting tasks in fill order (the first comes in next), with the app's rule: today's focus, the tasks you let in, then the rest by priority, and within a priority Earlier oldest first, then by when they were created. `--all` prints every task in one table, and `--json` adds `waiting_for_slot` to each task while the limit is on. When waiting tasks are due today with a time or have a deadline today, the heading names the next one (`Waiting for a slot · 4 — next: Send the form, 16:00`) and lists them first, soonest first, with their time (`deadline` for a deadline without one), before the waiting tasks in fill order. A time that has passed is marked `(time passed)` and never named next; when every time has passed the heading says so (`— time passed: Call the school, 09:00`, or `— 2 past their time`). `--json` marks them with `time_sensitive: true` (`false` on the other waiting tasks) and `time_passed`.
 
+### Task keys
+
+In a project with a [key](task-keys.md), lists show it in place of the short id, and every command that takes a task takes the key, in any case:
+
+```bash
+ot project edit OpenTodo --key OT   # its tasks become OT-1, OT-2, …; --key none hides them
+ot show OT-12
+ot done ot-12
+```
+
+`--json` output carries `key` and `past_keys`. A [legacy ID](legacy-ids.md), the task's ID in another tool, names it too when only one task has it (`ot show WEB-4711`); `--json` has it as `legacy_id`.
+
 ### Add and edit
 
 ```bash
@@ -517,7 +529,7 @@ ot import tasks.csv --duplicates import --time-zone Europe/Rome
 ot import opentodo-export.json --existing overwrite       # restore, keeping the export's workspaces
 ```
 
-`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an OpenTodo export, `--duplicates skip|import` to possible duplicates, and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
+`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an OpenTodo export, `--duplicates skip|import` to possible duplicates, `--task-ids keys|legacy` to the file's own task IDs ([Original IDs](import.md#original-ids)), and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
 
 ## MCP bridge and encryption
 

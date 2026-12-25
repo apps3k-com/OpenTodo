@@ -36,7 +36,7 @@ func searchFixture(t *testing.T, fillers int) *fixture {
 // searchJSON is search_tasks' answer over a snapshot.
 func searchJSON(t *testing.T, snap *snapshot, needle string, includeCompleted bool) string {
 	t.Helper()
-	list, _, err := page(snap.searchItems(needle, "", includeCompleted, time.UTC, "2030-01-10"), "", MaxItems)
+	list, _, err := page(snap.searchItems(needle, "", nil, includeCompleted, time.UTC, "2030-01-10"), "", MaxItems)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestSearchReadsOnlyMatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, needle := range []string{"zephyr", "zéphyr", "winds", "course", "filler 42", "nothing at all", "enc"} {
-		narrow, err := f.reg.loadWith(ctx, "u1", f.reg.searchReader("u1", needle, ""))
+		narrow, err := f.reg.loadWith(ctx, "u1", f.reg.searchReader("u1", needle, "", nil))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +70,7 @@ func TestSearchReadsOnlyMatches(t *testing.T) {
 	}
 	// The matches, the open blocker, the done blocker and the series record:
 	// rendering reads them, nothing else.
-	tasks, ok, err := f.reg.searchReader("u1", "zephyr", "")(ctx)
+	tasks, ok, err := f.reg.searchReader("u1", "zephyr", "", nil)(ctx)
 	if err != nil || !ok {
 		t.Fatalf("narrowed = %v, %v", ok, err)
 	}
@@ -87,7 +87,7 @@ func TestSearchReadsOnlyMatches(t *testing.T) {
 		t.Errorf("narrowed to %d tasks, want 8: %v", len(tasks), ids)
 	}
 	// A needle that matches every task reads them all through List.
-	if _, ok, _ := f.reg.searchReader("u1", "e", "")(ctx); ok != (len(full.tasks) <= opsync.MaxListIDs) {
+	if _, ok, _ := f.reg.searchReader("u1", "e", "", nil)(ctx); ok != (len(full.tasks) <= opsync.MaxListIDs) {
 		t.Errorf("a broad needle narrowed = %v", ok)
 	}
 }
@@ -96,11 +96,11 @@ func TestSearchReadsOnlyMatches(t *testing.T) {
 func TestSearchReadsEveryTaskWhenNeeded(t *testing.T) {
 	f := searchFixture(t, 5)
 	ctx := context.Background()
-	if f.reg.searchReader("u1", "zephyr", "Home") != nil {
+	if f.reg.searchReader("u1", "zephyr", "Home", nil) != nil {
 		t.Error("a workspace filter must read every task (it walks parents)")
 	}
 	f.task("u1", "s1", "Split off", map[string]any{"recurrence": "every day", "split_from": map[string]any{"series": "r1", "date": "2030-01-12"}})
-	if _, ok, err := f.reg.searchReader("u1", "zephyr", "")(ctx); ok || err != nil {
+	if _, ok, err := f.reg.searchReader("u1", "zephyr", "", nil)(ctx); ok || err != nil {
 		t.Errorf("a split series must read every task: narrowed = %v, %v", ok, err)
 	}
 	out := f.mustCall(agent("u1"), "search_tasks", map[string]any{"query": "zephyr"})

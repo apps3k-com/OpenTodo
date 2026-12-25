@@ -63,7 +63,7 @@ func init() {
 			"Add Markdown text at the end of a standalone note (note_id) or of a task's note (task_id). Nothing is replaced: edits made on devices meanwhile are kept, and every device merges the text at the end once. Give exactly one of note_id and task_id."+linkHowTo,
 			object([]string{"text"}, map[string]any{
 				"note_id":   map[string]any{"type": "string", "description": "Standalone note id."},
-				"task_id":   map[string]any{"type": "string", "description": "Task id."},
+				"task_id":   map[string]any{"type": "string", "description": "Task id, key (OT-12) or legacy ID."},
 				"text":      map[string]any{"type": "string", "minLength": 1, "maxLength": MaxNoteText, "description": "Text to append (Markdown)."},
 				"append_id": map[string]any{"type": "string", "maxLength": 64, "description": "Optional id of this append (letters, digits, - and _); retrying with the same id never appends twice."},
 			}), false, true, []string{"text"}, true)

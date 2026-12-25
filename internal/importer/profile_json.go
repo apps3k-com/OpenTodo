@@ -372,6 +372,9 @@ func (genericProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 				continue
 			}
 			row.SourceID = prefixed("task:", sourceID(o, "id", "uuid"))
+			row.setKey(o.str("key"))
+			row.Legacy = o.str("legacy_id", "legacyId")
+			row.StoredID = sourceID(o, "id", "uuid")
 			row.Title = o.str("title", "name", "content", "summary", "text")
 			if row.Title == "" {
 				row.fail("title is required")
@@ -666,6 +669,7 @@ func (listsProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 					continue
 				}
 				row.SourceID = "task:" + o.str("id")
+				row.StoredID = o.str("id")
 				row.Title = o.str("title", "name")
 				if row.Title == "" {
 					row.fail("title is required")

@@ -96,6 +96,7 @@
                   "already_member",
                   "already_undone",
                   "already_uploaded",
+                  "ambiguous_id",
                   "assistant_busy",
                   "assistant_disabled",
                   "assistant_edits_off",
@@ -175,6 +176,7 @@
                   "invitation_spent",
                   "invitation_stale",
                   "issues_disabled",
+                  "key_taken",
                   "last_credential",
                   "limit_members",
                   "limit_reached",
@@ -791,6 +793,21 @@
             "description": "The project's id.",
             "type": "string"
           },
+          "key_prefix": {
+            "description": "The project's key (OpenSpec change task-keys, design D2): \"OT\" makes its tasks OT-1, OT-2, ...; null: none. One project of the server per key (taskkeys.go). key_start is the lowest number for a task that has none yet, for projects numbered elsewhere before; null: 1. Written by the owner and admins. past_prefixes are its earlier keys, kept by the server. The server reads all three, so not content.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key_start": {
+            "maximum": 100000000,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -807,6 +824,12 @@
               "string",
               "null"
             ]
+          },
+          "past_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "position": {
             "type": "number"
@@ -1029,6 +1052,13 @@
               "null"
             ]
           },
+          "copied_from": {
+            "description": "The task this one replaces after a move to another sharing scope, whose numbers it takes over (task-keys D4). Never set by Duplicate.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "type": "number"
           },
@@ -1155,6 +1185,15 @@
             },
             "type": "array"
           },
+          "legacy_id": {
+            "description": "The ID the task had in another tool (OpenSpec change legacy-ids, design D1-D3): written once, never changed (checkLegacyID), not unique. The server looks tasks up by it, so not content. Never copied by Duplicate.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "location": {
             "anyOf": [
               {
@@ -1180,6 +1219,13 @@
           "notes_doc": {
             "description": "The note as a mergeable rich-text document (OpenSpec change collaborative-rich-text); additive. description stays its Markdown projection, written by clients in the same batch. Opaque here.",
             "type": "string"
+          },
+          "numbers": {
+            "description": "The numbers the server gave the task, \"\u003cproject id\u003e:\u003cn\u003e\" each, one per keyed project it has been in (OpenSpec change task-keys, design D2). Its key is the last one of its current project behind that project's key_prefix. Devices only repeat what the server gave (taskkeys.go).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "occurrence_date": {
             "description": "The occurrence date an occurrence record stands for (OpenSpec change series-exceptions, design D1; iCalendar RECURRENCE-ID), kept when the record is moved. Written once with series_id; the resolver refuses it on a task without series_id and refuses a change once set. A date, not content; additive (a record without it stands for its due date).",
@@ -15385,6 +15431,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -15498,6 +15545,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -15713,6 +15763,7 @@
                         "format": "example",
                         "sections": "example",
                         "targetProject": "example",
+                        "taskIds": "example",
                         "timeZone": "Europe/Rome",
                         "workspace": "example"
                       },
@@ -15828,6 +15879,9 @@
                                 "type": "string"
                               },
                               "targetProject": {
+                                "type": "string"
+                              },
+                              "taskIds": {
                                 "type": "string"
                               },
                               "timeZone": {
@@ -16051,6 +16105,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -16164,6 +16219,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -16471,6 +16529,7 @@
                       "format": "example",
                       "sections": "example",
                       "targetProject": "example",
+                      "taskIds": "example",
                       "timeZone": "Europe/Rome",
                       "workspace": "example"
                     },
@@ -16584,6 +16643,9 @@
                               "type": "string"
                             },
                             "targetProject": {
+                              "type": "string"
+                            },
+                            "taskIds": {
                               "type": "string"
                             },
                             "timeZone": {
@@ -16804,6 +16866,7 @@
                     "format": "example",
                     "sections": "example",
                     "targetProject": "example",
+                    "taskIds": "example",
                     "timeZone": "Europe/Rome",
                     "workspace": "example"
                   },
@@ -16945,6 +17008,9 @@
                           "type": "string"
                         },
                         "targetProject": {
+                          "type": "string"
+                        },
+                        "taskIds": {
                           "type": "string"
                         },
                         "timeZone": {
@@ -28497,7 +28563,10 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000011",
+                  "key": null,
+                  "legacy_id": null,
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000114,
                   "priority": 4,
                   "rotation": [],
@@ -31392,6 +31461,8 @@
                       "created_at": 1794906000006,
                       "flow_mode": "",
                       "id": "00000000-0000-4000-8000-000000000002",
+                      "key_prefix": null,
+                      "key_start": null,
                       "name": "Home and garden",
                       "no_next_action": false,
                       "position": 1794906000006,
@@ -31494,6 +31565,20 @@
                       "null"
                     ]
                   },
+                  "key_prefix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "key_start": {
+                    "maximum": 100000000,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -31509,6 +31594,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "past_prefixes": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "position": {
                     "type": "number"
@@ -31543,6 +31634,8 @@
                   "created_at": 1794906000006,
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
+                  "key_prefix": null,
+                  "key_start": null,
                   "name": "Home",
                   "no_next_action": false,
                   "position": 1794906000006,
@@ -31643,6 +31736,8 @@
                   "created_at": 1794906000006,
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
+                  "key_prefix": null,
+                  "key_start": null,
                   "name": "Home",
                   "no_next_action": false,
                   "position": 1794906000006,
@@ -31741,6 +31836,20 @@
                       "null"
                     ]
                   },
+                  "key_prefix": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "key_start": {
+                    "maximum": 100000000,
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -31756,6 +31865,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "past_prefixes": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "position": {
                     "type": "number"
@@ -31790,6 +31905,8 @@
                   "created_at": 1794906000006,
                   "flow_mode": "",
                   "id": "00000000-0000-4000-8000-000000000002",
+                  "key_prefix": null,
+                  "key_start": null,
                   "name": "Home and garden",
                   "no_next_action": false,
                   "position": 1794906000006,
@@ -47362,10 +47479,13 @@
                       "estimate_minutes": 30,
                       "fields": {},
                       "id": "00000000-0000-4000-8000-000000000005",
+                      "key": null,
                       "labels": [
                         "00000000-0000-4000-8000-000000000004"
                       ],
+                      "legacy_id": null,
                       "origin": null,
+                      "past_keys": [],
                       "position": 1794906000033,
                       "priority": 1,
                       "project_id": "00000000-0000-4000-8000-000000000002",
@@ -47406,6 +47526,13 @@
                               },
                               "fields": {
                                 "type": "object"
+                              },
+                              "past_keys": {
+                                "description": "Keys that still name the task, newest first: from the projects it was in before, or from its project's key before.",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
                               }
                             },
                             "type": "object"
@@ -47488,6 +47615,12 @@
                     ]
                   },
                   "completed_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "copied_from": {
                     "type": [
                       "string",
                       "null"
@@ -47604,6 +47737,15 @@
                     },
                     "type": "array"
                   },
+                  "legacy_id": {
+                    "description": "The ID the task had in another tool. Written once.",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "location": {
                     "anyOf": [
                       {
@@ -47628,6 +47770,12 @@
                   "notes_doc": {
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
+                  },
+                  "numbers": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "occurrence_date": {
                     "description": "A calendar date, YYYY-MM-DD.",
@@ -47789,10 +47937,13 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000005",
+                  "key": null,
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000033,
                   "priority": 2,
                   "project_id": "00000000-0000-4000-8000-000000000002",
@@ -47828,6 +47979,13 @@
                         },
                         "fields": {
                           "type": "object"
+                        },
+                        "past_keys": {
+                          "description": "Keys that still name the task, newest first: from the projects it was in before, or from its project's key before.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "type": "object"
@@ -47919,10 +48077,13 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000005",
+                  "key": null,
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000033,
                   "priority": 2,
                   "project_id": "00000000-0000-4000-8000-000000000002",
@@ -47958,6 +48119,13 @@
                         },
                         "fields": {
                           "type": "object"
+                        },
+                        "past_keys": {
+                          "description": "Keys that still name the task, newest first: from the projects it was in before, or from its project's key before.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "type": "object"
@@ -48032,6 +48200,12 @@
                     ]
                   },
                   "completed_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "copied_from": {
                     "type": [
                       "string",
                       "null"
@@ -48148,6 +48322,15 @@
                     },
                     "type": "array"
                   },
+                  "legacy_id": {
+                    "description": "The ID the task had in another tool. Written once.",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "location": {
                     "anyOf": [
                       {
@@ -48172,6 +48355,12 @@
                   "notes_doc": {
                     "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself.",
                     "type": "string"
+                  },
+                  "numbers": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "occurrence_date": {
                     "description": "A calendar date, YYYY-MM-DD.",
@@ -48334,10 +48523,13 @@
                   "estimate_minutes": 30,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000005",
+                  "key": null,
                   "labels": [
                     "00000000-0000-4000-8000-000000000004"
                   ],
+                  "legacy_id": null,
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000033,
                   "priority": 1,
                   "project_id": "00000000-0000-4000-8000-000000000002",
@@ -48373,6 +48565,13 @@
                         },
                         "fields": {
                           "type": "object"
+                        },
+                        "past_keys": {
+                          "description": "Keys that still name the task, newest first: from the projects it was in before, or from its project's key before.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
                         }
                       },
                       "type": "object"
@@ -49293,8 +49492,11 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000014",
+                  "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-11-27",
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
@@ -49366,8 +49568,11 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000017",
+                  "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-11-20",
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
@@ -49439,8 +49644,11 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000016",
+                  "key": null,
+                  "legacy_id": null,
                   "occurrence_date": "2026-12-04",
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000136,
                   "priority": 4,
                   "project_id": null,
@@ -50159,7 +50367,10 @@
                   "energy": null,
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000018",
+                  "key": null,
+                  "legacy_id": null,
                   "origin": null,
+                  "past_keys": [],
                   "position": 1794906000155,
                   "priority": 4,
                   "project_id": null,
@@ -53054,10 +53265,13 @@
                       "estimate_minutes": 30,
                       "fields": {},
                       "id": "00000000-0000-4000-8000-000000000005",
+                      "key": null,
                       "labels": [
                         "00000000-0000-4000-8000-000000000004"
                       ],
+                      "legacy_id": null,
                       "origin": null,
+                      "past_keys": [],
                       "position": 1794906000033,
                       "priority": 1,
                       "project_id": "00000000-0000-4000-8000-000000000002",

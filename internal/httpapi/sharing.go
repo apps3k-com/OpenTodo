@@ -400,10 +400,12 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 			// And energy, null when none (task-energy D7).
 			presentOptional(e, "energy")
 			presentOptional(e, "sector")
+			// And the ID it had in another tool, null when none (legacy-ids).
+			presentOptional(e, "legacy_id")
 			// And the people who take turns, [] when none (chore-rotation D6).
 			presentRotation(e)
 		}
-		return nil
+		return s.presentKeys(ctx, list...)
 	}
 	if entity == "section" {
 		// Every section representation carries color and icon, null when unset
@@ -438,6 +440,10 @@ func (s *Server) annotateProjects(ctx context.Context, entity string, list ...op
 		defaultProjectStatus(e)
 		defaultNoNextAction(e)
 		presentReusable(e)
+		presentOptional(e, "key_prefix")
+		if e != nil && len(e["key_start"]) == 0 {
+			e["key_start"] = json.RawMessage("null")
+		}
 	}
 	shared, err := s.sync.SharedProjects(ctx, userFrom(ctx).ID)
 	if err != nil || len(shared) == 0 {

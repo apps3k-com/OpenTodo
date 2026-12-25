@@ -60,6 +60,7 @@ func (pl *planner) planForeign(rows []Row) []change {
 	fp.projectParents()
 	fp.sections()
 	fp.tasks()
+	fp.taskIDs()
 	fp.notes()
 	fp.customFields()
 	pl.dependencies(rows, fp.taskIdx, fp.plans, fp.taskChanges)
@@ -458,7 +459,8 @@ func (fp *foreignPlan) taskFields(row Row, projectID, parentID string, due *Due)
 
 // changes lists the planned changes in apply order: used implicit labels, the
 // file's projects, used implicit projects, used sections, created custom field
-// definitions, tasks, then their reminders, links, time entries and comments.
+// definitions, tasks (those with a number first), then their reminders, links,
+// time entries and comments.
 func (fp *foreignPlan) changes() []change {
 	pl := fp.pl
 	var out []change
@@ -502,9 +504,12 @@ func (fp *foreignPlan) changes() []change {
 	for _, c := range fp.fieldChanges {
 		out = append(out, *c)
 	}
-	for _, c := range fp.taskChanges {
-		if c != nil {
-			out = append(out, *c)
+	// Tasks that bring a number first, so none of the others is given it (task-keys D11).
+	for _, numbered := range []bool{true, false} {
+		for _, c := range fp.taskChanges {
+			if c != nil && c.numbered == numbered {
+				out = append(out, *c)
+			}
 		}
 	}
 	for _, c := range fp.noteChanges {
