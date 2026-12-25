@@ -166,3 +166,22 @@ func TestTaskKeyWithALimitedToken(t *testing.T) {
 		t.Fatalf("another workspace = %d %v, unknown = %d %v", code, other, missing, none)
 	}
 }
+
+// An agent token's writes take a key like every task route, but not one of a
+// project kept away from assistants.
+func TestTaskKeyAgentWrites(t *testing.T) {
+	e, _, secret, c := agentReady(t)
+	away := e.newProject(map[string]any{"name": "Client X", "key_prefix": "CX"})
+	home := e.newProject(map[string]any{"name": "Home", "key_prefix": "HM"})
+	hidden := e.newTask(map[string]any{"title": "Contract", "project_id": away})
+	shown := e.newTask(map[string]any{"title": "Water plants", "project_id": home})
+	e.keepAway(away, true)
+	resp, out := c.do("PATCH", "/api/v1/tasks/hm-1", map[string]any{"title": "Water all plants"}, bearer(secret)...)
+	if resp.StatusCode != 200 || out["id"] != shown || out["title"] != "Water all plants" {
+		t.Fatalf("by key = %d %v", resp.StatusCode, out)
+	}
+	resp, out = c.do("PATCH", "/api/v1/tasks/CX-1", map[string]any{"title": "x"}, bearer(secret)...)
+	if resp.StatusCode != 404 || errCode(out) != "not_found" || e.task(hidden)["title"] != "Contract" {
+		t.Fatalf("kept away = %d %v", resp.StatusCode, out)
+	}
+}

@@ -17,8 +17,8 @@
 ## 3. API, assistants and CLI
 
 - [x] 3.1 Keys on every `/api/v1/tasks/{id}` route, `key`, `past_keys`, `key_prefix`, `key_taken`, equal 404s, workspace-limited tokens; `go test ./internal/httpapi -run TestTaskKey`
-- [ ] 3.2 Keys in tool arguments and results, excluded projects; `go test ./internal/agenttools -run TestTaskKey`
-- [ ] 3.3 `ot` references, output and `--key`; `go test ./internal/cli`
+- [x] 3.2 Keys in tool arguments and results, excluded projects; `go test ./internal/agenttools -run TestTaskKey`
+- [x] 3.3 `ot` references, output and `--key`; `go test ./internal/cli`
 - [x] 3.4 Export and import (design D11); `go test ./internal/importer -run TestTaskKeys`
 - [x] 3.5 Snapshots of the v1 surface and OpenAPI grow only; `go test ./internal/httpapi -run 'Surface|OpenAPI'`
 

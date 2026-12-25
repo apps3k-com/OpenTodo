@@ -46,6 +46,7 @@ func (a *App) reportReused(raw json.RawMessage) {
 func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("project edit", g)
 	parent := fs.String("parent", "", "the parent project: name, id or unique id prefix; none for the top level")
+	key := fs.String("key", "", projectKeyFlag(true).Description)
 	on := fs.Bool("reusable", false, "make it a reusable list")
 	off := fs.Bool("no-reusable", false, "make it an ordinary project again")
 	aisles := fs.Bool("aisles", false, "sort new items into aisle sections")
@@ -54,7 +55,7 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	if err != nil {
 		return a.helpOr("project", err)
 	}
-	const usage = "usage: ot project edit <ref> [--parent <project>|none] [--reusable|--no-reusable] [--aisles|--no-aisles]"
+	const usage = "usage: ot project edit <ref> [--parent <project>|none] [--key <KEY>|none] [--reusable|--no-reusable] [--aisles|--no-aisles]"
 	if len(pos) != 1 {
 		return usageErr(usage)
 	}
@@ -67,6 +68,11 @@ func projectEdit(a *App, ctx context.Context, g *globalFlags, args []string) err
 	}
 	if *aisles || *noAisles {
 		patch["aisles"] = *aisles
+	}
+	if visited(fs)["key"] {
+		if patch["key_prefix"], err = keyPrefix(*key, true); err != nil {
+			return err
+		}
 	}
 	moving := visited(fs)["parent"]
 	if moving && strings.TrimSpace(*parent) == "" {

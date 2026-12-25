@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/flow"
+	"github.com/OpenTodoApp/opentodo/internal/taskkey"
 )
 
 // palette matches the colours the web app offers for new projects.
@@ -93,7 +95,13 @@ func projectList(a *App, ctx context.Context, g *globalFlags, args []string) err
 		fmt.Fprintln(a.Stdout, "No projects.")
 		return nil
 	}
-	tbl := newTable("ID", "NAME", "WORKSPACE", "COLOR", "FLOW", "STATUS")
+	// The keys as a column, only when a listed project has one (task-keys).
+	showKey := slices.ContainsFunc(shown, func(p project) bool { return p.KeyPrefix != "" })
+	headers := []string{"ID"}
+	if showKey {
+		headers = append(headers, "KEY")
+	}
+	tbl := newTable(append(headers, "NAME", "WORKSPACE", "COLOR", "FLOW", "STATUS")...)
 	for _, p := range shown {
 		status := ""
 		if p.Archived {
@@ -102,7 +110,11 @@ func projectList(a *App, ctx context.Context, g *globalFlags, args []string) err
 			// A project deliberately on low burn (project-review-cadence).
 			status = "maintenance"
 		}
-		tbl.add(cell{text: shortID(p.ID), style: styleCyan}, plain(p.Name), plain(names[s.project(byID, p.ID)]), plain(p.Color), plain(flow.ProjectFlow(p.FlowMode)), cell{text: status, style: styleDim})
+		cells := []cell{{text: shortID(p.ID), style: styleCyan}}
+		if showKey {
+			cells = append(cells, plain(p.KeyPrefix))
+		}
+		tbl.add(append(cells, plain(p.Name), plain(names[s.project(byID, p.ID)]), plain(p.Color), plain(flow.ProjectFlow(p.FlowMode)), cell{text: status, style: styleDim})...)
 	}
 	tbl.render(a.Stdout, a.color())
 	return nil
@@ -112,6 +124,7 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	fs := a.flagSet("project add", g)
 	color := fs.String("color", "", "colour as #rrggbb")
 	parent := fs.String("parent", "", "the parent project: name, id or unique id prefix")
+	prefix := fs.String("key", "", projectKeyFlag(false).Description)
 	key := fs.String("idempotency-key", "", "retry-safe create")
 	pos, err := a.parse(g, fs, "project add", args)
 	if err != nil {
@@ -119,7 +132,7 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	}
 	name := strings.TrimSpace(strings.Join(pos, " "))
 	if name == "" {
-		return usageErr("usage: ot project add <name> [--color <css-colour>] [--parent <project>]")
+		return usageErr("usage: ot project add <name> [--color <css-colour>] [--parent <project>] [--key <KEY>]")
 	}
 	if visited(fs)["parent"] && (*parent == "" || isNone(*parent)) {
 		return usageErr("--parent takes a project; a new project without it goes at the top level")
@@ -136,6 +149,11 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 		return err
 	}
 	body := map[string]any{"name": name, "color": *color, "archived": false}
+	if visited(fs)["key"] {
+		if body["key_prefix"], err = keyPrefix(*prefix, false); err != nil {
+			return err
+		}
+	}
 	if *parent != "" {
 		// A sub-project follows its parent's workspace and carries none of its own.
 		all, err := c.projects(ctx)
@@ -167,6 +185,18 @@ func projectAdd(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	_ = json.Unmarshal(raw, &p)
 	fmt.Fprintln(a.Stdout, p.ID)
 	return nil
+}
+
+// keyPrefix reads --key: any case, and with edit none (null) removes it.
+func keyPrefix(v string, edit bool) (any, error) {
+	if edit && isNone(v) {
+		return nil, nil
+	}
+	key := strings.ToUpper(strings.TrimSpace(v))
+	if !taskkey.ValidPrefix(key) {
+		return nil, usageErr("--key takes 2 to 10 letters A-Z and digits, a letter first, and not GH, which GitHub uses itself")
+	}
+	return key, nil
 }
 
 func projectPatch(a *App, ctx context.Context, g *globalFlags, ref string, patch map[string]any, verb string) error {

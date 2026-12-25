@@ -146,6 +146,18 @@ func (s *Server) handleAgentWrite(w http.ResponseWriter, r *http.Request, u *aut
 		return
 	}
 	id := r.PathValue("id")
+	// The path may name the task by its key, as on every task route, but never
+	// one in a project kept away from assistants.
+	if strings.HasPrefix(r.URL.Path, "/api/v1/tasks/") {
+		named, err := s.agentTools.TaskByKey(ctx, u.ID, id)
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		if named != "" {
+			id = named
+		}
+	}
 	var calls []agenttools.ToolCall
 	var refusal string
 	switch route {

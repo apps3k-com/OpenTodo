@@ -7,6 +7,7 @@
   "properties": {
     "id": {"type": "string"},
     "name": {"type": "string", "description": "user-written"},
+    "key_prefix": {"type": ["string", "null"], "description": "the project's key: with OT its tasks are OT-1, OT-2, ..."},
     "color": {"type": "string"},
     "archived": {"type": "boolean"},
     "parent_id": {"type": ["string", "null"]},
