@@ -8402,5 +8402,6 @@
   "More actions…": "Weitere Aktionen…",
   "Copy as text": "Als Text kopieren",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# Aufgabe kopiert} other {# Aufgaben kopiert}}",
-  "Subtotal": "Zwischensumme"
+  "Subtotal": "Zwischensumme",
+  "Another project uses this key.": "Ein anderes Projekt verwendet dieses Kürzel."
 }

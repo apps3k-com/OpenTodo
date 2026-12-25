@@ -8402,5 +8402,6 @@
   "More actions…": "Més accions…",
   "Copy as text": "Copia com a text",
   "{n, plural, one {# task copied} other {# tasks copied}}": "{n, plural, one {# tasca copiada} other {# tasques copiades}}",
-  "Subtotal": "Subtotal"
+  "Subtotal": "Subtotal",
+  "Another project uses this key.": "Un altre projecte fa servir aquesta clau."
 }

@@ -850,6 +850,14 @@ func purgeOne(ctx context.Context, tx *sql.Tx, actor string, t purgeTarget, now 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ?`, t.scope, t.entity, t.id); err != nil {
 		return err
 	}
+	if t.entity == "project" {
+		// Its keys are free again; a purged task's number stays taken (task-keys D2).
+		for _, q := range []string{`DELETE FROM project_prefixes WHERE project_id = ?`, `DELETE FROM task_numbers WHERE project_id = ?`} {
+			if _, err := tx.ExecContext(ctx, q, t.id); err != nil {
+				return err
+			}
+		}
+	}
 	seq, err := reserveSeq(ctx, tx)
 	if err != nil {
 		return err

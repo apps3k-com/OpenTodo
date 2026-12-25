@@ -228,7 +228,7 @@ A successful exchange is HTTP 200 even when some ops were refused:
 | Answer | Meaning | What to do |
 | --- | --- | --- |
 | The op is not in `rejected` | Stored or already stored; `applied` and `duplicates` are counts, not a per-op list | Acknowledge the entry |
-| `rejected` with `forbidden`, `scope_change`, `not_a_member`, `cycle`, `not_in_scope`, `invalid_reminder`, `invalid_planned_end`, `invalid_day`, `append_taken` | A final verdict on that op; it was not stored | Drop it, keep a record, and tell the user with the reason. The rest of the batch was applied; a refused label does not undo the task |
+| `rejected` with `forbidden`, `scope_change`, `not_a_member`, `cycle`, `not_in_scope`, `invalid_reminder`, `invalid_planned_end`, `invalid_day`, `append_taken`, `key_taken` | A final verdict on that op; it was not stored | Drop it, keep a record, and tell the user with the reason. The rest of the batch was applied; a refused label does not undo the task |
 | `rejected` with `clock_skew` | Not a verdict on the value | Correct the clock, restamp the op (same id, new `ts`), and resend in the same run; the response's `serverTime` is the reference. Ops that shared a timestamp should share the new one |
 | `rejected` with `rate_limited` | Temporary | Keep the op and retry after a backoff |
 | A reason you do not know | Possibly a newer server | Treat it as final and surface it; retrying forever would spin. This matches how older clients drop refused ops |

@@ -15,6 +15,7 @@ var kindNames = map[kind]string{
 	kDue:             "due",
 	kStringList:      "string_list",
 	kPositiveInt:     "positive_int",
+	kKeyNumber:       "key_number",
 	kRecurrence:      "recurrence",
 	kID:              "id",
 	kReminderKind:    "reminder_kind",

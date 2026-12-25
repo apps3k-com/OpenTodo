@@ -96,6 +96,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   host_managed: msg('This is managed by the operator of this hosted service.'),
   idempotency_conflict: msg('This request was already sent with different content.'),
   identity_taken: msg('This identity is already linked to another account.'),
+  key_taken: msg('Another project uses this key.'),
   insufficient_scope: msg('This token or session is not allowed to do this: {detail}'),
   token_restricted: msg('This token is limited to chosen workspaces and cannot do this.'),
   insufficient_storage: msg('The server does not have enough disk space.'),
